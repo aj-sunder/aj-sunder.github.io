@@ -34,9 +34,9 @@ window.GUIDES = [
   { folder: 'how-the-web-works', title: 'How the web works', art: 'web',
     about: 'How a browser finds a server and displays a page, including encryption, cookies and caching.',
     lessons: [
-      { at: 'w1', title: 'How a page loads', about: 'The steps between pressing Enter and seeing a page.', subjects: ['web'], level: 1, minutes: 6, find: 'request response overview' },
-      { at: 'w2', title: 'Addresses and names', about: 'The parts of a URL, and how DNS turns a name into a numeric address.', subjects: ['web'], level: 1, minutes: 8, find: 'dns domain ip url records' },
-      { at: 'w3', title: 'How data crosses a network', about: 'Packets, TCP connections, latency and bandwidth.', subjects: ['web', 'performance'], level: 1, minutes: 9, find: 'tcp latency bandwidth packets routing' },
+      { at: 'w1', title: 'How a page loads', about: 'The steps between pressing Enter and seeing a page, and the error each one produces when it fails.', subjects: ['web'], level: 1, minutes: 10, find: 'request response overview network tab waterfall connection refused timed out 404' },
+      { at: 'w2', title: 'Addresses and names', about: 'The parts of a URL, and how DNS turns a name into a numeric address.', subjects: ['web'], level: 1, minutes: 11, find: 'dns domain ip url records tld subdomain resolver cache ttl lookup table' },
+      { at: 'w3', title: 'How data crosses a network', about: 'Packets, TCP connections, latency and bandwidth.', subjects: ['web', 'performance'], level: 1, minutes: 12, find: 'tcp latency bandwidth packets routing router routing table retransmit' },
       { at: 'w4', title: 'HTTP', about: 'Requests, methods, status codes and the three versions in use.', subjects: ['web', 'backend'], level: 1, minutes: 9, find: 'http2 http3 quic get post rest stateless 404' },
       { at: 'w5', title: 'Cryptography basics', about: 'Hashing, shared keys and public keys, with examples that run in your browser.', subjects: ['security'], level: 2, minutes: 9, find: 'encryption hash sha256 diffie hellman signatures' },
       { at: 'w6', title: 'HTTPS and certificates', about: 'How a browser and a server agree on a key, and what HTTPS leaves visible.', subjects: ['web', 'security'], level: 2, minutes: 9, find: 'tls ssl handshake certificate authority hsts' },
@@ -46,7 +46,7 @@ window.GUIDES = [
       { at: 'w10', title: 'How web applications are built', about: 'Where a page is built, how it fetches data, and the servers it depends on.', subjects: ['frontend', 'backend', 'web'], level: 1, minutes: 7, find: 'spa ssr api rest load balancer server rendering' },
       { at: 'w11', title: 'Caching and content delivery', about: 'How browsers and CDNs store copies of files, and how to keep the copies up to date.', subjects: ['web', 'performance', 'scalability', 'cloud'], level: 2, minutes: 8, find: 'cdn etag cache-control edge' },
       { at: 'w12', title: "The browser's security model", about: 'Origins, CORS, cross-site scripting and request forgery.', subjects: ['frontend', 'security'], level: 2, minutes: 9, find: 'xss csrf same-origin csp clickjacking' },
-      { at: 'w13', title: 'Summary and review', about: 'Trace one page load from start to finish, then answer review questions.', subjects: ['web'], level: 1, minutes: 4, find: 'review recap' }
+      { at: 'w13', title: 'Summary and review', about: 'Trace one page load from start to finish, answer the interview question in your own words, then review.', subjects: ['web'], level: 1, minutes: 8, find: 'review recap interview what happens when you type a url' }
     ]},
 
   { folder: 'systems', at: 'v1', title: 'Workers, memory and failure', art: 'workers',

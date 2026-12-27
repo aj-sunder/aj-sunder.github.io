@@ -135,6 +135,51 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
 .tw{overflow-x:auto;max-width:920px;margin:20px 0}
 .yes{color:var(--sky);font-weight:600}.no{color:var(--pink);font-weight:600}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+
+/* figures added to chapters 1, 2, 3 and 13 */
+.n-two{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:4px 24px;align-items:start}
+@media(max-width:760px){.n-two{grid-template-columns:minmax(0,1fr)}}
+.n-wr{display:grid;grid-template-columns:158px minmax(0,1fr) 84px;gap:8px;align-items:center;font-size:13.5px;min-height:27px}
+.n-wr.off{color:var(--mut)}
+.n-wt{position:relative;height:14px;background:var(--code);border-radius:4px;overflow:hidden}
+.n-wt i{position:absolute;top:0;bottom:0;border-radius:4px}
+.n-wn{height:auto;background:none;font-size:12.5px;overflow:visible}
+.n-wm{color:var(--mut);font-size:12.5px;text-align:right;white-space:nowrap}
+@media(max-width:520px){.n-wr{grid-template-columns:minmax(0,1fr) auto;row-gap:2px;margin:4px 0}.n-wt{grid-column:1/-1;grid-row:2}.n-wr .n-wm{grid-row:1;grid-column:2}}
+.n-win{border:1px solid var(--ln);border-radius:10px;overflow:hidden;background:var(--code);min-height:214px}
+.n-bar{display:flex;gap:5px;align-items:center;padding:8px 10px;background:var(--pnl2)}
+.n-bar span{width:8px;height:8px;border-radius:50%;background:var(--ln);flex:none}
+.n-bar em{font-style:normal;flex:1;margin-left:6px;background:var(--code);border-radius:5px;padding:2px 8px;font-size:12.5px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.n-view{padding:14px}.n-view p{margin:0 0 6px;font-size:14px;line-height:1.5;color:var(--mut)}
+.n-view h5{margin:0 0 6px;font-size:17px;font-weight:600;line-height:1.25}
+.n-view code{font-size:12px;color:var(--mut);background:none;padding:0}
+.n-sk i{display:block;border-radius:3px;background:var(--mut);height:8px;margin:8px 0;opacity:.7}
+.n-st{font-weight:600;font-size:17px;margin:14px 0 2px}.n-sc{color:var(--mut);margin:0;min-height:6.9em}
+#jstage svg,#nsvg svg{min-width:0}
+#dcache th,#dcache td{font-size:14px;padding:8px 5px}#dcache code{overflow-wrap:normal;white-space:nowrap;font-size:12px}#dcache td{overflow-wrap:anywhere}
+@media(max-width:600px){.n-tab thead{display:none}.n-tab tr{display:flex;flex-wrap:wrap;gap:2px 14px;align-items:baseline;padding:9px 0;border-bottom:1px solid var(--ln)}.n-tab td{border:0;padding:0;font-size:14px}.n-tab td:first-child{flex-basis:100%;margin-bottom:4px}.n-tab td[data-l]::before{content:attr(data-l) ": ";color:var(--mut)}#dcache td{font-size:13px}}
+@media(max-width:600px){#jstats{grid-template-columns:repeat(2,minmax(0,1fr))}#jstats b{font-size:18px}#w-journey .row button{min-height:40px;padding:0 12px;font-size:14px}}
+@media(max-width:760px){.n-sc{min-height:0}}
+.n-goal{background:rgba(255,214,107,.08);border:1px solid rgba(255,214,107,.35);border-radius:14px;padding:16px 22px;margin:24px 0;max-width:920px}
+.n-goal h4{margin:0 0 6px;color:var(--amb)}
+.n-ol{margin:10px 0 14px;padding-left:26px}.n-ol li{margin:2px 0}
+.n-pick button{height:auto;padding:9px 14px;line-height:1.4;text-align:left}
+button.n-bad{border-color:var(--pink);background:rgba(255,92,138,.12)}
+.n-name{display:flex;flex-wrap:wrap;align-items:center;gap:4px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:17px;margin:2px 0 12px}
+.n-name span{padding:4px 10px;border-radius:6px;background:var(--pnl2);border:1px solid var(--ln)}
+.n-name span.on{border-color:var(--pink);color:#fff;background:rgba(255,92,138,.14)}
+.n-name b{color:var(--mut);font-weight:400}
+.n-tab td{vertical-align:middle}.n-tab button{min-height:38px;padding:2px 12px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13.5px}
+.n-slots{display:flex;flex-wrap:wrap;gap:6px;min-height:40px;margin:2px 0 10px;align-items:center}
+.n-slots b{display:grid;place-items:center;min-width:40px;height:36px;padding:0 10px;border:1px solid;border-radius:8px;font-weight:600;font-size:15px}
+.n-slots i{font-style:normal;color:var(--mut);font-size:14px}
+.n-log{margin:10px 0 0;padding-left:24px;color:var(--mut);font-size:15px}.n-log li{margin:4px 0}
+.fig textarea{font:inherit;font-size:16px;line-height:1.55;color:var(--ink);background:var(--code);border:1px solid var(--ln);border-radius:8px;padding:10px 12px;width:100%;resize:vertical;display:block;margin:0 0 12px}
+textarea:focus-visible{outline:2px solid var(--pink);outline-offset:2px}
+.n-ideas{list-style:none;padding:0;margin:8px 0 0}
+.n-ideas li{display:grid;grid-template-columns:72px minmax(0,1fr);gap:10px;padding:8px 0;border-top:1px solid var(--ln);max-width:none;font-size:15px;line-height:1.5}
+.n-ideas .y{color:var(--sky);font-weight:600}.n-ideas .x{color:var(--pink);font-weight:600}
+.n-ans{background:var(--code);border:1px solid var(--ln);border-radius:10px;padding:12px 16px;font-size:15.5px;max-width:none}
 </style>
 <main>
 
@@ -143,18 +188,34 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
 <h2>How a page loads</h2>
 <details class="pred"><summary><b>Before you read</b>When you type an address and press Enter, roughly how many separate conversations between machines take place before the first word of the page appears? <i>Make a guess, then open this box after reading the chapter to compare.</i></summary><p>For a site you have not visited recently, there are usually at least four distinct exchanges before any content arrives: one to translate the name into an address, one to open a connection, one to set up encryption, and one to ask for the page itself. Each of them requires messages to travel to another machine and back, which is why distance has a large effect on how fast a page loads. The page then triggers dozens of further requests for its images, styles and scripts.</p></details>
 <p>When you type an address or tap a link, the page usually appears within a few seconds. Loading it takes a sequence of steps, carried out by your browser, your operating system, several machines run by different organizations, and finally the server that holds the page. Each step solves a specific problem, and this volume explains them one at a time.</p>
-<p>This chapter gives an overview of the whole process, and the chapters that follow cover each part in detail. The step-through below follows a single visit from start to finish. The timings are approximate and are typical of a first visit to a site hosted on another continent.</p>
+<p>This chapter gives an overview of the whole process, and the chapters that follow cover each part in detail. The figure below replays a single visit in slow motion. Press Play to watch each exchange happen and to see its bar appear, laid out in the way the Network tab of a browser's developer tools shows a page load. Then choose something to break and watch the visit again. Each fault stops the load at a different step and produces a different error, so the error on the screen tells you how far the load got before it stopped.</p>
 
-<div class="fig stp" id="w-journey"></div>
+<div class="fig" id="w-journey">
+<div class="lab">Visit</div><div class="row" id="jv"></div>
+<div class="lab">Break something</div><div class="row" id="jb"></div>
+<div class="row"><button id="jplay">Play in slow motion</button><button id="jstep">Next step</button><button id="jreset">Start over</button></div>
+<div class="stage" id="jstage"></div>
+<div class="n-two">
+<div><div class="lab">What the Network tab would show</div><div id="jwf"></div></div>
+<div><div class="lab">What the person sees</div><div class="n-win" id="jwin"></div></div>
+</div>
+<p class="n-st" id="jt" aria-live="polite"></p><p class="n-sc" id="jc"></p>
+<div class="stats" id="jstats"></div>
+<p class="fc">The timings are chosen for illustration. They are typical of a first visit to a site hosted on another continent, with a round trip of 80 milliseconds. The error wording is the one Chrome uses, and other browsers phrase the same failures differently.</p>
+</div>
 
 <p>Two features of this process are important. The first is that most of the time is spent waiting for messages to cross the network and come back, rather than in computation on either end. A modern server can produce a page in a few milliseconds, but a single round trip between continents takes something like a tenth of a second, and a page load requires several of them. The second is that the process is layered. The browser does not need to know how packets find their way across the internet, and the server does not need to know how the browser will draw the page. Each layer relies on the one beneath it and offers a simpler service to the one above. This structure is common in computing.</p>
+<p>The faults in the figure fall into two groups, and telling them apart is usually the first step in diagnosing a broken page. When the name has no record, the connection cannot be opened or the certificate is rejected, the browser never reaches the site's own code, and it draws the error page itself. When the server answers with a 404 status or answers slowly, every layer beneath it has done its job, and the cause lies in the application. A slow page with no error at all belongs to the second group, and the bar that grew shows where to look.</p>
 
 <div class="try"><h4>Try it yourself</h4><p>Open any website, then open your browser's developer tools (press F12, or Cmd+Option+I on a Mac) and select the Network tab. Reload the page. Each row is one request the browser made. Click the first row and look for the Timing section, which breaks that request into the same phases you just stepped through, such as DNS lookup, initial connection, SSL and waiting for the server.</p></div>
+
+<div class="n-goal" id="w-order"><h4>Challenge: rebuild the sequence</h4><p>The eight steps that follow pressing Enter are listed below in the wrong order. Choose them one at a time in the order they happen. A wrong choice tells you what is still missing at that point, which is the reason the step cannot come yet.</p><div id="ordd"></div><div class="row n-pick" id="ordp"></div><p class="fc" id="ordm" aria-live="polite"></p><button id="ordr" hidden>Shuffle and try again</button></div>
 
 <div class="key"><h4>Key ideas</h4><ul>
 <li>Loading a page involves finding the server's address, connecting to it, securing the connection, requesting the page and then drawing it.</li>
 <li>Most of the delay comes from waiting for messages to travel across the network and back.</li>
 <li>The web is built in layers, and each layer hides its details from the layers above it.</li>
+<li>An error identifies the step at which a load stopped, and every step before it must have worked.</li>
 </ul></div>
 <div class="quiz" data-q="w1"></div>
 </section>
@@ -174,12 +235,24 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
 <div class="tw" style="margin:8px 0 0"><table><tbody id="urlt"></tbody></table></div>
 </div>
 <p>Some of these parts carry special rules. The <strong>scheme</strong>, such as <code>https</code>, selects the protocol and also implies a default port, which is 443 for HTTPS and 80 for plain HTTP, so the port is usually omitted. The <strong>query string</strong> after the question mark passes parameters to the server, and because URLs can only contain a limited set of characters, spaces and other special characters inside it must be <strong>percent-encoded</strong>, so that a space becomes <code>%20</code>. The <strong>fragment</strong> after the hash, as the opening question explained, stays in the browser.</p>
+<p>The host has parts of its own, and they are read from right to left. The last label is the <strong>top-level domain</strong>, such as <code>com</code> or <code>org</code>. The label before it, taken together with the top-level domain, forms the <strong>domain</strong> that a person or organization registered, such as <code>example.com</code>. Anything further to the left is a <strong>subdomain</strong>, which the holder of the domain can create freely. The figure above lists these parts on separate rows, and the next section explains why the order runs from the right.</p>
 
 <h3>2.2 The Domain Name System</h3>
 <p>Machines on the internet find each other using numeric <strong>IP addresses</strong>, such as <code>93.184.215.14</code> in the older IPv4 format or a much longer address such as <code>2606:2800:21f:cb07::1</code> in the newer IPv6 format. People find names easier to remember. The <strong>Domain Name System</strong>, or DNS, is the worldwide directory that translates names into addresses, and the browser must consult it before it can contact a server it has not reached recently.</p>
 <p>DNS is organized as a hierarchy, which is why names are written with dots. At the top sit the <strong>root servers</strong>, which know where to find the servers for each top-level domain such as <code>.com</code> or <code>.org</code>. Those top-level servers in turn know which servers are <strong>authoritative</strong> for each domain registered beneath them, and the authoritative servers hold the actual records. Your computer does not usually contact these servers itself. Instead it asks a <strong>recursive resolver</strong>, typically run by your internet provider or by a public service, which finds the answer on your behalf and keeps a copy of it.</p>
-<p>Keeping these copies, which is called caching, makes DNS fast. Every record carries a <strong>time to live</strong>, or TTL, which tells resolvers how many seconds they may keep the answer before asking again. A popular name is almost always already known to your resolver, so the lookup takes a few milliseconds, while an unfamiliar name may require several round trips across the world. The TTL also explains why changes to DNS take time to spread, because resolvers everywhere keep serving the old answer until their copy expires. Step through both cases below.</p>
-<div class="fig stp" id="w-dns"><div class="row" id="dnsb"></div></div>
+<p>Keeping these copies, which is called caching, makes DNS fast. Every record carries a <strong>time to live</strong>, or TTL, which tells resolvers how many seconds they may keep the answer before asking again. A popular name is almost always already known to your resolver, so the lookup takes a few milliseconds, while an unfamiliar name may require several round trips across the world. The TTL also explains why changes to DNS take time to spread, because resolvers everywhere keep serving the old answer until their copy expires. In the figure below you play the part of the resolver. Each server you ask shows you its table, and you choose the row that matches the name you are holding. Look at what your cache contains when the lookup ends, then look up a second name in the same domain and count the round trips again.</p>
+<div class="fig" id="w-dns">
+<div class="lab">The name you have been asked for, read from the right</div>
+<div class="n-name" id="dq"></div>
+<div class="n-two">
+<div><div class="lab" id="dsl"></div><div class="tw" style="margin:4px 0 0"><table class="n-tab" id="dtab"></table></div><p class="fc" id="dmsg" aria-live="polite"></p></div>
+<div><div class="lab">Your cache</div><div class="tw" style="margin:4px 0 0"><table id="dcache"></table></div><div class="stats" id="dstats"></div></div>
+</div>
+<div class="lab" style="margin-top:14px">Then try</div>
+<div class="row"><button id="dn1">Look up shop.example.com</button><button id="dn2">Look up blog.example.com</button><button id="dwait">Let 10 minutes pass</button><button id="dclr">Empty the cache</button></div>
+<p class="fc">The tables are shortened and their rows are invented for illustration. A real .com server holds a row for every name registered under .com. The addresses come from a range reserved for documentation, and the clock in the figure runs in real time.</p>
+</div>
+<p>The cache holds more than final answers. It also remembers which servers handle <code>.com</code> and which server runs <code>example.com</code>, and in this example those rows last for two days. A resolver that serves many people therefore rarely needs to ask a root server, and a new name in a familiar domain costs a single round trip. The short lifetime on the address record is a choice made by the domain's owner, who accepts more lookups in exchange for being able to move the site to a new address quickly.</p>
 
 <h3>2.3 DNS record types</h3>
 <p>DNS holds several kinds of record, each answering a different question about a name. The ones a web developer meets most often are listed below.</p>
@@ -212,9 +285,30 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
 <h3>3.1 Packets and routes</h3>
 <p>Data on the internet is divided into <strong>packets</strong>, each typically holding up to about fifteen hundred bytes, and each packet carries the address of its source and its destination. Machines called <strong>routers</strong> pass packets from network to network, and each router makes an independent decision about where to send each packet next, based on its knowledge of which neighboring networks can reach which addresses. This design, known as the Internet Protocol or IP, is deliberately simple. It makes a best effort to deliver each packet but does not guarantee delivery. Packets may be lost when a router is overloaded, may arrive in a different order from the one in which they were sent, and may occasionally be duplicated.</p>
 <p>An IP address identifies a machine, but a single machine runs many programs that use the network at once. A <strong>port</strong> number identifies which program a packet is meant for, so that a server can run a web server on port 443 and a database on port 5432 at the same address. The combination of an address and a port, together with the address and port at the other end, identifies one particular conversation.</p>
+<p>The figure below shows a small network of four routers between you and a server. Each router holds a <strong>routing table</strong>, which lists destination networks and the neighbour that should receive their packets. The table beneath the diagram shows the one row in each router that matters here. Cut a link and watch the rows change and the packets take another way, then cut enough links that no path remains.</p>
+<div class="fig" id="w-net">
+<div class="stage" id="nsvg"></div>
+<div class="lab">Cut or restore a link</div><div class="row" id="ncut"></div>
+<div class="row"><button id="nsend">Send six packets</button></div>
+<div class="tw" style="margin:4px 0 0"><table id="ntab"></table></div>
+<p class="fc" id="nmsg" aria-live="polite"></p>
+<p class="fc">Real routers learn their rows from one another through routing protocols, and they choose paths by more than the number of hops. This figure recomputes the tables at once and counts hops only.</p>
+</div>
+<p>Two points from the figure apply to the real internet. The first is that no router knows the full path, because each one reads a single row and hands the packet to a neighbour. The second is that when a link fails, the routers that still have a way through change their rows, and traffic moves to another path without either end doing anything. When no path remains, the packets are discarded, and the sender learns of it only because no reply arrives.</p>
 
 <h3>3.2 Reliable delivery with TCP</h3>
 <p>Most of the web is carried by the <strong>Transmission Control Protocol</strong>, or TCP, which turns the unreliable delivery of IP into a reliable, ordered stream of bytes. TCP numbers every byte it sends, the receiver acknowledges what it has received, and the sender retransmits anything that is not acknowledged in time. The receiver uses the numbers to put bytes back in their original order, so the program reading from the connection sees exactly what the other side wrote, in sequence, as if there were a direct wire between them.</p>
+<p>The figure below sends six packets and lets you lose one of them on the way. Watch the bottom row, which shows what the receiving program has been given at each moment.</p>
+<div class="fig" id="w-tcp">
+<div class="chk"><label><input type="checkbox" id="tlose" checked>Lose packet 3 on the way</label></div>
+<div class="row"><button id="tsend">Send six packets</button></div>
+<div class="lab">Sent by the sender</div><div class="n-slots" id="tsent"></div>
+<div class="lab">Arrived, but held back by the receiver</div><div class="n-slots" id="theld"></div>
+<div class="lab">Handed to the program, in order</div><div class="n-slots" id="tdone"></div>
+<ol class="n-log" id="tlog"></ol>
+<p class="fc" id="tmsg" aria-live="polite"></p>
+</div>
+<p>The loss cost more than one packet's worth of time. Packets 4, 5 and 6 arrived on schedule and then waited, because TCP will not hand over anything that comes after a gap. This behaviour is the origin of head-of-line blocking, which Section 4.5 returns to when it compares the versions of HTTP.</p>
 <p>Before any of this can happen, the two sides must agree to talk and exchange their starting sequence numbers. They do this in a <strong>three-way handshake</strong>. The client sends a packet marked SYN, the server replies with SYN-ACK, and the client answers with ACK. Only then can the client send its request. The handshake therefore costs one full round trip before any useful data moves, which is one reason browsers keep connections open and reuse them for many requests.</p>
 <div class="fig">
 <svg viewBox="0 0 640 260" role="img" aria-labelledby="tcph"><title id="tcph">TCP three-way handshake: SYN from client, SYN-ACK from server, ACK and the first request from the client, one round trip before data flows.</title>
@@ -629,11 +723,24 @@ Cookie: session=8f2c1d9a</code></pre>
 <p>The step-through below follows a person who opens a project management application, signs in and arrives at their dashboard.</p>
 <div class="fig stp" id="w-login"></div>
 
-<h3>13.2 Explaining it in your own words</h3>
+<h3>13.2 The question behind this volume</h3>
+<p>This volume began with one question: what happens between pressing Enter and seeing the page? Interviewers often put it to engineers, because a full answer touches every layer of the web and shows how well each layer is understood. The same question can be answered well in thirty seconds or in ten minutes. A short answer names the five exchanges in the order they happen. A longer answer adds why each one exists and what it costs.</p>
+<p>Choose a length and write your explanation as you would give it to a student who has not read this volume. Then check it. The check lists the ideas that a good answer of that length includes, and it links to the chapter for each one you left out.</p>
+<div class="fig" id="w-iv">
+<div class="lab">How long an answer?</div><div class="row" id="ivl"></div>
+<label class="lab" for="ivt" style="display:block;margin-bottom:6px">Explain what happens between pressing Enter and seeing the page. <span id="ivh"></span></label>
+<textarea id="ivt" rows="8" spellcheck="true" placeholder="When I press Enter, the browser first..."></textarea>
+<div class="row"><button id="ivc">Check my answer</button><button id="ivm">Show a model answer</button></div>
+<p class="n-ans" id="ivans" hidden></p>
+<div id="ivo" aria-live="polite"></div>
+<p class="fc">Your answer is checked inside this page and is not sent anywhere. The check looks for each idea by its usual names, so it can tell you what you left out, but it cannot tell whether what you wrote is correct. Compare your answer with the model answer for that.</p>
+</div>
+
+<h3>13.3 Explaining it in your own words</h3>
 <p>A good way to find gaps in your understanding is to explain a topic in plain words to someone who knows nothing about it. If your explanation becomes vague, or uses a term you cannot define, review that topic. Try answering each of the following questions aloud or in writing, in a few sentences and without notes, before opening it to compare with a model answer.</p>
 <div id="w-explain"></div>
 
-<h3>13.3 Review</h3>
+<h3>13.4 Review</h3>
 <p>The questions below are drawn from across the whole volume. Answering them some days after first reading the chapters is more valuable than answering them immediately, because recalling something after a delay strengthens memory far more than rereading it.</p>
 <div class="quiz" data-q="w13"></div>
 </section>
@@ -665,6 +772,212 @@ footer{border-top:1px solid var(--ln);padding:28px max(5vw,16px) 48px;max-width:
 <p>Cutaway. How the web works.</p>
 </footer>
 
+<script>
+/* Pure models for the figures in chapters 1, 2, 3 and 13. No page access. Tested by test.mjs. */
+const wm = (() => {
+  /* ---------- Chapter 1: one page load ---------- */
+  // kind: who the time is spent on. from/to: actors 0 browser, 1 resolver, 2 server, 3 database. trip: there and back.
+  const STEPS = [
+    { id: 'enter', row: 'Press Enter', t: 'You press Enter', kind: 'browser', ms: 0, from: 0, to: 0, msg: 'parse the URL, check caches',
+      c: 'The browser parses the address you typed, decides it should use HTTPS, and checks its own caches in case it already has the page or already knows the server\u2019s address.' },
+    { id: 'dns', row: 'DNS lookup', t: 'Finding the server\u2019s address', kind: 'net', ms: 40, from: 0, to: 1, trip: 1, msg: 'where is example.com?',
+      c: 'The browser asks a DNS resolver to translate the name into an IP address. Chapter 2 explains how the resolver finds the answer.' },
+    { id: 'tcp', row: 'Open a connection', t: 'Opening a connection', kind: 'net', ms: 80, from: 0, to: 2, trip: 1, msg: 'TCP handshake',
+      c: 'The browser and server exchange three short messages to open a TCP connection, which costs one full round trip before anything else can happen. Chapter 3 covers this handshake.' },
+    { id: 'tls', row: 'Set up encryption', t: 'Securing the connection', kind: 'net', ms: 80, from: 0, to: 2, trip: 1, msg: 'TLS handshake',
+      c: 'The two sides agree on encryption keys and the server proves its identity with a certificate. In TLS 1.3 this takes one more round trip. Chapters 5 and 6 explain how.' },
+    { id: 'req', row: 'Send the request', t: 'Asking for the page', kind: 'net', ms: 40, from: 0, to: 2, msg: 'GET / HTTP request',
+      c: 'Over the encrypted connection, the browser sends an HTTP request naming the page it wants, along with headers describing itself and any cookies it holds for the site. Chapter 4 describes HTTP.' },
+    { id: 'build', row: 'Server builds the page', t: 'The server builds a response', kind: 'server', ms: 30, from: 2, to: 3, trip: 1, msg: 'query and build page',
+      c: 'The server runs its code, which may read from a database, and assembles the HTML of the page. This is often the shortest step of all.' },
+    { id: 'resp', row: 'Response returns', t: 'The response travels back', kind: 'net', ms: 40, from: 2, to: 0, msg: '200 OK and HTML',
+      c: 'The HTML travels back across the network. The moment its first byte arrives is called time to first byte, a common measure of server and network speed.' },
+    { id: 'assets', row: 'Styles, scripts, images', t: 'Fetching what the page needs', kind: 'net', ms: 120, from: 0, to: 2, trip: 2, msg: 'CSS, scripts, images',
+      c: 'As the browser reads the HTML, it discovers stylesheets, scripts and images and requests them, reusing the open connection so that no new handshakes are needed.' },
+    { id: 'draw', row: 'Draw the page', t: 'Drawing the page', kind: 'browser', ms: 50, from: 0, to: 0, msg: 'layout and paint',
+      c: 'The browser builds the structure of the page, applies the styles, works out where everything goes and paints it to the screen. Chapter 7 follows this process.' }
+  ];
+  const MODES = {
+    ok: { label: 'Nothing', end: 'The page is on screen. Most of the elapsed time was spent waiting for messages to cross the network and come back, and very little of it was spent by the server or the browser doing work.' },
+    repeat: { label: 'Next page on the same site', skip: { dns: 'address still cached', tcp: 'connection still open', tls: 'already encrypted' }, ms: { assets: 40 },
+      end: 'The second page arrives in well under half the time. The address is still in the cache and the encrypted connection is still open, so three of the exchanges do not happen at all, and most of the styles and scripts are already stored in the browser.' },
+    nodns: { label: 'No DNS record', fail: 'dns', title: 'The lookup comes back empty',
+      c: 'The resolver answers quickly, and its answer is that no such name exists. The browser has no address, so it cannot contact any server at all, and none of the later steps happen. A mistyped name and a lapsed domain registration both end here.',
+      err: ['This site can\u2019t be reached', 'Check if there is a typo in example.com.', 'DNS_PROBE_FINISHED_NXDOMAIN'] },
+    timeout: { label: 'Server never answers', fail: 'tcp', hang: 1, title: 'The first message gets no reply',
+      c: 'The browser has an address and sends the first handshake message, and nothing comes back. The machine may be switched off, or a firewall may be discarding the packets without replying. The browser tries again and waits many seconds before it gives up, which is why this failure feels slow.',
+      err: ['This site can\u2019t be reached', 'example.com took too long to respond.', 'ERR_CONNECTION_TIMED_OUT'] },
+    refused: { label: 'Nothing listening on the port', fail: 'tcp', title: 'The machine answers with a refusal',
+      c: 'The machine at that address is running and replies at once, but its reply is a refusal, because no program is listening on port 443. A web server is a program that waits on a port, and here that program is not running. The failure is fast because the machine did answer.',
+      err: ['This site can\u2019t be reached', 'example.com refused to connect.', 'ERR_CONNECTION_REFUSED'] },
+    cert: { label: 'Expired certificate', fail: 'tls', title: 'The browser rejects the certificate',
+      c: 'The name resolved and the connection opened, so the network is working. During the TLS handshake the server presents a certificate whose validity period has ended, and the browser refuses to continue. The HTTP request is never sent, so the site\u2019s own code never learns that anyone tried to visit. A wrong date on the visitor\u2019s own device produces the same error.',
+      err: ['Your connection is not private', 'Attackers might be trying to steal your information from example.com.', 'NET::ERR_CERT_DATE_INVALID'] },
+    notfound: { label: 'Page does not exist', ms: { build: 10, draw: 20 }, skip: { assets: 'nothing more to fetch' }, status: 404, mark: 'build', title: 'The server replies that there is no such page',
+      end: 'Every layer worked. The server received the request, found no page at that path and said so with status 404. This error page was written by the server and delivered over a healthy connection, which makes it different in kind from the failures where the browser had to draw the error itself.' },
+    slowdb: { label: 'Slow database', ms: { build: 900 }, slow: 'build', title: 'The server waits on its database',
+      end: 'Nothing failed. The request reached the server in the usual time, and then the server waited on a slow database query before it could build the page. In the Network tab this appears as a long wait for the first byte, with every bar before it looking normal.' },
+    script: { label: 'Script blocks drawing', ms: { assets: 1200 }, slow: 'assets', title: 'A script holds up the first paint',
+      end: 'The HTML arrived as quickly as on a healthy visit. It names a script in its head without defer or async, and the browser must download and run that script before it can draw anything, so the screen stayed blank while that bar grew. Chapter 7 explains this rule.' }
+  };
+  const HANG = 400; // drawn length of a wait that never ends
+  function load(mode) {
+    const m = MODES[mode] || MODES.ok;
+    let t = 0, dead = false;
+    const steps = STEPS.map(s => {
+      const o = { ...s, start: t, dur: 0, state: 'ok' };
+      if (dead) { o.state = 'never'; return o; }
+      if (m.skip && m.skip[s.id]) { o.state = 'skip'; o.why = m.skip[s.id]; return o; }
+      o.dur = (m.ms && m.ms[s.id] != null) ? m.ms[s.id] : s.ms;
+      if (m.fail === s.id) { o.state = m.hang ? 'hang' : 'fail'; if (m.hang) o.dur = HANG; dead = true; }
+      else if (m.slow === s.id) o.state = 'slow';
+      t += o.dur; return o;
+    });
+    const ran = steps.filter(s => s.state !== 'never' && s.state !== 'skip');
+    const sum = k => ran.filter(s => s.kind === k).reduce((a, s) => a + s.dur, 0);
+    const resp = steps.find(s => s.id === 'resp'), draw = steps.find(s => s.id === 'draw');
+    return { mode, steps, total: t, hang: !!m.hang, failed: m.fail || null,
+      firstByte: resp.state === 'ok' ? resp.start + resp.dur : null,
+      painted: draw.state === 'ok' ? draw.start + draw.dur : null,
+      net: sum('net'), server: sum('server'), browser: sum('browser'),
+      status: m.fail ? null : (m.status || 200), err: m.err || null, title: m.title || null, c: m.c || null, end: m.end || null };
+  }
+  // Hint shown when the reader picks the wrong next step, keyed by the step that should have come next.
+  const NEED = {
+    dns: 'Not yet. The browser has only a name so far, and a packet can only be addressed to a number.',
+    tcp: 'Not yet. The browser knows the address now, but no connection is open, so there is nothing to send a message over.',
+    tls: 'Not yet. A connection is open but nothing on it is encrypted, and on an https address the browser will not send the request in the clear.',
+    req: 'Not yet. The connection is ready and the server is waiting. It cannot build a page that nobody has asked for.',
+    build: 'Not yet. The request has only just arrived, and the server has to produce the HTML before anything can travel back.',
+    resp: 'Not yet. The HTML exists on the server, and the browser has not received any of it.',
+    assets: 'Not yet. The browser has the HTML, which names stylesheets that it needs before it can draw the page properly.',
+    draw: ''
+  };
+
+  /* ---------- Chapter 2: names and lookup tables ---------- */
+  const SUFFIX2 = ['co.uk', 'org.uk', 'ac.uk', 'gov.uk', 'com.au', 'co.nz', 'co.in', 'co.jp', 'com.br', 'com.sg', 'co.za', 'com.mx'];
+  function splitHost(host) {
+    host = String(host || '').toLowerCase().replace(/\.$/, '');
+    if (!host || /^[\d.]+$/.test(host) || host.includes(':') || host.startsWith('[')) return null;
+    const L = host.split('.'); if (L.length < 2) return null;
+    const two = L.slice(-2).join('.'), n = SUFFIX2.includes(two) && L.length >= 3 ? 2 : 1;
+    return { tld: L.slice(-n).join('.'), reg: L.slice(-n - 1).join('.'), sub: L.slice(0, -n - 1).join('.') };
+  }
+  const DAY2 = 172800;
+  const ZONES = {
+    root: { name: 'a root server', cols: ['Names ending in', 'Are handled by'], part: 2,
+      rows: [['.org', 'the .org registry\u2019s servers'], ['.net', 'the .net registry\u2019s servers'], ['.com', 'the .com registry\u2019s servers'], ['.uk', 'the .uk registry\u2019s servers'], ['.io', 'the .io registry\u2019s servers']] },
+    tld: { name: 'a .com server', cols: ['Registered name', 'Its name servers'], part: 1,
+      rows: [['shop.com', 'ns1.shop.com'], ['example-shop.com', 'ns1.example-shop.com'], ['example.com', 'ns1.example.com'], ['myexample.com', 'ns1.myexample.com']] },
+    auth: { name: 'ns1.example.com, the authoritative server for example.com', cols: ['Name', 'Type', 'Value', 'TTL'], part: 0,
+      rows: [['example.com', 'A', '203.0.113.10', 3600], ['www.example.com', 'CNAME', 'example.com', 3600], ['shop.example.com', 'A', '203.0.113.25', 300], ['blog.example.com', 'A', '203.0.113.40', 3600], ['example.com', 'MX', 'mail.example.com', 3600]] }
+  };
+  const fresh = (cache, now) => cache.filter(e => e.exp > now);
+  // Where a resolver with this cache has to start for this name.
+  function dnsStart(name, cache, now) {
+    const c = fresh(cache, now), has = k => c.find(e => e.k === k);
+    if (has(name)) return 'cache';
+    if (has('example.com')) return 'auth';
+    if (has('.com')) return 'tld';
+    return 'root';
+  }
+  const trips = (name, cache, now) => ({ cache: 0, auth: 1, tld: 2, root: 3 })[dnsStart(name, cache, now)];
+  // The reader picks row i of the table at `where` while resolving `name`.
+  function dnsPick(where, i, name) {
+    const z = ZONES[where], r = z.rows[i], L = name.split('.');
+    if (where === 'root') {
+      const want = '.' + L[L.length - 1];
+      return r[0] === want ? { ok: true, learn: { k: '.com', v: r[1], ttl: DAY2 }, next: 'tld', say: `The root does not know the address. Its table says that names ending in ${want} are handled by ${r[1]}, so that is where you ask next.` }
+        : { ok: false, say: `This row covers names ending in ${r[0]}. The root\u2019s table is organized by the last label of a name, and this name ends in ${want}.` };
+    }
+    if (where === 'tld') {
+      const want = L.slice(-2).join('.');
+      return r[0] === want ? { ok: true, learn: { k: want, v: r[1], ttl: DAY2 }, next: 'auth', say: `The .com server does not know the address either. Its table says that ${want} is run by ${r[1]}, which holds the actual records.` }
+        : { ok: false, say: `This row is for ${r[0]}. A .com server lists the name registered directly under .com, which is the label just to the left of it. For ${name} that is ${want}.` };
+    }
+    if (r[0] === name && r[1] === 'A') return { ok: true, learn: { k: name, v: r[2], ttl: r[3] }, next: 'done', answer: r[2], say: `This server holds the record itself. The address of ${name} is ${r[2]}, and the answer may be kept for ${r[3]} seconds.` };
+    if (r[0] !== name) return { ok: false, say: `This record belongs to ${r[0]}. The question is about ${name}, and an authoritative server answers only for the exact name asked.` };
+    return { ok: false, say: `This is the right name, but a ${r[1]} record does not hold an address. A browser asks for an A record.` };
+  }
+  const dnsRight = (where, name) => ZONES[where].rows.findIndex((_, i) => dnsPick(where, i, name).ok);
+
+  /* ---------- Chapter 3: routes and reliable delivery ---------- */
+  const NODES = ['You', 'R1', 'R2', 'R3', 'R4', 'Server'];
+  const LINKS = [['You', 'R1'], ['R1', 'R2'], ['R1', 'R3'], ['R2', 'R3'], ['R2', 'R4'], ['R3', 'R4'], ['R4', 'Server']];
+  const CUTTABLE = LINKS.slice(1, 6).map(l => l.join('-'));
+  // Each node's next hop towards the server, by fewest hops, ties to the lower-numbered neighbour.
+  function routes(cuts = []) {
+    const up = LINKS.filter(l => !cuts.includes(l.join('-')));
+    const nb = n => up.filter(l => l.includes(n)).map(l => l[0] === n ? l[1] : l[0]);
+    const dist = { Server: 0 }, q = ['Server'];
+    while (q.length) { const n = q.shift(); for (const m of nb(n)) if (!(m in dist)) { dist[m] = dist[n] + 1; q.push(m); } }
+    const next = {};
+    for (const n of NODES) { if (n === 'Server') continue; next[n] = (n in dist) ? nb(n).filter(m => dist[m] === dist[n] - 1).sort((a, b) => NODES.indexOf(a) - NODES.indexOf(b))[0] : null; }
+    return { next, dist };
+  }
+  // A packet always reaches R1, your only neighbour. If R1 has no row for the server's network, the packet stops there.
+  function path(cuts = []) { const { next } = routes(cuts), p = ['You']; if (!next.You) return { ok: false, path: ['You', 'R1'] }; while (p[p.length - 1] !== 'Server') p.push(next[p[p.length - 1]]); return { ok: true, path: p }; }
+  // What a TCP receiver does as n packets arrive with one lost on the way. Each frame is the state after one event.
+  function tcp(n, lost) {
+    const F = [], sent = [], held = []; let done = 0, again = 0;
+    const snap = (say, ev, seq) => F.push({ ev, seq, say, sent: [...sent], held: [...held], done, again, ack: done });
+    const arrive = s => { held.push(s); held.sort((a, b) => a - b); const was = done; while (held[0] === done + 1) { done++; held.shift(); } return done - was; };
+    for (let s = 1; s <= n; s++) {
+      sent.push(s);
+      if (s === lost) { snap(`Packet ${s} is dropped by an overloaded router on the way. Neither end is told.`, 'lost', s); continue; }
+      const got = arrive(s);
+      if (got) snap(`Packet ${s} arrives. It is the next one expected, so it goes straight to the program.`, 'arrive', s);
+      else snap(held.length === 1 ? `Packet ${s} arrives, but ${done + 1} is missing. The receiver holds ${s} back and repeats its last acknowledgement, which says it has everything up to ${done}.` : `Packet ${s} arrives and is held back too. The acknowledgement still says everything up to ${done}.`, 'hold', s);
+    }
+    if (lost >= 1 && lost <= n) {
+      again = lost; snap(`The repeated acknowledgements tell the sender that packet ${lost} went missing, so it sends ${lost} again.`, 'resend', lost);
+      const got = arrive(lost);
+      snap(got > 1 ? `Packet ${lost} arrives and fills the gap. Packets ${lost} to ${done} are released to the program together, in order.` : `Packet ${lost} arrives and goes to the program.`, 'arrive', lost);
+    }
+    return F;
+  }
+
+  /* ---------- Chapter 13: the interview answer ---------- */
+  const IDEAS = [
+    { id: 'name', lv: 1, ch: 'w2', label: 'The name is turned into an IP address by DNS', re: /\bdns\b|domain name system|ip address|resolv/i },
+    { id: 'conn', lv: 1, ch: 'w3', label: 'A connection is opened to the server with TCP', re: /\btcp\b|connection|\bconnects?\b/i },
+    { id: 'tls', lv: 1, ch: 'w6', label: 'The connection is encrypted with TLS', re: /\btls\b|\bssl\b|encrypt/i },
+    { id: 'http', lv: 1, ch: 'w4', label: 'The browser sends an HTTP request and the server replies', re: /\brequests?\b/i },
+    { id: 'render', lv: 1, ch: 'w7', label: 'The browser turns the HTML into a page on screen', re: /\brender|\bdraws?\b|\bpaint|\blays? (it|the page) out|\blayout\b/i },
+    { id: 'url', lv: 2, ch: 'w2', label: 'The browser parses the URL into its parts first', re: /\burl\b|\bpars(e|es|ed|ing)\b.*(address|scheme|host)|\bscheme\b/i },
+    { id: 'hier', lv: 2, ch: 'w2', label: 'DNS is a hierarchy: resolver, root, top-level domain, authoritative server', re: /\broot\b|top-level|\btld\b|authoritative|\bresolver\b/i },
+    { id: 'trip', lv: 2, ch: 'w3', label: 'Each handshake costs a round trip, so distance sets the pace', re: /round trip|round-trip|three-way|\bsyn\b|latency|\brtt\b/i },
+    { id: 'ident', lv: 2, ch: 'w6', label: 'A certificate proves the server is who it claims to be', re: /certificate|\bidentity\b/i },
+    { id: 'status', lv: 2, ch: 'w4', label: 'The response carries a status code, headers and the HTML', re: /status|\bheaders?\b|\b200\b/i },
+    { id: 'server', lv: 2, ch: 'w10', label: 'The server runs code, often reading a database, to build the page', re: /database|application (code|server)|server (runs|builds|generates|assembles)/i },
+    { id: 'assets', lv: 2, ch: 'w7', label: 'The HTML triggers more requests for styles, scripts and images', re: /stylesheet|\bcss\b|\bscripts?\b|javascript|\bimages?\b/i },
+    { id: 'cache', lv: 3, ch: 'w11', label: 'Caches at several layers can skip steps, each with a lifetime', re: /\bcach(e|es|ed|ing)\b|\bttl\b|time to live/i },
+    { id: 'pkt', lv: 3, ch: 'w3', label: 'Data travels as packets passed along by routers', re: /\bpackets?\b|\brouters?\b|\brout(e|es|ed|ing)\b/i },
+    { id: 'port', lv: 3, ch: 'w3', label: 'A port selects the program on the server, 443 for HTTPS', re: /\bports?\b|\b443\b/i },
+    { id: 'cookie', lv: 3, ch: 'w8', label: 'Cookies travel with the request and identify the session', re: /\bcookies?\b|\bsession\b/i },
+    { id: 'ver', lv: 3, ch: 'w4', label: 'HTTP/2 and HTTP/3 change how requests share a connection', re: /http\/?[23]\b|\bquic\b|multiplex/i },
+    { id: 'edge', lv: 3, ch: 'w11', label: 'A CDN or load balancer usually stands in front of the server', re: /\bcdn\b|content delivery|load balancer|\bedge\b/i },
+    { id: 'block', lv: 3, ch: 'w7', label: 'Stylesheets and scripts can hold up the first paint', re: /render-?blocking|\bblock(s|ing)?\b|\bdefer\b|\basync\b/i }
+  ];
+  const LEVELS = [{ lv: 1, name: '30 seconds', adj: '30-second', words: 'about 60 words' }, { lv: 2, name: '2 minutes', adj: '2-minute', words: 'about 200 words' }, { lv: 3, name: '10 minutes', adj: '10-minute', words: 'as much room as you need' }];
+  const SPINE = ['name', 'conn', 'tls', 'http', 'render'];
+  function check(text, lv) {
+    text = String(text || '');
+    const sent = k => (text.slice(0, k).match(/[.!?](\s|$)/g) || []).length;
+    const items = IDEAS.filter(i => i.lv <= lv).map(i => { const m = i.re.exec(text); return { ...i, hit: !!m, at: m ? sent(m.index) : -1 }; });
+    const sp = SPINE.map(id => items.find(i => i.id === id)).filter(i => i.hit), order = [];
+    for (let k = 1; k < sp.length; k++) if (sp[k].at < sp[k - 1].at) order.push([sp[k].id, sp[k - 1].id]);
+    return { items, n: items.filter(i => i.hit).length, of: items.length, order, words: (text.trim().match(/\S+/g) || []).length };
+  }
+  const ANSWERS = {
+    1: 'The browser first has to turn the name into an IP address, so it asks DNS. It then opens a TCP connection to that address and sets up encryption with TLS, during which the server shows a certificate. Over that connection it sends an HTTP request, the server sends back HTML, and the browser renders it into the page you see.',
+    2: 'The browser parses the URL into a scheme, a host and a path, and checks whether it already has what it needs. It needs an IP address for the host, so it asks a recursive resolver, which works down the DNS hierarchy from a root server to the top-level domain\u2019s servers to the authoritative server for the domain, and returns the address. The browser opens a TCP connection to that address with a three-way handshake, which costs one round trip. It then runs a TLS handshake, in which the server presents a certificate that proves its identity and the two sides agree on keys to encrypt everything that follows. Over that connection the browser sends an HTTP request. The server runs its application code, often reading a database, and replies with a status code, headers and the HTML. As the browser reads the HTML it asks for the stylesheets, scripts and images the page names. It then builds a tree of the page\u2019s elements, lays the page out and paints it. Most of the elapsed time is latency, because every one of these exchanges waits for a message to cross the network and come back.',
+    3: 'The browser parses the URL into a scheme, a host, a port and a path, and checks its own cache in case it already holds a fresh copy of the page. It needs an IP address for the host. The operating system and the recursive resolver each keep recent answers, and every answer carries a time to live. On a miss, the resolver works down the DNS hierarchy from a root server to the top-level domain\u2019s servers to the domain\u2019s authoritative server, and returns the address. The browser opens a TCP connection to port 443 at that address. Its data travels as packets that routers pass from network to network, and the three-way handshake costs one round trip. A TLS handshake follows, in which the server presents a certificate that proves its identity and both sides derive keys to encrypt the rest. With HTTP/3 the connection and the encryption are set up together over QUIC. The address often belongs to a CDN edge or a load balancer near the user, which serves stored files itself and forwards the rest. The browser sends an HTTP request with its headers and any cookies it holds for the site. An application server checks the session, reads from a database and replies with a status code, headers and the HTML. The browser parses the HTML into a tree of elements and asks for the stylesheets, scripts and images it names, reusing the open connection. Stylesheets, and scripts without defer, are render-blocking, so the first paint waits for them. The browser then computes styles, lays the page out and paints it. Most of the elapsed time is latency, because every exchange waits for a message to cross the network and return.'
+  };
+
+  return { STEPS, MODES, HANG, load, NEED, splitHost, ZONES, DAY2, fresh, dnsStart, trips, dnsPick, dnsRight, NODES, LINKS, CUTTABLE, routes, path, tcp, IDEAS, LEVELS, SPINE, check, ANSWERS };
+})();
+</script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -709,38 +1022,17 @@ function sha256(str){const b=new TextEncoder().encode(str),l=b.length,L=Math.cei
   return h.map(x=>x.toString(16).padStart(8,'0')).join('');}
 window.__sha256=sha256;
 
-/* Ch1 journey */
-safe(()=>{
-  const A=['Your browser','DNS resolver','Web server','Database'];
-  const S=[
-   {t:'You press Enter',c:'The browser parses the address you typed, decides it should use HTTPS, and checks its own caches in case it already has the page or already knows the server\u2019s address.',on:[0],from:null,msg:'parse the URL, check caches',ms:0},
-   {t:'Finding the server\u2019s address',c:'The browser asks a DNS resolver to translate the name into an IP address. Chapter 2 explains how the resolver finds the answer.',on:[0,1],from:[0,1],msg:'where is example.com?',ms:40},
-   {t:'Opening a connection',c:'The browser and server exchange three short messages to open a TCP connection, which costs one full round trip before anything else can happen. Chapter 3 covers this handshake.',on:[0,2],from:[0,2],msg:'TCP handshake',ms:80},
-   {t:'Securing the connection',c:'The two sides agree on encryption keys and the server proves its identity with a certificate. In TLS 1.3 this takes one more round trip. Chapters 5 and 6 explain how.',on:[0,2],from:[0,2],msg:'TLS handshake',ms:80},
-   {t:'Asking for the page',c:'Over the encrypted connection, the browser sends an HTTP request naming the page it wants, along with headers describing itself and any cookies it holds for the site. Chapter 4 describes HTTP.',on:[0,2],from:[0,2],msg:'GET / HTTP request',ms:40},
-   {t:'The server builds a response',c:'The server runs its code, which may read from a database, and assembles the HTML of the page. This is often the shortest step of all.',on:[2,3],from:[2,3],msg:'query and build page',ms:30},
-   {t:'The response travels back',c:'The HTML travels back across the network. The moment its first byte arrives is called time to first byte, a common measure of server and network speed.',on:[0,2],from:[2,0],msg:'200 OK and HTML',ms:40},
-   {t:'Fetching what the page needs',c:'As the browser reads the HTML, it discovers stylesheets, scripts and images and requests them, reusing the open connection so that no new handshakes are needed.',on:[0,2],from:[0,2],msg:'CSS, scripts, images',ms:120},
-   {t:'Drawing the page',c:'The browser builds the structure of the page, applies the styles, works out where everything goes and paints it to the screen. Chapter 7 follows this process.',on:[0],from:null,msg:'layout and paint',ms:50}
-  ];
-  let acc=0;S.forEach(s=>{acc+=s.ms;s.el=acc});const tot=acc;
-  stepper($('w-journey'),s=>{const X=[20,165,310,455];let b=A.map((a,i)=>R(X[i],20,125,54,s.on.includes(i)?'rgba(143,211,255,.18)':'var(--pnl2)',s.on.includes(i)?'var(--sky)':'var(--ln)',10)+T(X[i]+62,47,a,{a:'middle',z:13,w:s.on.includes(i),f:s.on.includes(i)?'var(--sky)':'var(--mut)'})).join('');
-    if(s.from){const x1=X[s.from[0]]+62,x2=X[s.from[1]]+62,dir=x2>x1?1:-1;b+=`<line x1="${x1}" y1="100" x2="${x2-dir*8}" y2="100" stroke="var(--amb)" stroke-width="2"/><path d="M${x2-dir*12} 94 L${x2} 100 L${x2-dir*12} 106" fill="none" stroke="var(--amb)" stroke-width="2"/>`+T((x1+x2)/2,120,s.msg,{a:'middle',z:13,f:'var(--amb)'});}
-    else b+=T(X[0]+62,110,s.msg,{a:'middle',z:13,f:'var(--amb)'});
-    b+=T(20,158,'Time elapsed: '+s.el+' ms of about '+tot+' ms',{z:13,f:'var(--mut)'})+R(20,172,560,12,'var(--code)',null,6)+R(20,172,Math.max(4,560*s.el/tot),12,'var(--pink)',null,6);
-    return svg(200,b,'The steps of a page request');}).set(S);
-},'journey');
-
 /* Ch2 URL parser */
 safe(()=>{
-  const ex=['https://shop.example.com:8443/cart/items?id=42&sort=price#reviews','http://localhost:3000/api/users?page=2','https://user:secret@files.example.org/My%20Report.pdf#page=3','https://\u4f8b\u3048.jp/'];
+  const ex=['https://shop.example.com:8443/cart/items?id=42&sort=price#reviews','http://localhost:3000/api/users?page=2','https://user:secret@files.example.org/My%20Report.pdf#page=3','https://\u4f8b\u3048.jp/','https://docs.example.co.uk/guide'];
   $('urlex').innerHTML=ex.map((e,i)=>`<button data-i="${i}">Example ${i+1}</button>`).join('');
   $('urlex').querySelectorAll('button').forEach(b=>b.onclick=()=>{$('urlin').value=ex[+b.dataset.i];draw()});
   function draw(){const v=$('urlin').value.trim();let u;try{u=new URL(v)}catch(e){$('urlt').innerHTML=`<tr><td class="no">This is not a complete URL. It needs at least a scheme and a host, such as https://example.com.</td></tr>`;return;}
-    const def={'https:':'443','http:':'80'}[u.protocol]||'';
+    const def={'https:':'443','http:':'80'}[u.protocol]||'',hp=wm.splitHost(u.hostname);
     const rows=[['Scheme',u.protocol.replace(':',''),'Chooses the protocol, and with it the default port.'],
      ...(u.username?[['User information',u.username+(u.password?':'+u.password:''),'Credentials embedded in the URL. Browsers discourage this, because URLs are stored in history and logs.']]:[]),
      ['Host',u.hostname,u.hostname.startsWith('xn--')||u.hostname.includes('.xn--')?'Internationalized names are converted to an ASCII form called Punycode before DNS lookup.':'The machine to contact, found through DNS.'],
+     ...(hp?[['Top-level domain',hp.tld,hp.tld.includes('.')?'Some registries hand out names one level further down, as here. Browsers carry a published list of these suffixes so that they can find the boundary.':'The last label of the host. A registry runs it and keeps the table of every name registered beneath it.'],['Registered domain',hp.reg,'The name someone registered with that registry. Its holder controls every name beneath it.'],...(hp.sub?[['Subdomain',hp.sub,'Added by the holder of the domain, who can create as many of these as they like.']]:[])]:[]),
      ['Port',u.port||def+' (default)','Which program on that machine to talk to.'],
      ['Path',u.pathname,'Which resource to ask for. Percent-encoding, such as %20 for a space, lets special characters appear safely.'],
      ['Query',u.search||'(none)',u.search?'Parameters for the server: '+[...u.searchParams].map(p=>p[0]+' = '+p[1]).join(', ')+'.':'Optional parameters for the server.'],
@@ -749,25 +1041,6 @@ safe(()=>{
     $('urlt').innerHTML=rows.map(r=>`<tr><th style="width:24%">${r[0]}</th><td><code>${esc(r[1])}</code><div style="color:var(--mut);font-size:14px;margin-top:4px">${esc(r[2])}</div></td></tr>`).join('');}
   $('urlin').oninput=draw;draw();
 },'url');
-
-/* Ch2 DNS */
-safe(()=>{
-  const H=['Your computer','Recursive resolver','Root and .com servers','example.com\u2019s servers'];
-  const A=[
-   {t:'Checking local caches',c:'The browser and the operating system each keep a small cache of recent answers. Neither has a current answer for this name.',c4:[[['cache: no answer','wait']],[['idle','run']],[['idle','run']],[['idle','run']]]},
-   {t:'Asking the resolver',c:'Your computer sends one question to its configured recursive resolver and waits. The resolver has no cached answer either, so it must find one.',c4:[[['asks resolver','run']],[['cache: no answer','wait']],[['idle','run']],[['idle','run']]]},
-   {t:'Asking a root server',c:'The resolver asks a root server. The root does not know the address, but it knows which servers are responsible for .com and refers the resolver to them.',c4:[[['waiting','run']],[['asks root','run']],[['refers to .com','ok']],[['idle','run']]]},
-   {t:'Asking a .com server',c:'The resolver asks a .com server, which refers it to the name servers that are authoritative for example.com.',c4:[[['waiting','run']],[['asks .com','run']],[['refers onward','ok']],[['idle','run']]]},
-   {t:'Asking the authoritative server',c:'The authoritative server holds the actual record and replies with the address and a time to live of one hour.',c4:[[['waiting','run']],[['asks example.com','run']],[['idle','run']],[['A 93.184.215.14','ok']]]},
-   {t:'Caching and answering',c:'The resolver stores the answer for the length of its TTL and passes it back. A cold lookup like this needs several round trips and can take a hundred milliseconds or more.',c4:[[['has the address','ok']],[['cached, 1 hour','ok']],[['idle','run']],[['idle','run']]]}
-  ];
-  const B=[
-   {t:'Checking local caches',c:'The operating system\u2019s cached copy has just expired, so it has no current answer.',c4:[[['cache expired','wait']],[['idle','run']],[['idle','run']],[['idle','run']]]},
-   {t:'The resolver already knows',c:'Another user of the same resolver looked up this name a few minutes ago, so the answer is still in the resolver\u2019s cache with 2,950 seconds of its TTL remaining.',c4:[[['asks resolver','run']],[['cache hit','ok']],[['not contacted','run']],[['not contacted','run']]]},
-   {t:'An answer in milliseconds',c:'The resolver answers immediately. The root, .com and authoritative servers are not contacted at all, which is why most lookups of popular names take only a few milliseconds.',c4:[[['has the address','ok']],[['answered','ok']],[['not contacted','run']],[['not contacted','run']]]}
-  ];
-  const st=stepper($('w-dns'),s=>lanes(H,s.c4,1));toggle($('dnsb'),['Nothing cached','Resolver has it cached'],k=>st.set(k?B:A));st.set(A);
-},'dns');
 
 /* Ch3 RTT */
 safe(()=>{
@@ -1060,18 +1333,224 @@ safe(()=>{
   $('w-explain').innerHTML=Q.map(q=>`<details class="pred"><summary><b>Explain it in your own words</b>${q[0]}<i>Answer in your own words first, then open to compare.</i></summary><p>${q[1]}</p></details>`).join('');
 },'explain');
 
+/* ===== New figures: chapters 1, 2, 3 and 13 ===== */
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const put=(el,h)=>{if(el._h!==h){el._h=h;el.innerHTML=h}};
+const press=(row,k)=>row.querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',i===k));
+
+/* Ch1 a page load you can break */
+safe(()=>{
+  const small=()=>innerWidth<=600;
+  const BREAK=['ok','nodns','timeout','refused','cert','notfound','slowdb','script'];
+  let L=wm.load('ok'),tm=0,target=0,rate=0,raf=0,last=0,started=false;
+  const ran=()=>L.steps.filter(s=>s.state!=='never'&&s.state!=='skip');
+  const done=()=>started&&tm>=L.total;
+  const cur=()=>{let c=L.steps[0];if(tm>0)for(const s of ran())if(s.start<tm)c=s;return c};
+  const bad=s=>s.state==='fail'||s.state==='hang';
+  function stage(){
+    const sm=small(),W=sm?300:600,X=sm?[2,77,152,227]:[20,165,310,455],bw=sm?71:125,bh=sm?44:54,A=sm?['Browser','DNS','Server','Database']:['Your browser','DNS resolver','Web server','Database'],z=sm?12:13,cx=bw/2,ly=sm?88:100,ny=ly+(sm?22:24),ey=sm?140:156;
+    const s=cur(),on=started?[s.from,s.to]:[0],p=s.dur?Math.min(1,(tm-s.start)/s.dur):1;
+    let b=A.map((a,i)=>R(X[i],20,bw,bh,on.includes(i)?'rgba(143,211,255,.18)':'var(--pnl2)',on.includes(i)?'var(--sky)':'var(--ln)',10)+T(X[i]+cx,20+bh/2,a,{a:'middle',z,w:on.includes(i),f:on.includes(i)?'var(--sky)':'var(--mut)'})).join('');
+    let note=started?s.msg:'ready',nc='var(--mut)';
+    if(started&&s.from!==s.to){
+      const x1=X[s.from]+cx,x2=X[s.to]+cx,ph=p*(s.trip||1),u=ph-Math.floor(ph),over=p>=1;
+      const lost=s.state==='hang'&&p*2.5>=1,back=!!s.trip&&s.state!=='hang'&&(over||u>=.5);
+      const q=s.state==='hang'?Math.min(1,p*2.5):!s.trip?p:over?0:u<.5?u*2:2-u*2;
+      b+=`<line x1="${x1}" y1="${ly}" x2="${x2}" y2="${ly}" stroke="var(--ln)" stroke-width="2" stroke-dasharray="5 5"/>`;
+      if(!lost)b+=`<circle cx="${x1+(x2-x1)*q}" cy="${ly}" r="7" fill="${bad(s)&&back?'var(--amb)':'var(--pink)'}"/>`;
+      if(lost){note='no reply';nc='var(--amb)'}else if(bad(s)&&back){note=s.id==='dns'?'no such name':s.id==='tcp'?'refused':'certificate rejected';nc='var(--amb)'}
+      b+=T((x1+x2)/2,ny,note,{a:'middle',z,f:nc});
+    }else b+=T(X[0],ny,note,{z,f:nc});
+    const el=L.hang&&tm>=L.steps.find(bad).start+wm.HANG*.4?'still waiting':Math.round(tm)+' ms';
+    b+=T(X[0],ey,'Elapsed: '+el,{z,f:'var(--mut)'});
+    return `<svg viewBox="0 0 ${W} ${ey+16}" role="img" aria-label="Browser, DNS resolver, web server and database, with a message travelling between them">${b}</svg>`;
+  }
+  function falls(){
+    const ax=Math.max(480,L.total);
+    return L.steps.slice(1).map(s=>{
+      if(s.state==='never')return `<div class="n-wr off"><span>${s.row}</span><span class="n-wt n-wn">never happens</span><span class="n-wm"></span></div>`;
+      if(s.state==='skip')return `<div class="n-wr off"><span>${s.row}</span><span class="n-wt n-wn">${s.why}</span><span class="n-wm"></span></div>`;
+      const p=started?Math.max(0,Math.min(1,(tm-s.start)/s.dur)):0,full=p>=1;
+      const col=bad(s)?'var(--pink)':s.state==='slow'?'var(--amb)':'var(--sky)';
+      const lab=!full?'':s.state==='hang'?'no reply':s.state==='fail'?fms(s.dur)+', fails':fms(s.dur);
+      return `<div class="n-wr"><span>${s.row}</span><span class="n-wt"><i style="left:${s.start/ax*100}%;width:${s.dur*p/ax*100}%;background:${col}${s.state==='hang'?';opacity:.6':''}"></i></span><span class="n-wm">${lab}</span></div>`;
+    }).join('');
+  }
+  function win(){
+    let v;
+    if(!started)v='<p>The address is typed. Nothing has been sent yet.</p>';
+    else if(done()&&L.err)v=`<h5>${L.err[0]}</h5><p>${L.err[1]}</p><code>${L.err[2]}</code><p style="margin-top:10px">The browser drew this page itself. The site\u2019s own code was never reached.</p>`;
+    else if(done()&&L.status===404)v='<h5>404 Not Found</h5><p>The requested page could not be found on this server.</p><p style="margin-top:10px">The server wrote this page and sent it over a working connection.</p>';
+    else if(L.painted!=null&&tm>=L.painted)v='<div class="n-sk"><i style="height:14px;background:var(--sky);opacity:1"></i><i style="width:78%"></i><i style="width:90%"></i><i style="width:64%"></i><i style="height:44px;background:var(--pnl2);opacity:1;margin-top:12px"></i></div>';
+    else if(L.firstByte!=null&&tm>=L.firstByte)v='<p>Blank. The HTML has arrived, and the browser is fetching what it needs before it can draw.</p>';
+    else v='<p>Blank. Nothing has arrived yet.</p>';
+    return `<div class="n-bar"><span></span><span></span><span></span><em>https://example.com${L.status===404?'/old-page':''}</em></div><div class="n-view">${v}</div>`;
+  }
+  function draw(){
+    put($('jstage'),stage());put($('jwf'),falls());put($('jwin'),win());
+    const s=cur(),i=L.steps.indexOf(s)+1;let t,c;
+    if(!started){t='Ready';c='Press Play to watch the whole visit in slow motion, or use Next step to move through it one exchange at a time.'}
+    else if(done()&&!L.failed){t=L.title||'The page is on screen';c=L.end}
+    else if(bad(s)){t=i+'. '+L.title;c=L.c}
+    else{t=i+'. '+(s.state==='slow'||(L.status===404&&s.id==='build')?L.title:s.t);c=s.c}
+    $('jt').textContent=t;$('jc').textContent=c;
+    const f=done(),h=L.hang;
+    put($('jstats'),[['Waiting on the network',f?(h?'no reply':fms(L.net)):'\u2013'],['Server working',f?fms(L.server):'\u2013'],['Browser working',f?fms(L.browser):'\u2013'],[L.failed?'Stopped after':'Page on screen after',f?(h?'many seconds':fms(L.total)):'\u2013']].map(x=>`<div class="stat"><span>${x[0]}</span><b>${x[1]}</b></div>`).join(''));
+    $('jplay').textContent=f?'Play again':'Play in slow motion';
+  }
+  const tick=ts=>{if(!last)last=ts;tm=Math.min(target,tm+(ts-last)*rate);last=ts;draw();if(tm<target)raf=requestAnimationFrame(tick);else{raf=0;last=0}};
+  const run=(to,ms)=>{cancelAnimationFrame(raf);raf=0;last=0;target=to;started=true;if(calm||to<=tm){tm=to;draw();return}rate=(to-tm)/ms;raf=requestAnimationFrame(tick)};
+  const reset=()=>{cancelAnimationFrame(raf);raf=0;last=0;tm=0;started=false;draw()};
+  const play=()=>{tm=0;run(L.total,Math.max(4000,Math.min(9000,L.total*10)))};
+  const pick=m=>{L=wm.load(m);reset();play()};
+  toggle($('jv'),['First visit','Next page on the same site'],k=>{press($('jb'),0);pick(k?'repeat':'ok')});
+  toggle($('jb'),BREAK.map(m=>wm.MODES[m].label),k=>{press($('jv'),0);pick(BREAK[k])});
+  $('jplay').onclick=play;
+  $('jreset').onclick=reset;
+  $('jstep').onclick=()=>{if(done()){reset();return}const n=ran().find(s=>s.dur>0&&s.start+s.dur>tm+.5);if(!started&&tm===0){started=true;draw();return}if(n)run(n.start+n.dur,600)};
+  addEventListener('resize',draw);
+  draw();
+},'journey');
+
+/* Ch1 put the steps in order */
+safe(()=>{
+  const S=wm.STEPS.slice(1),by=Object.fromEntries(S.map(s=>[s.id,s]));
+  let pool=['resp','tls','assets','dns','build','draw','req','tcp'],got=[],miss=0,msg='';
+  function draw(wrong){
+    $('ordd').innerHTML='<ol class="n-ol"><li>You press Enter</li>'+got.map(id=>`<li>${by[id].t}</li>`).join('')+'</ol>';
+    $('ordp').innerHTML=pool.filter(id=>!got.includes(id)).map(id=>`<button data-id="${id}"${id===wrong?' class="n-bad"':''}>${by[id].t}</button>`).join('');
+    $('ordp').querySelectorAll('button').forEach(b=>b.onclick=()=>{if(got.length>=S.length||got.includes(b.dataset.id))return;const want=S[got.length].id;if(b.dataset.id===want){got.push(want);msg=got.length===S.length?(miss?`All eight are in order, after ${miss} wrong ${miss===1?'choice':'choices'}. Each step needs something that the step before it produced, which is why the order cannot change.`:'All eight are in order with no wrong choices. Each step needs something that the step before it produced, which is why the order cannot change.'):'';draw()}else{miss++;msg=wm.NEED[want];draw(b.dataset.id)}});
+    $('ordm').textContent=msg||(got.length?'':'Choose the step that happens next.');
+    $('ordr').hidden=got.length<S.length;
+  }
+  $('ordr').onclick=()=>{pool=S.map(s=>s.id);for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}got=[];miss=0;msg='';draw()};
+  draw();
+},'order');
+
+/* Ch2 the resolver and its tables */
+safe(()=>{
+  let name='shop.example.com',where='root',cache=[],now=0,n=0,msg='',wrong=-1;
+  const span=s=>s>=86400?Math.floor(s/86400)+'d '+Math.floor(s%86400/3600)+'h':s>=3600?Math.floor(s/3600)+'h '+Math.floor(s%3600/60)+'m':s>=60?Math.floor(s/60)+'m '+(s%60)+'s':s+'s';
+  function start(nm){
+    name=nm;n=0;wrong=-1;cache=wm.fresh(cache,now);where=wm.dnsStart(name,cache,now);
+    if(where==='cache'){const a=cache.find(e=>e.k===name).v;where='done';msg=`Answered from your cache with no round trips. The address of ${name} is ${a}. The root, the .com servers and example.com\u2019s servers were not contacted.`}
+    else if(where==='auth')msg='Your cache already says which server runs example.com, so you can skip the root and the .com servers and ask it directly. Choose the row that answers the question.';
+    else if(where==='tld')msg='Your cache already says who handles .com, so you can skip the root. Choose the row in the .com table that covers this name.';
+    else msg='You are the recursive resolver, and your cache is empty. Start at a root server by choosing the row in its table that covers this name.';
+    draw();
+  }
+  function side(){
+    const c=wm.fresh(cache,now);
+    put($('dcache'),'<thead><tr><th>You know</th><th>Value</th><th>Time left</th></tr></thead><tbody>'+(c.length?c.map(e=>`<tr><td><code>${esc(e.k)}</code></td><td>${esc(e.v)}</td><td style="white-space:nowrap">${span(e.exp-now)}</td></tr>`).join(''):'<tr><td colspan="3" style="color:var(--mut)">Empty</td></tr>')+'</tbody>');
+    put($('dstats'),`<div class="stat"><span>Round trips, this lookup</span><b>${n}</b></div><div class="stat"><span>Your clock</span><b>${span(now)}</b></div>`);
+  }
+  function draw(){
+    const L=name.split('.'),hi=where==='done'?-1:L.length-1-(2-wm.ZONES[where].part);
+    put($('dq'),L.map((l,i)=>`<span${i===hi?' class="on"':''}>${l}</span>`).join('<b>.</b>'));
+    if(where==='done'){$('dsl').textContent='Nothing left to ask';put($('dtab'),'<tbody><tr><td style="color:var(--mut)">The lookup is finished. Try another name, or let some time pass and look at your cache.</td></tr></tbody>')}
+    else{const z=wm.ZONES[where];$('dsl').textContent='Table held by '+z.name;
+      put($('dtab'),'<thead><tr>'+z.cols.map(c=>`<th>${c}</th>`).join('')+'</tr></thead><tbody>'+z.rows.map((r,i)=>'<tr>'+r.map((c,j)=>j?`<td data-l="${z.cols[j]}">${j===3?c+' s':esc(c)}</td>`:`<td><button data-i="${i}"${i===wrong?' class="n-bad"':''}>${esc(c)}</button></td>`).join('')+'</tr>').join('')+'</tbody>');
+      $('dtab').querySelectorAll('button').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(where==='done'||!wm.ZONES[where].rows[i])return;const r=wm.dnsPick(where,i,name);msg=r.say;
+        if(r.ok){cache=cache.filter(e=>e.k!==r.learn.k);cache.push({k:r.learn.k,v:r.learn.v,exp:now+r.learn.ttl});n++;wrong=-1;where=r.next;if(where==='done')msg+=` That took ${n} round ${n===1?'trip':'trips'}, and every row you learned is now in your cache.`}else wrong=i;
+        $('dtab')._h='';draw()});}
+    $('dmsg').textContent=msg;side();
+  }
+  $('dn1').onclick=()=>start('shop.example.com');$('dn2').onclick=()=>start('blog.example.com');
+  $('dwait').onclick=()=>{const before=wm.fresh(cache,now);now+=600;const gone=before.filter(e=>e.exp<=now).map(e=>e.k);cache=wm.fresh(cache,now);msg=gone.length?`Ten minutes pass. The row for ${gone.join(' and ')} has outlived its time to live and is discarded. Look the name up again to see how much work that costs.`:'Ten minutes pass. Nothing in your cache has expired.';$('dmsg').textContent=msg;side()};
+  $('dclr').onclick=()=>{cache=[];start(name)};
+  setInterval(()=>{if(document.hidden)return;now++;side()},1000);
+  start(name);
+},'dns');
+
+/* Ch3 routes */
+safe(()=>{
+  const small=()=>innerWidth<=600,BIG={You:[52,110],R1:[165,110],R2:[300,44],R3:[300,176],R4:[435,110],Server:[548,110]},SM={You:[28,90],R1:[88,90],R2:[150,30],R3:[150,150],R4:[212,90],Server:[270,90]};
+  let P=BIG;
+  let cuts=[],prev=wm.routes([]).next,changed=[],pk=[],raf=0;
+  const key=(a,b)=>wm.LINKS.find(l=>(l[0]===a&&l[1]===b)||(l[0]===b&&l[1]===a)).join('-');
+  function art(){
+    const sm=small();P=sm?SM:BIG;const hw=sm?28:42,hh=sm?18:22,rr=sm?16:21,z=sm?12:13;
+    const pa=wm.path(cuts),act=new Set();for(let i=1;i<pa.path.length;i++)act.add(key(pa.path[i-1],pa.path[i]));
+    let b=wm.LINKS.map(l=>{const k=l.join('-'),a=P[l[0]],c=P[l[1]],cut=cuts.includes(k),can=wm.CUTTABLE.includes(k);
+      return `<line x1="${a[0]}" y1="${a[1]}" x2="${c[0]}" y2="${c[1]}" stroke="${cut?'var(--amb)':act.has(k)&&pa.ok?'var(--sky)':'var(--ln)'}" stroke-width="${act.has(k)&&pa.ok&&!cut?3.5:2}"${cut?' stroke-dasharray="3 9"':''}/>`+(cut?T((a[0]+c[0])/2,(a[1]+c[1])/2-12,'cut',{a:'middle',z:12,f:'var(--amb)'}):'')+(can?`<line data-l="${k}" x1="${a[0]}" y1="${a[1]}" x2="${c[0]}" y2="${c[1]}" stroke="transparent" stroke-width="22" style="cursor:pointer"/>`:'');}).join('');
+    for(const n of wm.NODES){const [x,y]=P[n];b+=n[0]==='R'?`<circle cx="${x}" cy="${y}" r="${rr}" fill="var(--pnl2)" stroke="var(--ln)"/>`+T(x,y,n,{a:'middle',z,w:1}):R(x-hw,y-hh,hw*2,hh*2,'var(--pnl2)','var(--sky)',10)+T(x,y,n,{a:'middle',z,w:1,f:'var(--sky)'});}
+    b+='<g id="npk"></g>';
+    return `<svg viewBox="0 0 ${sm?300:600} ${sm?182:220}" role="img" aria-label="A network of four routers between you and the server">${b}</svg>`;
+  }
+  function draw(){
+    put($('nsvg'),art());
+    const {next,dist}=wm.routes(cuts);
+    put($('ntab'),'<thead><tr><th>Router</th><th>Its row for 203.0.113.0/24</th><th>Hops to the server</th></tr></thead><tbody>'+['R1','R2','R3','R4'].map(r=>`<tr><td><strong>${r}</strong></td><td>${next[r]?'send to '+next[r]:'<span class="no">no row, discard the packet</span>'}${changed.includes(r)?' <span style="color:var(--amb)">(changed)</span>':''}</td><td>${next[r]?dist[r]:'\u2013'}</td></tr>`).join('')+'</tbody>');
+    const pa=wm.path(cuts);
+    $('nmsg').textContent=pa.ok?`Packets travel ${pa.path.join(', ')}, which is ${pa.path.length-1} hops. No router knows this whole path. Each one looked up a single row and passed the packet on.`:`No path is left. ${pa.path[pa.path.length-1]} has no row for the server\u2019s network, so it discards every packet. The browser would wait and then report that the server took too long to respond.`;
+    $('ncut').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',cuts.includes(b.dataset.l)));
+  }
+  function send(){
+    cancelAnimationFrame(raf);const pa=wm.path(cuts),hw=small()?28:42,pts=pa.path.map(n=>n==='You'?[P[n][0]+hw,P[n][1]]:n==='Server'?[P[n][0]-hw,P[n][1]]:P[n]);if(calm)return;
+    const seg=[];let len=0;for(let i=1;i<pts.length;i++){const d=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);seg.push(d);len+=d}
+    const t0=performance.now(),DUR=len*3.4,GAP=230;
+    const step=ts=>{const t=ts-t0;let live=false;pk=[];
+      for(let i=0;i<6;i++){const u=(t-i*GAP)/DUR;if(u<0){live=true;pk.push(null);continue}if(u>=1){pk.push(null);continue}live=true;let d=u*len,k=0;while(k<seg.length-1&&d>seg[k]){d-=seg[k];k++}const f=d/seg[k];pk.push([pts[k][0]+(pts[k+1][0]-pts[k][0])*f,pts[k][1]+(pts[k+1][1]-pts[k][1])*f,pa.ok?1:Math.max(.15,1-u)])}
+      const g=$('npk');if(g)g.innerHTML=live?pk.filter(Boolean).map(q=>`<circle cx="${q[0]}" cy="${q[1]}" r="7" fill="var(--pink)" opacity="${q[2]}"/>`).join(''):'';if(live)raf=requestAnimationFrame(step)};
+    raf=requestAnimationFrame(step);
+  }
+  const flip=k=>{cuts=cuts.includes(k)?cuts.filter(c=>c!==k):[...cuts,k];const nx=wm.routes(cuts).next;changed=['R1','R2','R3','R4'].filter(r=>nx[r]!==prev[r]);prev=nx;draw();send()};
+  $('ncut').innerHTML=wm.CUTTABLE.map(k=>`<button data-l="${k}" aria-pressed="false">${k.replace('-',' to ')}</button>`).join('');
+  $('ncut').querySelectorAll('button').forEach(b=>b.onclick=()=>flip(b.dataset.l));
+  $('nsvg').addEventListener('click',e=>{const l=e.target.dataset&&e.target.dataset.l;if(l)flip(l)});
+  $('nsend').onclick=send;
+  addEventListener('resize',()=>{cancelAnimationFrame(raf);draw()});
+  draw();
+},'net');
+
+/* Ch3 reliable delivery */
+safe(()=>{
+  let F=[],k=-1,timer=0;
+  const box=(s,c,t)=>`<b style="border-color:${c};color:${c}">${t||s}</b>`;
+  function draw(){
+    const f=k>=0?F[k]:null,lost=$('tlose').checked?3:0,gone=f&&F.slice(0,k+1).some(x=>x.ev==='lost');
+    $('tsent').innerHTML=f?f.sent.map(s=>s===lost&&gone?box(s,'var(--amb)',s+' lost'):box(s,'var(--mut)')).join('')+(f.again?box(f.again,'var(--pink)',f.again+' again'):''):'<i>Nothing sent yet</i>';
+    $('theld').innerHTML=f&&f.held.length?f.held.map(s=>box(s,'var(--amb)')).join(''):'<i>Nothing held</i>';
+    $('tdone').innerHTML=f&&f.done?Array.from({length:f.done},(_,i)=>box(i+1,'var(--sky)')).join(''):'<i>Nothing yet</i>';
+    $('tlog').innerHTML=F.slice(0,k+1).map(x=>`<li>${x.say}</li>`).join('');
+    $('tmsg').textContent=!f?'Press Send, and watch the bottom row. It shows what the receiving program has actually been given.':k<F.length-1?'':lost?'The program received all six packets in order and never saw the gap. While packet 3 was missing, though, it received nothing at all, even though 4, 5 and 6 had already arrived.':'With no loss, each packet reaches the program the moment it arrives.';
+  }
+  function send(){clearInterval(timer);F=wm.tcp(6,$('tlose').checked?3:0);if(calm){k=F.length-1;draw();return}k=0;draw();timer=setInterval(()=>{if(k>=F.length-1){clearInterval(timer);return}k++;draw()},1100)}
+  $('tsend').onclick=send;$('tlose').onchange=()=>{clearInterval(timer);F=[];k=-1;draw()};
+  draw();
+},'tcp');
+
+/* Ch13 the interview question */
+safe(()=>{
+  let lv=1;const short={name:'the DNS lookup',conn:'the connection',tls:'encryption',http:'the request',render:'drawing the page'};
+  const tip=()=>{const L=wm.LEVELS[lv-1];$('ivh').textContent=`Aim for ${L.words}. ${wm.IDEAS.filter(i=>i.lv<=lv).length} ideas are checked at this length.`};
+  function check(){
+    const r=wm.check($('ivt').value,lv);
+    if(r.words<8){$('ivo').innerHTML='<p class="fc">Write a few sentences first. The point of the exercise is to find out what you can say without looking.</p>';return}
+    const li=i=>`<li><span class="${i.hit?'y':'x'}">${i.hit?'Covered':'Missing'}</span><span>${i.label}${i.hit?'':` <a href="#${i.ch}">Chapter ${i.ch.slice(1)}</a>`}</span></li>`;
+    $('ivo').innerHTML=`<p class="n-st">${r.n} of ${r.of} ideas covered for a ${wm.LEVELS[lv-1].adj} answer</p>`+r.order.map(o=>`<p class="fc" style="color:var(--amb)">Your answer brings up ${short[o[0]]} before ${short[o[1]]}. An explanation is easier to follow when it runs in the order things happen, and ${short[o[1]]} comes first.</p>`).join('')+'<ul class="n-ideas">'+r.items.filter(i=>!i.hit).map(li).join('')+r.items.filter(i=>i.hit).map(li).join('')+'</ul>';
+  }
+  toggle($('ivl'),wm.LEVELS.map(l=>l.name),i=>{lv=i+1;tip();if($('ivo').innerHTML)check();if(!$('ivans').hidden)$('ivans').textContent=wm.ANSWERS[lv]});
+  $('ivc').onclick=check;
+  $('ivm').onclick=()=>{const a=$('ivans');a.hidden=!a.hidden;a.textContent=wm.ANSWERS[lv];$('ivm').textContent=a.hidden?'Show a model answer':'Hide the model answer'};
+  tip();
+},'interview');
+
 /* Quizzes */
 safe(()=>{
   const D={
   w1:[['Which part of loading a page usually takes the longest on a first visit to a distant site?',['The server generating the HTML','Messages travelling across the network and back','The browser parsing the HTML','Your computer checking its caches'],1,'Each handshake and request needs at least one round trip, and round trips between continents take tens to hundreds of milliseconds, while servers often build a page in a few milliseconds.'],
       ['Why does the browser not need new handshakes to fetch the images and scripts on a page?',['Images are always cached','It reuses the connection it already opened','Images use a different protocol','The server pushes them automatically'],1,'Once a connection is open and secured, the browser reuses it for further requests, so the cost of the handshakes is paid only once.'],
-      ['What does it mean to say the web is built in layers?',['Pages are drawn in several layers of color','Each part relies on the one beneath it and hides its details from the one above','Servers are stacked in data centers','HTML is wrapped inside CSS'],1,'The browser does not need to know how packets are routed, and the network does not need to know what a page is. Each layer offers a simpler service to the layer above it.']],
+      ['What does it mean to say the web is built in layers?',['Pages are drawn in several layers of color','Each part relies on the one beneath it and hides its details from the one above','Servers are stacked in data centers','HTML is wrapped inside CSS'],1,'The browser does not need to know how packets are routed, and the network does not need to know what a page is. Each layer offers a simpler service to the layer above it.'],
+      ['A browser reports that the server refused the connection. Which steps of the load must have succeeded?',['None of them','Only the DNS lookup','The DNS lookup and the TLS handshake','Everything up to the HTTP request'],1,'A refusal is a reply from a machine at the address, so the name must have resolved. The connection never opened, so the TLS handshake and the HTTP request never began.']],
   w2:[['In https://shop.example.com/cart?id=4#top, what is the host?',['https','shop.example.com','/cart','id=4'],1,'The host is the name of the machine to contact, found through DNS. The scheme, path and query are separate parts.'],
       ['Which part of a URL is never sent to the server?',['The query string','The path','The fragment after #','The port'],2,'The browser keeps the fragment and uses it to scroll within the page or track state in a single-page application.'],
-      ['A team changes a DNS record, but some users still reach the old server for an hour. Why?',['DNS updates are batched once an hour','Resolvers are serving a cached answer until its TTL expires','The browser ignores DNS changes','The root servers have not been updated'],1,'Every record carries a time to live, and resolvers keep the old answer until it expires. Lowering the TTL before a planned change shortens this window.']],
+      ['A team changes a DNS record, but some users still reach the old server for an hour. Why?',['DNS updates are batched once an hour','Resolvers are serving a cached answer until its TTL expires','The browser ignores DNS changes','The root servers have not been updated'],1,'Every record carries a time to live, and resolvers keep the old answer until it expires. Lowering the TTL before a planned change shortens this window.'],
+      ['A resolver has just looked up shop.example.com. A question about blog.example.com arrives a minute later. Which servers must it ask?',['A root server, a .com server and the server for example.com','Only a .com server','Only the authoritative server for example.com','None, because the answer is already cached'],2,'The resolver cached the referrals it received along the way, so it already knows which server is authoritative for example.com. It has no record for the new name, so it asks that server and no other.']],
   w3:[['What does TCP add to the basic delivery provided by IP?',['Encryption','Reliable, ordered delivery','Domain names','Compression'],1,'IP makes a best effort and may lose or reorder packets. TCP numbers, acknowledges and retransmits data so that the receiver sees a complete, ordered stream.'],
       ['Doubling your bandwidth would most improve which of these?',['Loading a small page from a distant server','Downloading a large video file','The time of a TCP handshake','A DNS lookup'],1,'Large transfers are limited by bandwidth. Small requests are dominated by round trips, which bandwidth does not shorten.'],
-      ['Roughly what is the shortest possible round trip between two cities 6,000 km apart through fiber?',['6 ms','60 ms','600 ms','6 seconds'],1,'Light in fiber travels about 200,000 km per second, so 12,000 km there and back takes at least 60 ms, before any delay inside routers.']],
+      ['Roughly what is the shortest possible round trip between two cities 6,000 km apart through fiber?',['6 ms','60 ms','600 ms','6 seconds'],1,'Light in fiber travels about 200,000 km per second, so 12,000 km there and back takes at least 60 ms, before any delay inside routers.'],
+      ['Packets 1, 2, 4 and 5 of a TCP stream have arrived, and packet 3 was lost. What has the receiving program been given so far?',['Packets 1, 2, 4 and 5','Only packets 1 and 2','Nothing until all five arrive','All five, with a gap marked'],1,'TCP delivers bytes strictly in order. The receiver holds packets 4 and 5 until packet 3 has been sent again, so the program sees nothing beyond packet 2 in the meantime.']],
   w4:[['Which method is meant to be both safe and idempotent?',['POST','GET','PATCH','None of them'],1,'GET should only read, never change anything, and repeating it has the same effect as doing it once. Browsers and caches rely on this.'],
       ['A response has status 403. What does it mean?',['The resource does not exist','The client is authenticated but not permitted','The server crashed','The client should use its cached copy'],1,'403 means the server understood who is asking and refuses the request. 401 means it needs to know who is asking, and 404 means the resource does not exist.'],
       ['What problem does HTTP/3 solve that HTTP/2 does not?',['Sending headers','Head-of-line blocking caused by TCP','Using cookies','Supporting POST'],1,'HTTP/2 multiplexes streams over TCP, so one lost packet stalls them all. HTTP/3 runs over QUIC, which tracks streams separately.']],
