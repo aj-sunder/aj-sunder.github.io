@@ -4,13 +4,13 @@
 
   // ---- The opened block. BLOCK, in index.html, says where each part and wire is. ----
   const STOPS = [
-    { at: 'door', tag: 'Internet', way: 'door', t: 'The request arrives', x: 'Before anything is sent, two strangers agree on a secret key in the open, and nobody listening in can work it out.', l: 'how-the-web-works#w6' },
-    { at: 'cache', tag: 'Cache', way: 'cache', t: 'The cache is checked first', x: 'If a fresh copy is stored here, the trip ends early. This time there isn’t one, so the request carries on.', l: 'how-the-web-works#w11' },
-    { at: 'svc', tag: 'Service', way: 'svc', t: 'The service asks who you are', x: 'HTTP forgets you between requests, so your session has to travel with each one and be checked again.', l: 'how-the-web-works#w9' },
+    { at: 'door', tag: 'Internet', way: 'door', t: 'The request arrives', x: 'Before anything is sent, your browser and the server agree on a secret key that an eavesdropper cannot work out.', l: 'how-the-web-works#w6' },
+    { at: 'cache', tag: 'Cache', way: 'cache', t: 'The cache is checked first', x: 'If a fresh copy is stored here, it is returned at once. This time there isn’t one, so the request continues.', l: 'how-the-web-works#w11' },
+    { at: 'svc', tag: 'Service', way: 'svc', t: 'The service asks who you are', x: 'HTTP keeps no record of earlier requests, so your session has to be sent and checked with each one.', l: 'how-the-web-works#w9' },
     { at: 'db', tag: 'Database', way: 'db', t: 'The database finds your rows', x: 'With the right index it reads a handful of rows. Without one it may read the whole table.', l: 'systems#p5' },
-    { at: 'ai', tag: 'AI search', way: 'ai', t: 'AI search looks for meaning', x: 'Your question becomes a list of numbers, and the closest passages come back. The best answer may still sit fifth until a reranker moves it up.', l: 'reranking' },
+    { at: 'ai', tag: 'AI search', way: 'ai', t: 'AI search compares meaning', x: 'Your question becomes a list of numbers, and the closest passages come back. The best answer may still be ranked fifth until a reranker moves it up.', l: 'reranking' },
     { at: 'que', tag: 'Queue and workers', way: 'que', t: 'Slow work joins a queue', x: 'The reply doesn’t have to wait for it. If a worker dies partway through, another one has to notice and take over.', l: 'systems#c7' },
-    { at: 'door', tag: 'Browser', way: 'out', t: 'The page appears', x: 'The reply travels back, and the browser turns text into pixels. One script in the wrong place can hold up all of it.', l: 'how-the-web-works#w7' }
+    { at: 'door', tag: 'Browser', way: 'out', t: 'The page appears', x: 'The browser receives the reply and draws the page. A script in the wrong place can delay it.', l: 'how-the-web-works#w7' }
   ];
   const block = $('block'), pkt = $('pkt'), tag = $('tag'), parts = [...block.querySelectorAll('.part')];
   let cur = -1, frame = 0;
@@ -24,7 +24,7 @@
   function paint(move) {
     const s = STOPS[cur];
     $('st').textContent = s ? s.t : 'Send one request and follow it';
-    $('sx').textContent = s ? s.x : 'It makes seven stops on its way to a finished page. At each one something can be slow, unsafe or broken, and there’s a lesson that shows you how.';
+    $('sx').textContent = s ? s.x : 'It makes seven stops on its way to a finished page. Each stop has a lesson on how that part works and how it can fail.';
     const a = $('sl'); if (s) { const l = byId.get(s.l); a.href = l.href; a.textContent = 'Lesson: ' + l.title; } else { a.textContent = ''; a.removeAttribute('href'); }
     $('go').textContent = cur < 0 ? 'Send a request' : cur === STOPS.length - 1 ? 'Send another' : 'Next stop';
     cancelAnimationFrame(frame); parts.forEach(p => p.classList.remove('now')); label();

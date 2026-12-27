@@ -61,7 +61,7 @@ footer{border-top:1px solid var(--ln);padding:24px max(5vw,16px) 48px;max-width:
 </style>
 <header class="hero">
 <div><p class="kick">Cutaway</p><h1>How a reranker works</h1>
-<p class="lede">Search systems often find the right passage and then bury it in fifth place. A reranker is a second, slower reader that puts the list in better order. This lesson shows what it can fix, what it can never fix, and why giving it more to read sometimes makes the results worse.</p></div>
+<p class="lede">A search system may find the right passage but rank it too low to be used. A reranker is a second, slower model that puts the results in a better order. This lesson explains which errors it can correct, which it cannot, and why giving it more passages sometimes makes the results worse.</p></div>
 <svg viewBox="0 0 360 250" role="img" aria-label="Five search results in a list. The one holding the answer rises from fifth place to first.">
 <g class="hd" fill="var(--pnl2)"><rect x="40" y="34" width="300" height="30" rx="7"/><rect x="40" y="72" width="300" height="30" rx="7"/><rect x="40" y="110" width="300" height="30" rx="7"/><rect x="40" y="148" width="300" height="30" rx="7"/><g fill="var(--mut)"><rect x="54" y="45" width="190" height="8" rx="4"/><rect x="54" y="83" width="150" height="8" rx="4"/><rect x="54" y="121" width="210" height="8" rx="4"/><rect x="54" y="159" width="130" height="8" rx="4"/></g></g>
 <g class="hc"><rect x="40" y="186" width="300" height="30" rx="7" fill="var(--sky)"/><text x="54" y="202" font-size="14" font-weight="600" dominant-baseline="central">the passage with the answer</text></g>
@@ -71,49 +71,49 @@ footer{border-top:1px solid var(--ln);padding:24px max(5vw,16px) 48px;max-width:
 </header>
 <main>
 <section>
-<h2>The question</h2>
+<h2>Retrieval-augmented generation</h2>
 <div class="pred"><b>Before you read</b><p>A system retrieves 50 passages for every question. For 2 questions in 10, the passage with the answer is missing from those 50. The team then adds a perfect reranker, one that always puts the best passage first. For how many questions will the right passage now come first?</p><div id="guess"></div></div>
 <p>Retrieval-augmented generation, usually shortened to <strong>RAG</strong>, answers a question by first searching a collection of documents and then handing the best passages to a language model. The model can only work with what it receives. If the passage that holds the answer is left out, the model has to guess or decline, however capable it is.</p>
-<p>The search therefore carries a heavy responsibility, and it faces two demands that pull against each other. It must be fast enough to look through millions of passages while someone waits, and it must be careful enough to tell a passage that answers the question from one that merely uses the same words. A single method rarely does both well, which is why many systems divide the work into two stages.</p>
+<p>The search therefore has to meet two requirements that conflict. It must be fast enough to look through millions of passages while someone waits, and accurate enough to tell a passage that answers the question from one that merely uses the same words. A single method rarely does both well, which is why many systems divide the work into two stages.</p>
 </section>
 <section>
-<h2>Two readers with different jobs</h2>
-<p>The first stage is the <strong>retriever</strong>. In its most common modern form, it turns each passage into a list of numbers called an <strong>embedding</strong> long before anyone asks anything. When a question arrives, only the question has to be converted, and the search becomes a matter of finding the stored embeddings that lie closest to it. This is quick, but it has a cost. The passage was summarized without any knowledge of the question, so fine distinctions can be lost.</p>
-<p>The second stage is the <strong>reranker</strong>. It is typically a <strong>cross-encoder</strong>, a model that reads the question and one passage together and returns a score for how well they match. Because it sees both texts at once, it can notice that a passage concerns what happens after a renewal, where the question asks about exactly that. Nothing can be prepared in advance, however, so every passage scored is another run of the model. That is affordable for a hundred passages and hopeless for a million.</p>
+<h2>Retrievers and rerankers</h2>
+<p>The first stage is the <strong>retriever</strong>. In its most common modern form, it turns each passage into a list of numbers called an <strong>embedding</strong> before any question is asked. When a question arrives, only the question has to be converted, and the search becomes a matter of finding the stored embeddings that lie closest to it. This is quick, but the passage was summarized without any knowledge of the question, so fine distinctions can be lost.</p>
+<p>The second stage is the <strong>reranker</strong>. It is typically a <strong>cross-encoder</strong>, a model that reads the question and one passage together and returns a score for how well they match. Because it sees both texts together, it can recognize when a passage covers the situation that the question asks about. Nothing can be prepared in advance, however, so every passage scored is another run of the model. This is practical for a hundred passages but not for a million.</p>
 <p>Step through one question below. The passages and scores are invented for the example, and the pink outline marks the passage that holds the answer.</p>
 <div class="fig" id="walk"></div>
 </section>
 <section>
-<h2>What the reranker can and cannot change</h2>
+<h2>Candidate depth and recall</h2>
 <p>Two numbers describe the arrangement. The <strong>candidate depth</strong> is how many passages the retriever passes to the reranker, and the number <strong>kept</strong> is how many the reranker passes to the language model. The reranker decides the order within the candidates, and it never sees anything outside them.</p>
-<p>This gives a firm rule. The share of questions for which the answer is somewhere among the candidates, known as <strong>recall</strong> at that depth, is a ceiling that no reranker can rise above. It also suggests an obvious plan, which is to raise the ceiling by sending more candidates. Try that plan here, first with the strong reranker and then with the other two.</p>
+<p>The share of questions for which the answer is somewhere among the candidates, known as <strong>recall</strong> at that depth, is an upper limit that no reranker can exceed. The figure below calls it the ceiling. One way to raise it is to send more candidates. Try this, first with the strong reranker and then with the other two.</p>
 <div class="fig">
 <div class="row" id="rr" role="group" aria-label="Reranker strength"></div>
 <div class="ctl"><div><label for="dep">Candidate depth: <b id="depv"></b></label><input id="dep" type="range" min="0" max="11" step="1" value="6"></div>
 <div><label for="keep">Passages kept: <b id="keepv"></b></label><input id="keep" type="range" min="1" max="10" step="1" value="5"></div></div>
 <div id="bars"></div><div id="plot"></div>
 <p class="fc" id="say" aria-live="polite"></p>
-<p class="fc">A simplified model with chosen, illustrative strengths: 10,000 passages, one of which holds the answer. The lines use the same colors as the bars. Real systems will show different numbers, so read the shapes and measure your own.</p>
+<p class="fc">A simplified model with chosen, illustrative strengths: 10,000 passages, one of which holds the answer. The lines use the same colors as the bars. Real systems will show different numbers, so use the shapes of the curves as a guide and measure your own.</p>
 </div>
-<div class="goal"><h4>Your turn</h4><p>Choose the fair reranker and keep five passages. Find the candidate depth that gives the answer its best chance of reaching the language model.</p><p class="why" id="goal" aria-live="polite"></p></div>
+<div class="goal"><h4>Exercise</h4><p>Choose the fair reranker and keep five passages. Find the candidate depth that gives the answer its best chance of reaching the language model.</p><p class="why" id="goal" aria-live="polite"></p></div>
 </section>
 <section>
-<h2>Why more reading can make things worse</h2>
-<p>With the strong reranker, the blue line follows the ceiling closely, and extra depth keeps paying off. With the fair one, the line climbs, levels out near 50 candidates and then falls. The weak one soon does more harm than having no reranker at all.</p>
-<p>The reason lies in what each extra candidate brings. Going deeper adds a small chance of including the answer, and it always adds another wrong passage. Every wrong passage is one more opportunity for the reranker to make a mistake and score it above the right one. A reranker that rarely errs can absorb hundreds of these opportunities, whereas one that errs a little more often is eventually overwhelmed by them.</p>
+<h2>Why more candidates can reduce quality</h2>
+<p>With the strong reranker, the blue line follows the ceiling closely, and extra depth continues to help. With the fair one, the line climbs, levels out near 50 candidates and then falls. With the weak one, the results soon become worse than with no reranker.</p>
+<p>Each extra candidate adds a small chance of including the answer, but most extra candidates are wrong passages. The reranker may score any one of these above the right passage. A reranker that rarely makes this mistake can handle hundreds of extra passages. One that makes it slightly more often eventually loses more answers than it gains.</p>
 <p>Researchers have observed the same pattern in real systems. A study of widely used rerankers found that quality improved at first as they scored more documents, and then declined as the number kept growing. In some cases the rerankers gave high scores to documents that had no evident connection to the question.</p>
-<h3>Reading the symptoms</h3>
-<p>When a RAG system gives a poor answer, the first thing to establish is which stage lost the passage. The remedy depends entirely on where it went missing.</p>
+<h3>Finding the stage that failed</h3>
+<p>When a RAG system gives a poor answer, the first thing to establish is which stage lost the passage. The remedy depends on that stage.</p>
 <div class="tw"><table><thead><tr><th>Where the passage was</th><th>What it tells you</th><th>Where to work</th></tr></thead><tbody>
 <tr><td>Absent from the candidates</td><td>Retrieval missed it</td><td>Search method, how documents are split, or more depth</td></tr>
 <tr><td>Among the candidates, then dropped</td><td>The reranker misjudged it</td><td>A better reranker, or less depth</td></tr>
-<tr><td>Given to the language model</td><td>Search did its job</td><td>The prompt, the model, or the amount of text around it</td></tr>
+<tr><td>Given to the language model</td><td>Search worked correctly</td><td>The prompt, the model, or the amount of text around it</td></tr>
 </tbody></table></div>
-<div class="try"><h4>Try it yourself</h4><p>Collect 50 real questions for which you know the passage that holds the answer. For each one, record the position of that passage after retrieval and again after reranking. Then count how many fall into each row of the table. The counts will show you which stage deserves your attention first.</p></div>
+<div class="try"><h4>Try it yourself</h4><p>Collect 50 real questions for which you know the passage that holds the answer. For each one, record the position of that passage after retrieval and again after reranking. Then count how many fall into each row of the table. The counts will show you which stage to improve first.</p></div>
 <div class="key"><h4>Key ideas</h4><ul>
 <li>A retriever is fast because it prepares passages before the question exists, and a reranker is accurate because it reads the question and passage together.</li>
 <li>Recall at the candidate depth is a ceiling, and no reranker can recover a passage that retrieval missed.</li>
-<li>Every extra candidate adds a chance of finding the answer and a chance of being fooled, so the best depth has to be measured.</li>
+<li>Every extra candidate adds a chance of finding the answer and a chance of a ranking mistake, so the best depth has to be measured.</li>
 </ul></div>
 <div class="quiz" id="quiz"></div>
 <details class="src"><summary>Sources and assumptions</summary><ul>
@@ -184,7 +184,7 @@ safe('walk',()=>{
   const S=[
    {t:'A question arrives',c:'The collection already holds an embedding for every passage. Only the question is new.',h:()=>list(P,()=>undefined,99)},
    {t:'The retriever scores everything',c:'It compares embeddings, which is quick enough to cover the whole collection. The passage with the answer comes fifth, behind others that share its words.',h:()=>list(P,p=>p.a,99)},
-   {t:'The list is cut to the candidates',c:'Here the depth is six. Anything below the line is gone for good, whatever the next stage might have thought of it.',h:()=>list(P,p=>p.a,6,'candidate depth')},
+   {t:'The list is cut to the candidates',c:'Here the depth is six. Passages below the line are dropped, and the next stage cannot recover them.',h:()=>list(P,p=>p.a,6,'candidate depth')},
    {t:'The reranker reads each pair',c:'It takes the question together with one passage at a time and gives each a fresh score. Six candidates mean six runs of the model.',h:()=>list(P.slice(0,6),p=>p.b,99)},
    {t:'The candidates are put in a new order',c:'Read alongside the question, the refund passage clearly answers it, and the meeting passage clearly does not.',h:()=>list(re,p=>p.b,99)},
    {t:'The best few go to the language model',c:'Three passages are kept. Without the reranker, the top three would have left the answer out.',h:()=>list(re,p=>p.b,3,'passages kept')}];
@@ -203,7 +203,7 @@ safe('sim',()=>{
       +line(a=>a.before,'var(--mut)','5 4')+line(a=>a.found,'var(--amb)')+line(a=>a.after,'var(--sky)')+`<circle cx="${X(i)}" cy="${Y(m.after)}" r="5" fill="var(--pink)"/>`
       +[0,3,6,8,11].map(k=>T(X(k),190,D[k],{a:'middle',z:11,f:'var(--mut)'})).join('')+T(190,208,'candidate depth',{a:'middle',z:12,f:'var(--mut)'}));
     const g=m.after-m.before,best=Math.max(...all.map(a=>a.after));
-    $('say').textContent=(Math.abs(g)<.005?'At this depth the reranker makes almost no difference.':g>0?`Out of 100 questions, the reranker rescues about ${Math.round(g*100)} that would have lost their answer.`:`Out of 100 questions, the reranker loses about ${Math.round(-g*100)} answers that plain retrieval would have kept.`)+` It reads ${Math.max(D[i],keep)} passages for each question.`;
+    $('say').textContent=(Math.abs(g)<.005?'At this depth the reranker makes almost no difference.':g>0?`Out of 100 questions, the reranker keeps the answer for about ${Math.round(g*100)} that would have lost it.`:`Out of 100 questions, the reranker drops about ${Math.round(-g*100)} answers that retrieval alone would have kept.`)+` It reads ${Math.max(D[i],keep)} passages for each question.`;
     $('goal').innerHTML=!moved?'':rr!==1||keep!==5?'Set the reranker to fair and the number kept to 5 to begin.':m.after>=best-.005?`<strong class="yes">That is the peak.</strong> The answer is kept for ${pct(m.after)} of questions. Go deeper and the ceiling still rises, but the reranker loses more than it gains.`:`${pct(m.after)} so far, and a better depth exists. ${all.findIndex(a=>a.after===best)>i?'Try going deeper.':'Try going shallower.'}`};
   toggle('rr',['Weak reranker','Fair','Strong'],k=>{rr=k;moved=true;draw()},2);
   for(const id of ['dep','keep'])$(id).oninput=()=>{moved=true;draw()};draw();
@@ -212,8 +212,8 @@ safe('sim',()=>{
 safe('quiz',()=>quiz('quiz',[
   ['Why is a cross-encoder not used to search the whole collection?',[['It gives less accurate scores than an embedding','It is usually the more accurate of the two.'],['It must run once for every passage after the question arrives','Nothing can be prepared in advance, so the cost grows with each passage scored.'],['It can only read passages in English','Language has no bearing on the division of work.']],1],
   ['Recall at 50 candidates is 70 percent. Which change could raise the final result above 70 percent?',[['A stronger reranker','It would only bring the result closer to 70 percent.'],['Keeping more passages after reranking','This helps passages the reranker placed low, but they must still come from the same 50 candidates.'],['A better retriever','It lifts the ceiling itself by putting the answer among the candidates more often.']],2],
-  ['A team raises the depth from 50 to 300 and answers get worse. What is the most likely cause?',[['The reranker is now fooled by the extra wrong passages','Each added candidate is another chance to rank something above the answer.'],['The retriever now finds fewer answers','Going deeper can only add passages, so recall cannot fall.'],['The embeddings are out of date','That could hurt retrieval, but changing the depth would not cause it.']],0],
-  ['The right passage reached the language model, but the answer was still wrong. Where should you look first?',[['The retriever','It found the passage, so it did its part.'],['The reranker','It kept the passage, so it did its part.'],['The prompt, the model and the surrounding text','Search succeeded, so the loss happened afterwards.']],2]
+  ['A team raises the depth from 50 to 300 and answers get worse. What is the most likely cause?',[['The reranker now ranks some of the extra wrong passages too high','Each added candidate is another chance to rank something above the answer.'],['The retriever now finds fewer answers','Going deeper can only add passages, so recall cannot fall.'],['The embeddings are out of date','That could hurt retrieval, but changing the depth would not cause it.']],0],
+  ['The right passage reached the language model, but the answer was still wrong. Where should you look first?',[['The retriever','It found the passage, so it worked correctly.'],['The reranker','It kept the passage, so it worked correctly.'],['The prompt, the model and the surrounding text','Search succeeded, so the loss happened afterwards.']],2]
 ]));
 
 }

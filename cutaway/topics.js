@@ -8,7 +8,7 @@ window.SITE = {
 // Subjects, in the groups shown on the home page.
 window.SUBJECTS = [
   { group: 'Build', color: '#8fd3ff', items: [
-    { id: 'web', name: 'Web and networking', about: 'Addresses, HTTP and the trip a page takes' },
+    { id: 'web', name: 'Web and networking', about: 'Addresses, HTTP and how a page loads' },
     { id: 'frontend', name: 'Frontend', about: 'Browsers, rendering and state' },
     { id: 'backend', name: 'Backend', about: 'Services, runtimes, jobs and APIs' }
   ]},
@@ -20,7 +20,7 @@ window.SUBJECTS = [
   { group: 'Run', color: '#ff5c8a', items: [
     { id: 'cloud', name: 'Cloud and hosting', about: 'Containers, delivery and secrets' },
     { id: 'performance', name: 'Performance', about: 'Latency, caching and measurement' },
-    { id: 'reliability', name: 'Reliability', about: 'Failure, recovery and what survives' }
+    { id: 'reliability', name: 'Reliability', about: 'Failure, recovery and retries' }
   ]},
   { group: 'Data and AI', color: '#b7a2ff', items: [
     { id: 'databases', name: 'Databases', about: 'Indexes, consistency and partitions' },
@@ -32,92 +32,92 @@ window.SUBJECTS = [
 // level: 1 beginner, 2 intermediate, 3 advanced.   find: extra words people might search for.
 window.GUIDES = [
   { folder: 'how-the-web-works', title: 'How the web works', art: 'web',
-    about: 'From typing an address to a finished page, with the encryption, cookies and caches in between.',
+    about: 'How a browser finds a server and displays a page, including encryption, cookies and caching.',
     lessons: [
-      { at: 'w1', title: 'The journey of a page', about: 'Every exchange that happens between pressing Enter and seeing a page.', subjects: ['web'], level: 1, minutes: 6, find: 'request response overview' },
-      { at: 'w2', title: 'Addresses and names', about: 'Take a URL apart and follow a name to its numeric address.', subjects: ['web'], level: 1, minutes: 8, find: 'dns domain ip url records' },
-      { at: 'w3', title: 'Moving bytes across networks', about: 'How packets become a reliable connection, and why small pages wait on distance.', subjects: ['web', 'performance'], level: 1, minutes: 9, find: 'tcp latency bandwidth packets routing' },
-      { at: 'w4', title: 'HTTP, the language of the web', about: 'Requests, methods, status codes and the three versions in use.', subjects: ['web', 'backend'], level: 1, minutes: 9, find: 'http2 http3 quic get post rest stateless 404' },
-      { at: 'w5', title: 'Cryptography from first principles', about: 'Try hashing, shared keys and public keys in your own browser.', subjects: ['security'], level: 2, minutes: 9, find: 'encryption hash sha256 diffie hellman signatures' },
-      { at: 'w6', title: 'HTTPS and certificates', about: 'How two strangers agree on a key, and what HTTPS leaves visible.', subjects: ['web', 'security'], level: 2, minutes: 9, find: 'tls ssl handshake certificate authority hsts' },
-      { at: 'w7', title: 'Inside the browser', about: 'Watch HTML become pixels, and find what holds up the first paint.', subjects: ['frontend', 'performance'], level: 2, minutes: 8, find: 'dom css javascript render event loop main thread' },
-      { at: 'w8', title: 'Cookies and state', about: 'How a site remembers you, and which requests carry a cookie.', subjects: ['web', 'frontend', 'security'], level: 1, minutes: 8, find: 'samesite httponly third-party privacy' },
+      { at: 'w1', title: 'How a page loads', about: 'The steps between pressing Enter and seeing a page.', subjects: ['web'], level: 1, minutes: 6, find: 'request response overview' },
+      { at: 'w2', title: 'Addresses and names', about: 'The parts of a URL, and how DNS turns a name into a numeric address.', subjects: ['web'], level: 1, minutes: 8, find: 'dns domain ip url records' },
+      { at: 'w3', title: 'How data crosses a network', about: 'Packets, TCP connections, latency and bandwidth.', subjects: ['web', 'performance'], level: 1, minutes: 9, find: 'tcp latency bandwidth packets routing' },
+      { at: 'w4', title: 'HTTP', about: 'Requests, methods, status codes and the three versions in use.', subjects: ['web', 'backend'], level: 1, minutes: 9, find: 'http2 http3 quic get post rest stateless 404' },
+      { at: 'w5', title: 'Cryptography basics', about: 'Hashing, shared keys and public keys, with examples that run in your browser.', subjects: ['security'], level: 2, minutes: 9, find: 'encryption hash sha256 diffie hellman signatures' },
+      { at: 'w6', title: 'HTTPS and certificates', about: 'How a browser and a server agree on a key, and what HTTPS leaves visible.', subjects: ['web', 'security'], level: 2, minutes: 9, find: 'tls ssl handshake certificate authority hsts' },
+      { at: 'w7', title: 'How browsers render pages', about: 'How HTML and CSS become a page on screen, and what delays it.', subjects: ['frontend', 'performance'], level: 2, minutes: 8, find: 'dom css javascript render event loop main thread' },
+      { at: 'w8', title: 'Cookies and state', about: 'How cookies keep you signed in, and which requests carry them.', subjects: ['web', 'frontend', 'security'], level: 1, minutes: 8, find: 'samesite httponly third-party privacy' },
       { at: 'w9', title: 'Sessions, passwords and signing in', about: 'Sessions and tokens, safe password storage, and signing in with another account.', subjects: ['security', 'backend'], level: 2, minutes: 9, find: 'jwt oauth sso login passkey bcrypt authentication' },
-      { at: 'w10', title: 'From websites to web applications', about: 'Where a page is built, how it fetches data, and what stands behind one address.', subjects: ['frontend', 'backend', 'web'], level: 1, minutes: 7, find: 'spa ssr api rest load balancer server rendering' },
-      { at: 'w11', title: 'Caching and content delivery', about: 'Keep copies close to readers without serving them old files.', subjects: ['web', 'performance', 'scalability', 'cloud'], level: 2, minutes: 8, find: 'cdn etag cache-control edge' },
+      { at: 'w10', title: 'How web applications are built', about: 'Where a page is built, how it fetches data, and the servers it depends on.', subjects: ['frontend', 'backend', 'web'], level: 1, minutes: 7, find: 'spa ssr api rest load balancer server rendering' },
+      { at: 'w11', title: 'Caching and content delivery', about: 'How browsers and CDNs store copies of files, and how to keep the copies up to date.', subjects: ['web', 'performance', 'scalability', 'cloud'], level: 2, minutes: 8, find: 'cdn etag cache-control edge' },
       { at: 'w12', title: "The browser's security model", about: 'Origins, CORS, cross-site scripting and request forgery.', subjects: ['frontend', 'security'], level: 2, minutes: 9, find: 'xss csrf same-origin csp clickjacking' },
-      { at: 'w13', title: 'Putting it all together', about: 'Trace one page load from start to finish, then explain it back.', subjects: ['web'], level: 1, minutes: 4, find: 'review recap' }
+      { at: 'w13', title: 'Summary and review', about: 'Trace one page load from start to finish, then answer review questions.', subjects: ['web'], level: 1, minutes: 4, find: 'review recap' }
     ]},
 
   { folder: 'systems', at: 'v1', title: 'Workers, memory and failure', art: 'workers',
-    about: 'One failure, followed from inside a single process to the edge of a whole fleet.',
+    about: 'What happens when a worker process runs out of memory, and how a system recovers its jobs.',
     lessons: [
-      { at: 'c1', title: 'How the JVM uses memory', about: 'Follow objects through the heap, and see the different ways a process runs out.', subjects: ['backend', 'performance'], level: 2, minutes: 11, find: 'java heap garbage collection gc oom metaspace' },
-      { at: 'c2', title: 'Errors, exceptions and thread death', about: 'Why a Java process can keep running after it has stopped doing its work.', subjects: ['backend', 'reliability'], level: 2, minutes: 7, find: 'java jvm throwable catch thread' },
-      { at: 'c3', title: 'Life after an OutOfMemoryError', about: 'What you can no longer trust once memory runs out, and what the JVM offers.', subjects: ['backend', 'reliability'], level: 3, minutes: 8, find: 'java jvm oom exit crash' },
+      { at: 'c1', title: 'How the JVM uses memory', about: 'How the heap and garbage collection work, and the ways a process can run out of memory.', subjects: ['backend', 'performance'], level: 2, minutes: 11, find: 'java heap garbage collection gc oom metaspace' },
+      { at: 'c2', title: 'Errors, exceptions and thread death', about: 'Why a Java process can keep running after it has stopped doing useful work.', subjects: ['backend', 'reliability'], level: 2, minutes: 7, find: 'java jvm throwable catch thread' },
+      { at: 'c3', title: 'Handling an OutOfMemoryError', about: 'What can fail once memory runs out, and the options the JVM provides.', subjects: ['backend', 'reliability'], level: 3, minutes: 8, find: 'java jvm oom exit crash' },
       { at: 'c4', title: 'How Kubernetes runs and restarts workers', about: 'Pods, exit codes, probes and restart backoff, compared across failures.', subjects: ['cloud', 'reliability'], level: 2, minutes: 9, find: 'k8s containers docker liveness readiness oomkilled' },
-      { at: 'c5', title: 'Shutdown paths and graceful drain', about: 'Which code gets to run when a process ends, and how to finish in time.', subjects: ['cloud', 'backend'], level: 2, minutes: 6, find: 'sigterm sigkill grace period deploy hooks' },
-      { at: 'c6', title: 'A job queue on a database', about: 'Let many workers claim jobs without two of them taking the same one.', subjects: ['backend', 'databases'], level: 2, minutes: 7, find: 'atomic claim at least once idempotent worker polling' },
-      { at: 'c7', title: 'Leases and heartbeats', about: 'Decide when a silent worker is gone and its jobs can be handed on.', subjects: ['reliability', 'backend'], level: 3, minutes: 9, find: 'distributed systems timeout clock recovery' },
-      { at: 'c8', title: 'Zombie workers and fencing tokens', about: 'Stop a paused worker from overwriting the work of its replacement.', subjects: ['reliability', 'architecture'], level: 3, minutes: 7, find: 'distributed lock lease split brain' },
-      { at: 'c9', title: 'Poison jobs, retries and blast radius', about: 'Keep one bad job from taking down every worker that touches it.', subjects: ['reliability', 'scalability'], level: 2, minutes: 7, find: 'dead letter bulkhead attempts' },
-      { at: 'c10', title: 'Parsing untrusted files', about: 'How a small upload can use up all of a worker’s memory, and how to refuse it first.', subjects: ['security', 'backend'], level: 2, minutes: 8, find: 'excel xlsx zip bomb streaming upload' },
-      { at: 'c11', title: 'Case study: a recovery proposal', about: 'Assess a realistic incident fix claim by claim, and find what it leaves out.', subjects: ['reliability', 'architecture'], level: 3, minutes: 7, find: 'design review incident postmortem' },
-      { at: 'c12', title: 'A review toolkit', about: 'Six questions that expose weak spots in any design that deals with failure.', subjects: ['architecture', 'reliability'], level: 2, minutes: 6, find: 'design review checklist questions' }
+      { at: 'c5', title: 'Shutdown paths and graceful drain', about: 'Which code runs when a process ends, and how to finish within the time limit.', subjects: ['cloud', 'backend'], level: 2, minutes: 6, find: 'sigterm sigkill grace period deploy hooks' },
+      { at: 'c6', title: 'A job queue on a database', about: 'How many workers can claim jobs without two of them taking the same one.', subjects: ['backend', 'databases'], level: 2, minutes: 7, find: 'atomic claim at least once idempotent worker polling' },
+      { at: 'c7', title: 'Leases and heartbeats', about: 'How to decide that a worker has failed and give its jobs to another.', subjects: ['reliability', 'backend'], level: 3, minutes: 9, find: 'distributed systems timeout clock recovery' },
+      { at: 'c8', title: 'Zombie workers and fencing tokens', about: 'How to stop a paused worker from overwriting the work of its replacement.', subjects: ['reliability', 'architecture'], level: 3, minutes: 7, find: 'distributed lock lease split brain' },
+      { at: 'c9', title: 'Poison jobs, retries and blast radius', about: 'How to stop one failing job from crashing every worker that runs it.', subjects: ['reliability', 'scalability'], level: 2, minutes: 7, find: 'dead letter bulkhead attempts' },
+      { at: 'c10', title: 'Parsing untrusted files', about: 'How a small upload can use up all of a worker’s memory, and how to reject it before parsing.', subjects: ['security', 'backend'], level: 2, minutes: 8, find: 'excel xlsx zip bomb streaming upload' },
+      { at: 'c11', title: 'Case study: a recovery proposal', about: 'Assess a proposed fix for an incident, and find what it leaves out.', subjects: ['reliability', 'architecture'], level: 3, minutes: 7, find: 'design review incident postmortem' },
+      { at: 'c12', title: 'Design review checklist', about: 'Six questions to ask about any design that deals with failure.', subjects: ['architecture', 'reliability'], level: 2, minutes: 6, find: 'design review checklist questions' }
     ]},
 
   { folder: 'systems', at: 'v2', title: 'Performance', art: 'latency',
-    about: 'Why systems become slow, and how to reason about speed with numbers.',
+    about: 'Why systems become slow, and how to measure and calculate their speed.',
     lessons: [
-      { at: 'p1', title: 'Latency is a distribution', about: 'Why an average hides the slow requests, and how fan-out makes them common.', subjects: ['performance'], level: 1, minutes: 6, find: 'p95 p99 percentile tail response time' },
-      { at: 'p2', title: 'Queues and utilization', about: 'See waiting time climb as a system gets busier.', subjects: ['performance', 'scalability'], level: 2, minutes: 6, find: "little's law throughput capacity planning" },
-      { at: 'p3', title: 'Overload, retries and backpressure', about: 'How retries turn a slow moment into an outage, and how to shed load instead.', subjects: ['scalability', 'reliability'], level: 2, minutes: 6, find: 'rate limiting load shedding retry storm jitter' },
-      { at: 'p4', title: 'Caching', about: 'Work out what a hit rate is worth, then deal with stale data and stampedes.', subjects: ['performance', 'scalability'], level: 2, minutes: 6, find: 'redis invalidation ttl thundering herd' },
+      { at: 'p1', title: 'Latency and percentiles', about: 'Why averages hide slow requests, and how fan-out makes slow requests more common.', subjects: ['performance'], level: 1, minutes: 6, find: 'p95 p99 percentile tail response time' },
+      { at: 'p2', title: 'Queues and utilization', about: 'How waiting time increases as a system gets busier.', subjects: ['performance', 'scalability'], level: 2, minutes: 6, find: "little's law throughput capacity planning" },
+      { at: 'p3', title: 'Overload, retries and backpressure', about: 'How retries can turn a brief slowdown into an outage, and how to limit load.', subjects: ['scalability', 'reliability'], level: 2, minutes: 6, find: 'rate limiting load shedding retry storm jitter' },
+      { at: 'p4', title: 'Caching', about: 'How hit rate affects latency, and how to handle stale data and stampedes.', subjects: ['performance', 'scalability'], level: 2, minutes: 6, find: 'redis invalidation ttl thundering herd' },
       { at: 'p5', title: 'Databases and indexes', about: 'Indexes, the working set, the N plus one problem and pagination.', subjects: ['databases', 'performance'], level: 2, minutes: 7, find: 'sql query b-tree slow n+1 postgres mongodb' },
-      { at: 'p6', title: 'The performance of AI features', about: 'Where the time goes in a retrieval pipeline, and what drives the cost.', subjects: ['ai', 'performance'], level: 2, minutes: 7, find: 'llm tokens rag inference streaming cost' },
-      { at: 'p7', title: 'Measuring, SLOs and review', about: 'Load test honestly, choose a few health signals and agree on targets.', subjects: ['performance', 'reliability'], level: 2, minutes: 6, find: 'sla sli error budget monitoring observability' }
+      { at: 'p6', title: 'The performance of AI features', about: 'How long each step of a retrieval pipeline takes, and what determines its cost.', subjects: ['ai', 'performance'], level: 2, minutes: 7, find: 'llm tokens rag inference streaming cost' },
+      { at: 'p7', title: 'Measuring, SLOs and review', about: 'How to run accurate load tests, choose health metrics and set targets.', subjects: ['performance', 'reliability'], level: 2, minutes: 6, find: 'sla sli error budget monitoring observability' }
     ]},
 
   { folder: 'systems', at: 'v3', title: 'Architecture', art: 'architecture',
-    about: 'Where to draw boundaries, how the parts share data, and how the whole survives a failure.',
+    about: 'How to divide a system into parts, share data between them and handle partial failure.',
     lessons: [
-      { at: 'a1', title: 'Architecture as trade-offs', about: 'Weigh designs by what each one costs, and record why you chose.', subjects: ['architecture'], level: 1, minutes: 6, find: 'system design adr decision record quality attributes one-way door' },
-      { at: 'a2', title: 'Boundaries and availability', about: 'Where to split a system, and what each added dependency does to uptime.', subjects: ['architecture', 'reliability'], level: 2, minutes: 7, find: 'system design monolith microservices modular coupling cohesion' },
-      { at: 'a3', title: 'Communication between services', about: 'Choose between calls and messages, and keep two systems in step.', subjects: ['architecture', 'backend'], level: 2, minutes: 6, find: 'system design events kafka outbox async dual write ordering' },
-      { at: 'a4', title: 'Data, consistency and tenancy', about: 'Keep data correct across replicas, partitions and tenants.', subjects: ['databases', 'architecture', 'scalability'], level: 3, minutes: 7, find: 'system design sharding replication multi-tenant saas eventual' },
-      { at: 'a5', title: 'Designing for partial failure', about: 'Contain a slow dependency with timeouts, circuit breakers and bulkheads.', subjects: ['reliability', 'architecture'], level: 2, minutes: 5, find: 'system design resilience fallback rate limit' },
-      { at: 'a6', title: 'Architecture for AI systems', about: 'Retrieval, agents, evaluation and model routing as parts of one design.', subjects: ['ai', 'architecture'], level: 2, minutes: 7, find: 'system design rag llm agent evals observability' }
+      { at: 'a1', title: 'Trade-offs in architecture', about: 'How to compare designs and record the reasons for a decision.', subjects: ['architecture'], level: 1, minutes: 6, find: 'system design adr decision record quality attributes one-way door' },
+      { at: 'a2', title: 'Boundaries and availability', about: 'Where to split a system, and how each added dependency affects availability.', subjects: ['architecture', 'reliability'], level: 2, minutes: 7, find: 'system design monolith microservices modular coupling cohesion' },
+      { at: 'a3', title: 'Communication between services', about: 'When to use calls or messages, and how to keep two systems consistent.', subjects: ['architecture', 'backend'], level: 2, minutes: 6, find: 'system design events kafka outbox async dual write ordering' },
+      { at: 'a4', title: 'Data, consistency and tenancy', about: 'How to keep data correct across replicas, partitions and tenants.', subjects: ['databases', 'architecture', 'scalability'], level: 3, minutes: 7, find: 'system design sharding replication multi-tenant saas eventual' },
+      { at: 'a5', title: 'Designing for partial failure', about: 'How timeouts, circuit breakers and bulkheads limit the effect of a slow dependency.', subjects: ['reliability', 'architecture'], level: 2, minutes: 5, find: 'system design resilience fallback rate limit' },
+      { at: 'a6', title: 'Architecture for AI systems', about: 'How to design for retrieval, agents, evaluation and model routing.', subjects: ['ai', 'architecture'], level: 2, minutes: 7, find: 'system design rag llm agent evals observability' }
     ]},
 
   { folder: 'systems', at: 'v4', title: 'Security', art: 'security',
-    about: 'The habits of thought that security work depends on, from first threats to incident response.',
+    about: 'Threat modeling, identity, cryptography, application security and incident response.',
     lessons: [
-      { at: 's1', title: 'Threat modeling', about: 'Mark a system’s trust boundaries and use STRIDE to find what could go wrong.', subjects: ['security', 'architecture'], level: 1, minutes: 5, find: 'attack risk data flow' },
-      { at: 's2', title: 'Identity and access', about: 'Tell signing in from having permission, and find the check that gets forgotten.', subjects: ['security'], level: 2, minutes: 6, find: 'sso oauth saml rbac authorization authentication idor bola least privilege' },
-      { at: 's3', title: 'Secrets and cryptography', about: 'How well-run systems manage keys and secrets, and prepare for quantum computers.', subjects: ['security', 'cloud'], level: 2, minutes: 7, find: 'kms envelope encryption at rest post-quantum pqc vault' },
-      { at: 's4', title: 'Application security', about: 'How injection and server-side request forgery work, and what stops them.', subjects: ['security', 'backend'], level: 2, minutes: 6, find: 'owasp sql injection ssrf dependencies supply chain' },
-      { at: 's5', title: 'Securing AI features', about: 'Prompt injection, leaks through retrieval, and limits on what an agent may do.', subjects: ['ai', 'security'], level: 2, minutes: 6, find: 'llm jailbreak rag agent permissions' },
-      { at: 's6', title: 'Vulnerabilities, detection and response', about: 'Choose what to fix first, notice an attack and respond calmly.', subjects: ['security', 'reliability'], level: 2, minutes: 7, find: 'cve cvss incident response patch logging soc' }
+      { at: 's1', title: 'Threat modeling', about: 'How to find threats using data flow diagrams, trust boundaries and STRIDE.', subjects: ['security', 'architecture'], level: 1, minutes: 5, find: 'attack risk data flow' },
+      { at: 's2', title: 'Identity and access', about: 'The difference between authentication and authorization, and a check that is often missed.', subjects: ['security'], level: 2, minutes: 6, find: 'sso oauth saml rbac authorization authentication idor bola least privilege' },
+      { at: 's3', title: 'Secrets and cryptography', about: 'How to manage encryption keys, passwords and secrets, and prepare for quantum computers.', subjects: ['security', 'cloud'], level: 2, minutes: 7, find: 'kms envelope encryption at rest post-quantum pqc vault' },
+      { at: 's4', title: 'Application security', about: 'How injection and server-side request forgery work, and how to prevent them.', subjects: ['security', 'backend'], level: 2, minutes: 6, find: 'owasp sql injection ssrf dependencies supply chain' },
+      { at: 's5', title: 'Securing AI features', about: 'Prompt injection, data leaks through retrieval, and limits on agents.', subjects: ['ai', 'security'], level: 2, minutes: 6, find: 'llm jailbreak rag agent permissions' },
+      { at: 's6', title: 'Vulnerabilities, detection and response', about: 'How to prioritize vulnerabilities, detect attacks and respond to incidents.', subjects: ['security', 'reliability'], level: 2, minutes: 7, find: 'cve cvss incident response patch logging soc' }
     ]},
 
   // A guide without a "lessons" list is a single lesson.
-  { folder: 'how-embeddings-work', title: 'How embeddings work', about: 'Train a tiny model and watch words turn into arrows that point the same way.', subjects: ['ml', 'ai'], level: 1, minutes: 7, find: 'vectors word2vec similarity cosine semantic' },
-  { folder: 'what-embeddings-measure', title: 'What embeddings measure', about: 'Why hot scores close to cold, and what that does to search.', subjects: ['ml', 'ai'], level: 2, minutes: 13, find: 'vectors similarity cosine semantic search negation rag' },
-  { folder: 'reranking', title: 'How a reranker works', about: 'What a second, slower reader can fix in search results, and what it never can.', subjects: ['ai', 'ml'], level: 2, minutes: 10, find: 'cross-encoder retrieval rag search ranking recall' }
+  { folder: 'how-embeddings-work', title: 'How embeddings work', about: 'Train a small model and see how words used in similar ways get similar numbers.', subjects: ['ml', 'ai'], level: 1, minutes: 7, find: 'vectors word2vec similarity cosine semantic' },
+  { folder: 'what-embeddings-measure', title: 'What embeddings measure', about: 'Why opposites such as hot and cold have similar embeddings, and how that affects search.', subjects: ['ml', 'ai'], level: 2, minutes: 13, find: 'vectors similarity cosine semantic search negation rag' },
+  { folder: 'reranking', title: 'How a reranker works', about: 'How a second model reorders search results, and which errors it cannot correct.', subjects: ['ai', 'ml'], level: 2, minutes: 10, find: 'cross-encoder retrieval rag search ranking recall' }
 ];
 
 // Each step is a folder, with # and the chapter where there is one.
 window.PATHS = [
   { id: 'start', name: 'New to software', about: 'Follow one web page from the address bar to the screen.',
     steps: ['how-the-web-works#w1', 'how-the-web-works#w2', 'how-the-web-works#w4', 'how-the-web-works#w7', 'how-the-web-works#w8', 'how-the-web-works#w10'] },
-  { id: 'frontend', name: 'Frontend engineer', about: 'What the browser does with your code, and what it refuses to do.',
+  { id: 'frontend', name: 'Frontend engineer', about: 'How the browser runs your code, and the security rules it applies.',
     steps: ['how-the-web-works#w4', 'how-the-web-works#w7', 'how-the-web-works#w8', 'how-the-web-works#w10', 'how-the-web-works#w11', 'how-the-web-works#w12'] },
-  { id: 'backend', name: 'Backend engineer', about: 'Services that stay correct when work piles up and parts fail.',
+  { id: 'backend', name: 'Backend engineer', about: 'How to build services that handle heavy load and partial failure.',
     steps: ['systems#c6', 'systems#p5', 'systems#p2', 'systems#a3', 'systems#a5', 'systems#s4'] },
-  { id: 'ai', name: 'AI or ML engineer', about: 'From a single embedding to a retrieval system you can trust in production.',
+  { id: 'ai', name: 'AI or ML engineer', about: 'Embeddings, reranking, and the design and security of retrieval systems.',
     steps: ['how-embeddings-work', 'what-embeddings-measure', 'reranking', 'systems#a6', 'systems#p6', 'systems#s5'] },
-  { id: 'architect', name: 'Architect', about: 'The questions to ask before a design becomes expensive to change.',
+  { id: 'architect', name: 'Architect', about: 'How to compare designs, choose boundaries and review a system for weaknesses.',
     steps: ['systems#a1', 'systems#a2', 'systems#a4', 'systems#p3', 'systems#s1', 'systems#c12'] },
-  { id: 'tpm', name: 'Technical product manager', about: 'Enough of the machinery to ask good questions and weigh the answers.',
+  { id: 'tpm', name: 'Technical product manager', about: 'The technical background needed to discuss designs and priorities with engineers.',
     steps: ['how-the-web-works#w1', 'systems#p1', 'systems#a1', 'systems#a6', 'systems#p7', 'systems#s1'] }
 ];

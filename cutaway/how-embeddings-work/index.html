@@ -55,7 +55,7 @@ footer{border-top:1px solid var(--ln);padding:24px max(5vw,16px) 48px;max-width:
 <nav class="fgbar" aria-label="Site"><a class="fgname" href="../index.html"><svg viewBox="7 3 86 100" aria-hidden="true" class="mk"><path d="M50.0 5.0 91.6 29.0 79.5 36.0 50.0 18.9 20.5 36.0 8.4 29.0Z" fill="#f2f4f7"/><path d="M8.4 29.0 20.5 36.0 20.5 70.0 50.0 87.1 50.0 101.0 8.4 77.0Z" fill="#c3cad3"/><path d="M91.6 29.0 79.5 36.0 79.5 70.0 50.0 87.1 50.0 101.0 91.6 77.0Z" fill="#8b95a1"/><path d="M50.0 53.0 79.5 70.0 50.0 87.1 20.5 70.0Z" fill="#ffd66b"/><path d="M50.0 18.9 79.5 36.0 79.5 70.0 50.0 53.0Z" fill="#ff5c8a"/><path d="M50.0 18.9 20.5 36.0 20.5 70.0 50.0 53.0Z" fill="#8fd3ff"/></svg>Cutaway</a><a href="../lessons.html">All lessons</a></nav>
 <main class="quick">
 <h1>How embeddings work</h1>
-<p class="lede">An embedding turns a word into a list of numbers, so that software can measure how alike two words are. What does it learn to call alike?</p>
+<p class="lede">An embedding turns a word into a list of numbers, so that software can measure how alike two words are. This lesson shows which words it treats as alike, and why.</p>
 <div class="fig">
 <div id="map"></div>
 <p class="now" id="now" aria-live="polite"></p>
@@ -70,18 +70,18 @@ footer{border-top:1px solid var(--ln);padding:24px max(5vw,16px) 48px;max-width:
 <p class="fc">The numbers count how many of a word's ten sentences also contain the word at the top. The sentences were written for illustration. The arrows are calculated from these counts.</p>
 </div>
 
-<h2>A word is placed by its neighbors</h2>
+<h2>How an embedding is trained</h2>
 <p>Each word starts as random numbers. Training reads the text and looks at which words turn up near each other. When two words appear together more often than chance would explain, their numbers are nudged so that the pair scores higher. The nudging repeats until the scores match the text. The finished list of numbers is the word's <strong>embedding</strong>, and in this model it is just two numbers long, so you can see it as an arrow.</p>
-<p>Hot and cold end up side by side because people pour hot tea and cold tea, run hot baths and cold baths. The training never sees a thermometer, so nothing tells it that the two are opposites. Now move the first slider, which rewrites the sentences that mention cold. Its spelling and dictionary entry stay the same, yet its arrow leaves hot and joins flu. Halfway along, one arrow has to cover two meanings and sits between them.</p>
+<p>Hot and cold end up side by side because people pour hot tea and cold tea, run hot baths and cold baths. The text does not state that the two are opposites, so the model does not learn it. Move the first slider to change the sentences that mention cold. As more of them refer to the illness, the arrow for cold moves away from hot and toward flu. At the halfway point, one arrow has to cover both meanings and lies between the two.</p>
 
-<h2>Full-size embeddings do the same</h2>
+<h2>Published embeddings</h2>
 <p>These are similarities from a published set of word embeddings with 300 numbers per word, trained on web pages, Wikipedia, subtitles and news.</p>
 <div id="real" style="max-width:560px"></div>
-<p>Buy scores closer to its opposite, sell, than to its synonym, purchase. Cold also shows both of its meanings, since it scores well above hot when each is compared with flu. A high similarity tells you that two words are used in the same kind of sentence. They may still disagree.</p>
+<p>Buy scores closer to its opposite, sell, than to its synonym, purchase. Cold also shows both of its meanings, since it scores well above hot when each is compared with flu. A high similarity tells you that two words are used in the same kind of sentence. They may still have opposite meanings.</p>
 
-<h2>What this means for search</h2>
+<h2>Embeddings in search</h2>
 <p>Search tools embed whole passages. A network reads the passage and blends its output into one list of numbers, which lets the surrounding words settle whether cold means the weather or the illness. Your question is embedded the same way, and the passages with the most similar numbers come back.</p>
-<p>Contradictions remain hard. One benchmark takes two documents that differ mainly in a negation, writes a question that suits each, and gives credit only when both questions rank the right document first. Guessing gets 25%.</p>
+<p>Contradictory passages are still difficult to tell apart. One benchmark takes two documents that differ mainly in a negation, writes a question that suits each, and gives credit only when both questions rank the right document first. Guessing gets 25%.</p>
 <div id="neg" style="max-width:560px"></div>
 <p>A <strong>cross-encoder</strong> reads the question and the passage together, which is slower and catches more of these cases. If your documents include pairs such as "the trail is open in winter" and "the trail is not open in winter", test those pairs directly, and use a step after retrieval that reads the text itself.</p>
 
