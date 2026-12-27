@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>How embeddings work</title>
+<title>How embeddings work | Cutaway</title>
 <meta name="claude:search" content="An interactive explainer on word embeddings, also known as word vectors. The reader trains a tiny model, watches seven words turn from random arrows into two groups, and changes how the word cold is used to see its arrow move. It then compares the result with published 300-number word vectors and explains why search by embedding struggles with negation. Black page with a sky blue arrow map.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;600;800&display=swap" rel="stylesheet">
@@ -48,9 +48,11 @@ main.quick{max-width:952px;padding-top:28px}.quick h1{font-size:clamp(32px,5vw,4
 footer{border-top:1px solid var(--ln);padding:24px max(5vw,16px) 48px;max-width:1240px;margin:0 auto;color:var(--mut);font-size:15px}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 </style>
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/guide.css">
 </head>
 <body>
-<nav class="fgbar" aria-label="Site" style="display:flex;gap:24px;background:#000;font:600 15px 'Hanken Grotesk',system-ui,sans-serif;padding:14px max(5vw,16px)"><a href="../index.html" style="color:#f2f4f7;text-decoration:none;margin-inline-end:auto">Systems Field Guide</a><a href="../lessons.html" style="color:#a7afba;text-decoration:none">All lessons</a></nav>
+<nav class="fgbar" aria-label="Site"><a class="fgname" href="../index.html"><svg viewBox="7 3 86 100" aria-hidden="true" class="mk"><path d="M50.0 5.0 91.6 29.0 79.5 36.0 50.0 18.9 20.5 36.0 8.4 29.0Z" fill="#f2f4f7"/><path d="M8.4 29.0 20.5 36.0 20.5 70.0 50.0 87.1 50.0 101.0 8.4 77.0Z" fill="#c3cad3"/><path d="M91.6 29.0 79.5 36.0 79.5 70.0 50.0 87.1 50.0 101.0 91.6 77.0Z" fill="#8b95a1"/><path d="M50.0 53.0 79.5 70.0 50.0 87.1 20.5 70.0Z" fill="#ffd66b"/><path d="M50.0 18.9 79.5 36.0 79.5 70.0 50.0 53.0Z" fill="#ff5c8a"/><path d="M50.0 18.9 20.5 36.0 20.5 70.0 50.0 53.0Z" fill="#8fd3ff"/></svg>Cutaway</a><a href="../lessons.html">All lessons</a></nav>
 <main class="quick">
 <h1>How embeddings work</h1>
 <p class="lede">An embedding turns a word into a list of numbers, so that software can measure how alike two words are. What does it learn to call alike?</p>

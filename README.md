@@ -4,7 +4,7 @@ A static site with no build step.
 
     index.html       personal home page, complete in one file
     404.html         shown for any address that doesn't exist
-    field-guide/     the Systems Field Guide, which has its own README
+    cutaway/         Cutaway, the interactive lessons, which has its own README
 
 ## Add a section
 

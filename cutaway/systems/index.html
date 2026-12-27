@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Systems field guide</title>
+<title>How systems hold up | Cutaway</title>
 <meta name="claude:search" content="An interactive engineering textbook in four volumes: workers, memory and failure; performance; architecture; and security. Each chapter teaches one topic in plain prose and lets the reader step through animated diagrams, simulators and calculators, such as heap usage, queueing delay, cache hit rates, circuit breakers, tenant isolation, prompt injection defenses and vulnerability triage. Black pages with sky blue diagrams and pink highlights, like a technical course reader or field manual.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;600;800&display=swap" rel="stylesheet">
@@ -24,9 +24,11 @@ button[aria-pressed=true]{background:var(--sky);color:#000;border-color:var(--sk
 input[type=range]{width:100%;accent-color:var(--pink);min-height:44px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 </style>
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/guide.css">
 </head>
 <body>
-<nav class="fgbar" aria-label="Site" style="display:flex;gap:24px;background:#000;font:600 15px 'Hanken Grotesk',system-ui,sans-serif;padding:14px max(5vw,16px)"><a href="../index.html" style="color:#f2f4f7;text-decoration:none;margin-inline-end:auto">Systems Field Guide</a><a href="../lessons.html" style="color:#a7afba;text-decoration:none">All lessons</a></nav>
+<nav class="fgbar" aria-label="Site"><a class="fgname" href="../index.html"><svg viewBox="7 3 86 100" aria-hidden="true" class="mk"><path d="M50.0 5.0 91.6 29.0 79.5 36.0 50.0 18.9 20.5 36.0 8.4 29.0Z" fill="#f2f4f7"/><path d="M8.4 29.0 20.5 36.0 20.5 70.0 50.0 87.1 50.0 101.0 8.4 77.0Z" fill="#c3cad3"/><path d="M91.6 29.0 79.5 36.0 79.5 70.0 50.0 87.1 50.0 101.0 91.6 77.0Z" fill="#8b95a1"/><path d="M50.0 53.0 79.5 70.0 50.0 87.1 20.5 70.0Z" fill="#ffd66b"/><path d="M50.0 18.9 79.5 36.0 79.5 70.0 50.0 53.0Z" fill="#ff5c8a"/><path d="M50.0 18.9 20.5 36.0 20.5 70.0 50.0 53.0Z" fill="#8fd3ff"/></svg>Cutaway</a><a href="../lessons.html">All lessons</a></nav>
 
 <style>
 .hero{padding:clamp(28px,5vw,64px) max(5vw,16px) 24px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(20px,4vw,56px);align-items:center;max-width:1240px;margin:0 auto}
@@ -45,7 +47,7 @@ input[type=range]{width:100%;accent-color:var(--pink);min-height:44px}
 <header class="hero">
 <div>
 <p class="kick">An interactive engineering textbook</p>
-<h1>Systems field guide</h1>
+<h1>How systems hold up</h1>
 <p class="lede">Four volumes on how software systems fail, slow down, take shape and come under attack. Each chapter teaches one idea at a time and lets you work the mechanism with your own hands, so that by the end of a volume you can read a design proposal, see where it is weak and ask the questions that matter.</p>
 </div>
 <svg viewBox="0 0 600 300" role="img" aria-labelledby="ht">
@@ -1370,7 +1372,7 @@ exec java $JAVA_OPTS -jar worker.jar</code></pre>
 footer{border-top:1px solid var(--ln);padding:28px max(5vw,16px) 48px;max-width:1240px;margin:0 auto;color:var(--mut);font-size:15px}
 </style>
 <footer>
-<p>Systems field guide. Volume 1, Workers, memory and failure. Volume 2, Performance. Volume 3, Architecture. Volume 4, Security.</p>
+<p>Cutaway. Volume 1, Workers, memory and failure. Volume 2, Performance. Volume 3, Architecture. Volume 4, Security.</p>
 </footer>
 
 <script>
@@ -1977,6 +1979,6 @@ safe(()=>{
 </script>
 <script src="../topics.js"></script>
 <script src="../assets/site.js" data-root="../"></script>
-<script src="../assets/guide.js" data-guide="systems-field-guide"></script>
+<script src="../assets/guide.js" data-guide="systems"></script>
 </body>
 </html>

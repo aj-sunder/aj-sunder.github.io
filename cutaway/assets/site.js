@@ -55,5 +55,8 @@
   const count = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
   const row = (l, done) => `<a class="row" href="${esc(l.href)}"><h3>${esc(l.title)}</h3><p>${esc(l.about)}</p><div class="meta"><span>${LEVELS[l.level]}</span><span>About ${l.minutes} min</span>${done?.has(l.id) ? '<span class="done">Read</span>' : ''}</div></a>`;
 
-  window.FG = { LEVELS, root, esc, subjects, lessons, byId, search, history, time, count, row };
+  // A small solid block in a subject group's color.
+  const cube = c => `<svg class="cube" viewBox="0 0 26 30" aria-hidden="true" fill="${c}"><path d="M13 0 26 7.5 13 15 0 7.5Z"/><path d="M0 7.5 13 15V30L0 22.5Z" opacity=".78"/><path d="M26 7.5 13 15V30L26 22.5Z" opacity=".56"/></svg>`;
+
+  window.FG = { cube, LEVELS, root, esc, subjects, lessons, byId, search, history, time, count, row };
 })();

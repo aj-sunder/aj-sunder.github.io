@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>How the web works</title>
+<title>How the web works | Cutaway</title>
 <meta name="claude:search" content="An interactive textbook explaining how the web works, from typing an address to a finished page: URLs and DNS, TCP and latency, HTTP, encryption and HTTPS, how browsers render pages, cookies, sessions and sign-in, web application architecture, caching, and the browser security model. Readers parse their own URLs, step through handshakes, run real hashing and key exchange, configure cookies and caches, and answer quizzes at the end of each chapter. Black pages with sky blue diagrams and pink highlights, like a course reader for developers.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;600;800&display=swap" rel="stylesheet">
@@ -25,9 +25,11 @@ button[aria-pressed=true]{background:var(--sky);color:#000;border-color:var(--sk
 input[type=range]{width:100%;accent-color:var(--pink);min-height:44px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 </style>
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/guide.css">
 </head>
 <body>
-<nav class="fgbar" aria-label="Site" style="display:flex;gap:24px;background:#000;font:600 15px 'Hanken Grotesk',system-ui,sans-serif;padding:14px max(5vw,16px)"><a href="../index.html" style="color:#f2f4f7;text-decoration:none;margin-inline-end:auto">Systems Field Guide</a><a href="../lessons.html" style="color:#a7afba;text-decoration:none">All lessons</a></nav>
+<nav class="fgbar" aria-label="Site"><a class="fgname" href="../index.html"><svg viewBox="7 3 86 100" aria-hidden="true" class="mk"><path d="M50.0 5.0 91.6 29.0 79.5 36.0 50.0 18.9 20.5 36.0 8.4 29.0Z" fill="#f2f4f7"/><path d="M8.4 29.0 20.5 36.0 20.5 70.0 50.0 87.1 50.0 101.0 8.4 77.0Z" fill="#c3cad3"/><path d="M91.6 29.0 79.5 36.0 79.5 70.0 50.0 87.1 50.0 101.0 91.6 77.0Z" fill="#8b95a1"/><path d="M50.0 53.0 79.5 70.0 50.0 87.1 20.5 70.0Z" fill="#ffd66b"/><path d="M50.0 18.9 79.5 36.0 79.5 70.0 50.0 53.0Z" fill="#ff5c8a"/><path d="M50.0 18.9 20.5 36.0 20.5 70.0 50.0 53.0Z" fill="#8fd3ff"/></svg>Cutaway</a><a href="../lessons.html">All lessons</a></nav>
 
 <style>
 .hero{padding:clamp(28px,5vw,64px) max(5vw,16px) 24px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:clamp(20px,4vw,56px);align-items:center;max-width:1240px;margin:0 auto}
@@ -43,7 +45,7 @@ input[type=range]{width:100%;accent-color:var(--pink);min-height:44px}
 </style>
 <header class="hero">
 <div>
-<p class="kick">Systems field guide</p>
+<p class="kick">Cutaway</p>
 <h1>How the web works</h1>
 <p class="lede">What actually happens between typing an address and seeing a page, explained from the ground up. This volume follows a single visit through names, networks, encryption, browsers and servers, and then shows how sites remember who you are and how they keep you safe. Each chapter asks you to predict, experiment and check your understanding as you go.</p>
 </div>
@@ -660,7 +662,7 @@ echo -n "text" | shasum -a 256  # a SHA-256 hash</code></pre>
 footer{border-top:1px solid var(--ln);padding:28px max(5vw,16px) 48px;max-width:1240px;margin:0 auto;color:var(--mut);font-size:15px}
 </style>
 <footer>
-<p>Systems field guide. How the web works.</p>
+<p>Cutaway. How the web works.</p>
 </footer>
 
 <script>

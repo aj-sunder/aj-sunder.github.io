@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>All lessons | Cutaway</title>
+<meta name="description" content="Browse every lesson by subject and level.">
+<meta property="og:title" content="All lessons | Cutaway">
+<meta property="og:description" content="Browse every lesson by subject and level.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://aj-sunder.github.io/cutaway/assets/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/lessons.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="wrap top">
+<a class="brand" href="index.html"><svg viewBox="7 3 86 100" aria-hidden="true" class="mk"><path d="M50.0 5.0 91.6 29.0 79.5 36.0 50.0 18.9 20.5 36.0 8.4 29.0Z" fill="#f2f4f7"/><path d="M8.4 29.0 20.5 36.0 20.5 70.0 50.0 87.1 50.0 101.0 8.4 77.0Z" fill="#c3cad3"/><path d="M91.6 29.0 79.5 36.0 79.5 70.0 50.0 87.1 50.0 101.0 91.6 77.0Z" fill="#8b95a1"/><path d="M50.0 53.0 79.5 70.0 50.0 87.1 20.5 70.0Z" fill="#ffd66b"/><path d="M50.0 18.9 79.5 36.0 79.5 70.0 50.0 53.0Z" fill="#ff5c8a"/><path d="M50.0 18.9 20.5 36.0 20.5 70.0 50.0 53.0Z" fill="#8fd3ff"/></svg>Cutaway</a>
+<nav aria-label="Main"><a href="index.html#volumes">Volumes</a><a href="index.html#subjects">Subjects</a><a href="index.html#paths">Paths</a><a href="lessons.html" aria-current="page">All lessons</a></nav>
+</header>
+<noscript><div class="wrap"><p>This page needs JavaScript. You can open the guides directly:</p><ul><li><a href="how-the-web-works/index.html">How the web works</a></li><li><a href="systems/index.html">Workers and failure, performance, architecture and security</a></li><li><a href="how-embeddings-work/index.html">How embeddings work</a></li><li><a href="what-embeddings-measure/index.html">What embeddings measure</a></li><li><a href="reranking/index.html">How a reranker works</a></li></ul></div></noscript>
+<main id="main" class="wrap lib">
+<h1 id="title">All lessons</h1>
+<form class="search" id="form" role="search"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6"/><path d="m13 13 5 5"/></svg><input id="q" name="q" type="search" autocomplete="off" placeholder="Search lessons" aria-label="Search lessons"></form>
+<details class="side" id="side"><summary>Filter by level and subject</summary><div id="filters"></div></details>
+<div class="list"><p class="mut" id="n" role="status"></p><div id="list"></div><button id="more" type="button" hidden>Show more lessons</button></div>
+</main>
+<footer class="foot"><div class="wrap"><p>Cutaway, by <a href="../index.html">Sunder</a></p><p>No account needed. Your reading history stays in this browser.</p></div></footer>
+<script src="topics.js"></script>
+<script src="assets/site.js"></script>
+<script src="assets/lessons.js"></script>
+</body>
+</html>

@@ -15,7 +15,7 @@
     const kept = document.activeElement?.dataset?.k && [document.activeElement.dataset.k, document.activeElement.dataset.v];
     $('filters').innerHTML = `<div><h2>Level</h2>${b('level', 0, 'Any level', bySub.length)}${[1, 2, 3].map(v => b('level', v, LEVELS[v], bySub.filter(l => l.level === v).length)).join('')}</div>`
       + `<div><h2>Subject</h2>${b('subject', '', 'All subjects', byLev.length)}</div>`
-      + SUBJECTS.map(g => `<div><h2>${esc(g.group)}</h2>${g.items.map(s => b('subject', s.id, s.name, byLev.filter(l => l.subjects.includes(s.id)).length)).join('')}</div>`).join('');
+      + SUBJECTS.map(g => `<div><h2>${FG.cube(g.color)}${esc(g.group)}</h2>${g.items.map(s => b('subject', s.id, s.name, byLev.filter(l => l.subjects.includes(s.id)).length)).join('')}</div>`).join('');
     if (kept) $('filters').querySelector(`[data-k="${kept[0]}"][data-v="${kept[1]}"]`)?.focus();
     let html = '', last;
     for (const l of r.slice(0, limit)) {

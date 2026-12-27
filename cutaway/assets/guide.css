@@ -1,0 +1,9 @@
+/* Brand touches shared by every guide. Each guide keeps its own layout. */
+h1,h2{font-weight:800;letter-spacing:-.04em}
+h1{letter-spacing:-.05em;line-height:1.03;text-wrap:balance}
+h2{line-height:1.08}
+.fgbar{display:flex;align-items:center;gap:24px;background:#000;font:400 16px/1.4 'Hanken Grotesk',system-ui,sans-serif;padding:14px max(5vw,16px)}
+.fgbar a{color:#f2f4f7;text-decoration:none;padding-block:4px}
+.fgbar a:hover{color:#8fd3ff}
+.fgbar .fgname{display:flex;align-items:center;gap:10px;font-weight:800;font-size:22px;letter-spacing:-.045em;margin-inline-end:auto}
+.fgbar .mk{width:26px;height:30px;flex:none}

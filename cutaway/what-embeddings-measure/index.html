@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>What embeddings measure</title>
-<meta name="claude:search" content="An interactive field guide lesson on embeddings, also called word vectors, for developers and architects. The reader makes a prediction, steps through how a word becomes a list of numbers, edits a small text to change which words count as similar, and solves a search cutoff challenge. It explains why opposites end up close together and what that does to semantic search. Black page with sky blue arrows and ranked bars.">
+<title>What embeddings measure | Cutaway</title>
+<meta name="claude:search" content="An interactive lesson on embeddings, also called word vectors, for developers and architects. The reader makes a prediction, steps through how a word becomes a list of numbers, edits a small text to change which words count as similar, and solves a search cutoff challenge. It explains why opposites end up close together and what that does to semantic search. Black page with sky blue arrows and ranked bars.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -46,11 +46,13 @@ svg{width:100%;height:auto;display:block}
 footer{border-top:1px solid var(--ln);padding:24px max(5vw,16px) 48px;max-width:1240px;margin:0 auto;color:var(--mut);font-size:15px}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 </style>
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/guide.css">
 </head>
 <body>
-<nav class="fgbar" aria-label="Site" style="display:flex;gap:24px;background:#000;font:600 15px 'Hanken Grotesk',system-ui,sans-serif;padding:14px max(5vw,16px)"><a href="../index.html" style="color:#f2f4f7;text-decoration:none;margin-inline-end:auto">Systems Field Guide</a><a href="../lessons.html" style="color:#a7afba;text-decoration:none">All lessons</a></nav>
+<nav class="fgbar" aria-label="Site"><a class="fgname" href="../index.html"><svg viewBox="7 3 86 100" aria-hidden="true" class="mk"><path d="M50.0 5.0 91.6 29.0 79.5 36.0 50.0 18.9 20.5 36.0 8.4 29.0Z" fill="#f2f4f7"/><path d="M8.4 29.0 20.5 36.0 20.5 70.0 50.0 87.1 50.0 101.0 8.4 77.0Z" fill="#c3cad3"/><path d="M91.6 29.0 79.5 36.0 79.5 70.0 50.0 87.1 50.0 101.0 91.6 77.0Z" fill="#8b95a1"/><path d="M50.0 53.0 79.5 70.0 50.0 87.1 20.5 70.0Z" fill="#ffd66b"/><path d="M50.0 18.9 79.5 36.0 79.5 70.0 50.0 53.0Z" fill="#ff5c8a"/><path d="M50.0 18.9 20.5 36.0 20.5 70.0 50.0 53.0Z" fill="#8fd3ff"/></svg>Cutaway</a><a href="../lessons.html">All lessons</a></nav>
 <header class="hero">
-<div><p class="kick">Systems field guide</p><h1>What embeddings measure</h1>
+<div><p class="kick">Cutaway</p><h1>What embeddings measure</h1>
 <p class="lede">An embedding turns a word or a passage into a list of numbers, so that software can find things that are alike. This lesson shows where the numbers come from, and what being close together does and does not tell you.</p></div>
 <div><div id="hero"></div><p class="fc">Seven words start as random arrows and settle into two groups as a small model reads text about them.</p></div>
 </header>
@@ -151,7 +153,7 @@ footer{border-top:1px solid var(--ln);padding:24px max(5vw,16px) 48px;max-width:
 </ul></details>
 </section>
 </main>
-<footer>Systems field guide. The simulators run entirely in this page.</footer>
+<footer>Cutaway. The simulators run entirely in this page.</footer>
 
 <script>
 const model=(()=>{

@@ -2,27 +2,27 @@
 // README.md explains how to add a lesson, a volume, a subject or a path.
 
 window.SITE = {
-  name: 'Systems Field Guide'
+  name: 'Cutaway'
 };
 
 // Subjects, in the groups shown on the home page.
 window.SUBJECTS = [
-  { group: 'Build', items: [
+  { group: 'Build', color: '#8fd3ff', items: [
     { id: 'web', name: 'Web and networking', about: 'Addresses, HTTP and the trip a page takes' },
     { id: 'frontend', name: 'Frontend', about: 'Browsers, rendering and state' },
     { id: 'backend', name: 'Backend', about: 'Services, runtimes, jobs and APIs' }
   ]},
-  { group: 'Design', items: [
+  { group: 'Design', color: '#7fe0b0', items: [
     { id: 'architecture', name: 'Architecture', about: 'Boundaries, trade-offs and decisions' },
     { id: 'scalability', name: 'Scalability', about: 'Queues, load and growth' },
     { id: 'security', name: 'Security', about: 'Threats, identity and cryptography' }
   ]},
-  { group: 'Run', items: [
+  { group: 'Run', color: '#ff5c8a', items: [
     { id: 'cloud', name: 'Cloud and hosting', about: 'Containers, delivery and secrets' },
     { id: 'performance', name: 'Performance', about: 'Latency, caching and measurement' },
     { id: 'reliability', name: 'Reliability', about: 'Failure, recovery and what survives' }
   ]},
-  { group: 'Data and AI', items: [
+  { group: 'Data and AI', color: '#b7a2ff', items: [
     { id: 'databases', name: 'Databases', about: 'Indexes, consistency and partitions' },
     { id: 'ai', name: 'AI engineering', about: 'Retrieval, agents and evaluation' },
     { id: 'ml', name: 'Machine learning', about: 'How models represent meaning' }
@@ -49,7 +49,7 @@ window.GUIDES = [
       { at: 'w13', title: 'Putting it all together', about: 'Trace one page load from start to finish, then explain it back.', subjects: ['web'], level: 1, minutes: 4, find: 'review recap' }
     ]},
 
-  { folder: 'systems-field-guide', at: 'v1', title: 'Workers, memory and failure', art: 'workers',
+  { folder: 'systems', at: 'v1', title: 'Workers, memory and failure', art: 'workers',
     about: 'One failure, followed from inside a single process to the edge of a whole fleet.',
     lessons: [
       { at: 'c1', title: 'How the JVM uses memory', about: 'Follow objects through the heap, and see the different ways a process runs out.', subjects: ['backend', 'performance'], level: 2, minutes: 11, find: 'java heap garbage collection gc oom metaspace' },
@@ -66,7 +66,7 @@ window.GUIDES = [
       { at: 'c12', title: 'A review toolkit', about: 'Six questions that expose weak spots in any design that deals with failure.', subjects: ['architecture', 'reliability'], level: 2, minutes: 6, find: 'design review checklist questions' }
     ]},
 
-  { folder: 'systems-field-guide', at: 'v2', title: 'Performance', art: 'latency',
+  { folder: 'systems', at: 'v2', title: 'Performance', art: 'latency',
     about: 'Why systems become slow, and how to reason about speed with numbers.',
     lessons: [
       { at: 'p1', title: 'Latency is a distribution', about: 'Why an average hides the slow requests, and how fan-out makes them common.', subjects: ['performance'], level: 1, minutes: 6, find: 'p95 p99 percentile tail response time' },
@@ -78,7 +78,7 @@ window.GUIDES = [
       { at: 'p7', title: 'Measuring, SLOs and review', about: 'Load test honestly, choose a few health signals and agree on targets.', subjects: ['performance', 'reliability'], level: 2, minutes: 6, find: 'sla sli error budget monitoring observability' }
     ]},
 
-  { folder: 'systems-field-guide', at: 'v3', title: 'Architecture', art: 'architecture',
+  { folder: 'systems', at: 'v3', title: 'Architecture', art: 'architecture',
     about: 'Where to draw boundaries, how the parts share data, and how the whole survives a failure.',
     lessons: [
       { at: 'a1', title: 'Architecture as trade-offs', about: 'Weigh designs by what each one costs, and record why you chose.', subjects: ['architecture'], level: 1, minutes: 6, find: 'system design adr decision record quality attributes one-way door' },
@@ -89,7 +89,7 @@ window.GUIDES = [
       { at: 'a6', title: 'Architecture for AI systems', about: 'Retrieval, agents, evaluation and model routing as parts of one design.', subjects: ['ai', 'architecture'], level: 2, minutes: 7, find: 'system design rag llm agent evals observability' }
     ]},
 
-  { folder: 'systems-field-guide', at: 'v4', title: 'Security', art: 'security',
+  { folder: 'systems', at: 'v4', title: 'Security', art: 'security',
     about: 'The habits of thought that security work depends on, from first threats to incident response.',
     lessons: [
       { at: 's1', title: 'Threat modeling', about: 'Mark a system’s trust boundaries and use STRIDE to find what could go wrong.', subjects: ['security', 'architecture'], level: 1, minutes: 5, find: 'attack risk data flow' },
@@ -113,11 +113,11 @@ window.PATHS = [
   { id: 'frontend', name: 'Frontend engineer', about: 'What the browser does with your code, and what it refuses to do.',
     steps: ['how-the-web-works#w4', 'how-the-web-works#w7', 'how-the-web-works#w8', 'how-the-web-works#w10', 'how-the-web-works#w11', 'how-the-web-works#w12'] },
   { id: 'backend', name: 'Backend engineer', about: 'Services that stay correct when work piles up and parts fail.',
-    steps: ['systems-field-guide#c6', 'systems-field-guide#p5', 'systems-field-guide#p2', 'systems-field-guide#a3', 'systems-field-guide#a5', 'systems-field-guide#s4'] },
+    steps: ['systems#c6', 'systems#p5', 'systems#p2', 'systems#a3', 'systems#a5', 'systems#s4'] },
   { id: 'ai', name: 'AI or ML engineer', about: 'From a single embedding to a retrieval system you can trust in production.',
-    steps: ['how-embeddings-work', 'what-embeddings-measure', 'reranking', 'systems-field-guide#a6', 'systems-field-guide#p6', 'systems-field-guide#s5'] },
+    steps: ['how-embeddings-work', 'what-embeddings-measure', 'reranking', 'systems#a6', 'systems#p6', 'systems#s5'] },
   { id: 'architect', name: 'Architect', about: 'The questions to ask before a design becomes expensive to change.',
-    steps: ['systems-field-guide#a1', 'systems-field-guide#a2', 'systems-field-guide#a4', 'systems-field-guide#p3', 'systems-field-guide#s1', 'systems-field-guide#c12'] },
+    steps: ['systems#a1', 'systems#a2', 'systems#a4', 'systems#p3', 'systems#s1', 'systems#c12'] },
   { id: 'tpm', name: 'Technical product manager', about: 'Enough of the machinery to ask good questions and weigh the answers.',
-    steps: ['how-the-web-works#w1', 'systems-field-guide#p1', 'systems-field-guide#a1', 'systems-field-guide#a6', 'systems-field-guide#p7', 'systems-field-guide#s1'] }
+    steps: ['how-the-web-works#w1', 'systems#p1', 'systems#a1', 'systems#a6', 'systems#p7', 'systems#s1'] }
 ];
