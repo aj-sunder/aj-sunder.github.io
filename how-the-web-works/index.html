@@ -1,0 +1,1129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How the web works</title>
+<meta name="claude:search" content="An interactive textbook explaining how the web works, from typing an address to a finished page: URLs and DNS, TCP and latency, HTTP, encryption and HTTPS, how browsers render pages, cookies, sessions and sign-in, web application architecture, caching, and the browser security model. Readers parse their own URLs, step through handshakes, run real hashing and key exchange, configure cookies and caches, and answer quizzes at the end of each chapter. Black pages with sky blue diagrams and pink highlights, like a course reader for developers.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#000;--pnl:#111317;--pnl2:#1b1f25;--ink:#f2f4f7;--mut:#a7afba;--sky:#8fd3ff;--pink:#ff5c8a;--amb:#ffd66b;--ln:rgba(255,255,255,.14);--code:#0b0c0f}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 "Hanken Grotesk",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+h1,h2,h3,h4{line-height:1.12;margin:1.6em 0 .5em;font-weight:600}
+h1{font-size:clamp(40px,6.5vw,64px);font-weight:300;margin:0}
+h2{font-size:clamp(28px,4vw,40px);font-weight:300}h3{font-size:22px}h4{font-size:18px;color:var(--sky)}
+p,li{max-width:70ch}a{color:var(--sky)}strong{color:#fff;font-weight:600}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.88em;background:var(--pnl2);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+pre{overflow-x:auto;background:var(--code);border:1px solid var(--ln);border-radius:10px;padding:14px 16px;font-size:14px;line-height:1.55;max-width:920px}pre code{background:none;padding:0}
+button,select{font:inherit;font-size:15px;color:var(--ink);background:var(--pnl2);border:1px solid var(--ln);border-radius:8px;min-height:44px;padding:0 16px;cursor:pointer}
+input[type=text]{font:inherit;font-size:16px;color:var(--ink);background:var(--code);border:1px solid var(--ln);border-radius:8px;min-height:44px;padding:0 12px;width:100%}
+button:hover{border-color:var(--sky)}button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid var(--pink);outline-offset:2px}
+button[aria-pressed=true]{background:var(--sky);color:#000;border-color:var(--sky)}
+input[type=range]{width:100%;accent-color:var(--pink);min-height:44px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<nav class="fgbar" aria-label="Site" style="display:flex;gap:24px;background:#000;font:600 15px 'Hanken Grotesk',system-ui,sans-serif;padding:14px max(5vw,16px)"><a href="../index.html" style="color:#f2f4f7;text-decoration:none;margin-inline-end:auto">Systems Field Guide</a><a href="../lessons.html" style="color:#a7afba;text-decoration:none">All lessons</a></nav>
+
+<style>
+.hero{padding:clamp(28px,5vw,64px) max(5vw,16px) 24px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:clamp(20px,4vw,56px);align-items:center;max-width:1240px;margin:0 auto}
+.kick{color:var(--sky);font-size:16px;margin:0 0 12px}
+.lede{font-size:19px;color:var(--mut);margin:18px 0 0}
+.hero svg{width:100%;height:auto;display:block}
+@media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr)}}
+.pk{animation:go 6s linear infinite}.pk2{animation:back 6s linear infinite}.lk{animation:lk 6s infinite}.pg{animation:pg 6s infinite}
+@keyframes go{0%{transform:translate(0,0);opacity:0}5%{opacity:1}45%{transform:translate(372px,0);opacity:1}50%,100%{transform:translate(372px,0);opacity:0}}
+@keyframes back{0%,50%{transform:translate(0,0);opacity:0}55%{opacity:1}92%{transform:translate(-372px,0);opacity:1}96%,100%{transform:translate(-372px,0);opacity:0}}
+@keyframes lk{0%,8%{opacity:.25}14%,100%{opacity:1}}
+@keyframes pg{0%,88%{opacity:0}94%,100%{opacity:1}}
+</style>
+<header class="hero">
+<div>
+<p class="kick">Systems field guide</p>
+<h1>How the web works</h1>
+<p class="lede">What actually happens between typing an address and seeing a page, explained from the ground up. This volume follows a single visit through names, networks, encryption, browsers and servers, and then shows how sites remember who you are and how they keep you safe. Each chapter asks you to predict, experiment and check your understanding as you go.</p>
+</div>
+<svg viewBox="0 0 600 300" role="img" aria-labelledby="hh">
+<title id="hh">A browser sends a request across the network to a server through an encrypted connection, and a response travels back and becomes a page</title>
+<rect x="10" y="40" width="170" height="200" rx="12" fill="var(--pnl)" stroke="var(--ln)"/>
+<rect x="10" y="40" width="170" height="28" rx="12" fill="var(--pnl2)"/>
+<circle cx="28" cy="54" r="4" fill="var(--pink)"/><circle cx="42" cy="54" r="4" fill="var(--amb)"/><circle cx="56" cy="54" r="4" fill="var(--sky)"/>
+<rect x="24" y="80" width="142" height="20" rx="5" fill="var(--code)"/><text x="32" y="94" fill="var(--mut)" font-size="11">https://example.com</text>
+<g class="pg"><rect x="24" y="112" width="142" height="14" rx="3" fill="var(--sky)"/><rect x="24" y="134" width="110" height="8" rx="2" fill="var(--mut)"/><rect x="24" y="148" width="126" height="8" rx="2" fill="var(--mut)"/><rect x="24" y="162" width="92" height="8" rx="2" fill="var(--mut)"/><rect x="24" y="182" width="142" height="44" rx="4" fill="var(--pnl2)"/></g>
+<text x="95" y="262" text-anchor="middle" fill="var(--mut)" font-size="13">your browser</text>
+<rect x="430" y="60" width="160" height="160" rx="12" fill="var(--pnl)" stroke="var(--ln)"/>
+<rect x="450" y="82" width="120" height="26" rx="5" fill="var(--pnl2)"/><circle cx="556" cy="95" r="4" fill="var(--sky)"/>
+<rect x="450" y="118" width="120" height="26" rx="5" fill="var(--pnl2)"/><circle cx="556" cy="131" r="4" fill="var(--sky)"/>
+<rect x="450" y="154" width="120" height="26" rx="5" fill="var(--pnl2)"/><circle cx="556" cy="167" r="4" fill="var(--pink)"/>
+<text x="510" y="246" text-anchor="middle" fill="var(--mut)" font-size="13">a web server</text>
+<path d="M190 140 H420" stroke="var(--ln)" stroke-width="2" stroke-dasharray="6 6"/>
+<g class="lk"><rect x="290" y="112" width="30" height="24" rx="4" fill="var(--pnl2)" stroke="var(--sky)"/><path d="M297 112 V104 a8 8 0 0 1 16 0 V112" fill="none" stroke="var(--sky)" stroke-width="2.5"/></g>
+<text x="305" y="166" text-anchor="middle" fill="var(--mut)" font-size="12">encrypted connection</text>
+<g class="pk"><rect x="40" y="130" width="22" height="16" rx="3" fill="var(--amb)" transform="translate(150,0)"/></g>
+<g class="pk2"><rect x="420" y="130" width="22" height="16" rx="3" fill="var(--sky)"/></g>
+</svg>
+</header>
+
+<style>
+nav.toc{position:sticky;top:0;z-index:5;background:rgba(0,0,0,.94);border-block:1px solid var(--ln);display:flex;gap:4px;padding:8px max(5vw,16px);overflow-x:auto}
+nav.toc a{flex:none;text-decoration:none;color:var(--mut);font-size:14px;padding:8px 10px;border-radius:6px}
+nav.toc a:hover{color:var(--ink);background:var(--pnl)}
+@media(max-width:900px){nav.toc{position:static}}
+.contents{max-width:1240px;margin:0 auto;padding:24px max(5vw,16px) 8px;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.part{background:var(--pnl);border-radius:14px;padding:18px 20px}
+.part h3{margin:0 0 4px;font-size:19px;color:var(--sky)}.part p{margin:0 0 10px;color:var(--mut);font-size:15px;line-height:1.5}
+.part ol{margin:0;padding-left:24px;color:var(--mut);font-size:15px}.part li{margin:4px 0}.part a{color:var(--ink);text-decoration:none}.part a:hover{color:var(--sky)}
+.how{max-width:1240px;margin:0 auto;padding:8px max(5vw,16px) 0;color:var(--mut);font-size:16px}
+.how p{max-width:90ch}
+</style>
+<nav class="toc" aria-label="Chapters">
+<a href="#w1">1 The journey</a><a href="#w2">2 Names</a><a href="#w3">3 Networks</a><a href="#w4">4 HTTP</a><a href="#w5">5 Cryptography</a><a href="#w6">6 HTTPS</a><a href="#w7">7 Browsers</a><a href="#w8">8 Cookies</a><a href="#w9">9 Signing in</a><a href="#w10">10 Web apps</a><a href="#w11">11 Caching</a><a href="#w12">12 Security model</a><a href="#w13">13 Putting it together</a><a href="#wapx">Reference</a>
+</nav>
+<section class="contents" aria-label="Table of contents">
+<div class="part"><h3>Part I. Reaching a server</h3><p>How a browser turns an address into a conversation with a machine on the other side of the world.</p><ol><li><a href="#w1">The journey of a page</a></li><li><a href="#w2">Addresses and names</a></li><li><a href="#w3">Moving bytes across networks</a></li><li><a href="#w4">HTTP, the language of the web</a></li></ol></div>
+<div class="part"><h3>Part II. Trust and secrecy</h3><p>How two strangers on an open network agree on a secret and prove who they are.</p><ol start="5"><li><a href="#w5">Cryptography from first principles</a></li><li><a href="#w6">HTTPS and certificates</a></li></ol></div>
+<div class="part"><h3>Part III. Pages that remember</h3><p>How the browser builds a page, and how a protocol with no memory comes to know who you are.</p><ol start="7"><li><a href="#w7">Inside the browser</a></li><li><a href="#w8">Cookies and state</a></li><li><a href="#w9">Sessions, passwords and signing in</a></li></ol></div>
+<div class="part"><h3>Part IV. Web applications</h3><p>How real applications are built, made fast and kept safe, and how all the pieces fit together.</p><ol start="10"><li><a href="#w10">From websites to web applications</a></li><li><a href="#w11">Caching and content delivery</a></li><li><a href="#w12">The browser's security model</a></li><li><a href="#w13">Putting it all together</a></li></ol></div>
+</section>
+<div class="how"><p>Every chapter follows the same rhythm. It opens with a question for you to answer before reading, because committing to a guess makes the explanation that follows far easier to remember. Interactive figures let you change the inputs and watch the mechanism respond. A short exercise shows you how to observe the same thing on your own computer, and a quiz at the end lets you check what has stuck.</p></div>
+
+<style>
+main{max-width:1240px;margin:0 auto;padding:0 max(5vw,16px) 64px}
+.ch{padding-top:48px;border-top:1px solid var(--ln);margin-top:40px}
+.cl{color:var(--pink);font-size:16px;margin:0}
+.ch>h2{margin-top:6px}
+.fig{background:var(--pnl);border:1px solid var(--ln);border-radius:14px;padding:18px clamp(14px,2.5vw,24px);margin:24px 0;max-width:920px;overflow-x:auto}
+.fig svg{width:100%;height:auto;display:block;min-width:540px}
+.fc{color:var(--mut);font-size:14px;margin:10px 0 0}
+.hint{display:none;font-size:13px;color:var(--sky);margin:6px 0 0}@media(max-width:600px){.hint{display:block}}
+details.pred{background:rgba(255,214,107,.08);border:1px solid rgba(255,214,107,.35);border-radius:14px;padding:4px 20px;margin:20px 0;max-width:920px}
+details.pred summary{cursor:pointer;padding:12px 0;list-style:none;color:var(--ink)}details.pred summary::-webkit-details-marker{display:none}
+details.pred summary b{color:var(--amb);display:block;font-size:14px;font-weight:600}
+details.pred summary i{font-style:normal;color:var(--mut);font-size:14px;display:block;margin-top:4px}
+details.pred[open] summary i{display:none}
+.try{background:rgba(143,211,255,.07);border:1px solid rgba(143,211,255,.3);border-radius:14px;padding:16px 22px;margin:24px 0;max-width:920px}
+.try h4{margin:0 0 6px;color:var(--sky)}
+.key{background:var(--pnl2);border-radius:14px;padding:16px 22px;margin:24px 0;max-width:920px}
+.key h4{margin:0 0 6px;color:var(--sky)}.key ul{margin:0;padding-left:20px}
+.quiz{border:1px solid var(--ln);border-radius:14px;padding:16px 22px;margin:24px 0;max-width:920px}
+.quiz h4{margin:0 0 4px;color:var(--pink)}
+.qq{padding:14px 0;border-top:1px solid var(--ln)}.qq:first-of-type{border-top:0}
+.qq p{margin:0 0 10px}.qo{display:grid;gap:8px}
+.qo button{text-align:left;padding:10px 14px;line-height:1.45;height:auto}
+.qo button.right{border-color:var(--sky);background:rgba(143,211,255,.15)}.qo button.wrong{border-color:var(--pink);background:rgba(255,92,138,.12)}
+.qx{color:var(--mut);margin:10px 0 0;font-size:15px}.qs{color:var(--mut);font-size:14px;margin:8px 0 0}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:4px 20px;margin:4px 0 12px}
+.ctl>div{display:flex;flex-direction:column}.ctl label{font-size:14px;color:var(--mut);display:block}.ctl b{color:var(--ink);font-weight:600}
+.chk{display:flex;flex-wrap:wrap;gap:4px 20px;margin:0 0 12px}.chk label{display:flex;gap:8px;align-items:center;min-height:44px;font-size:15px;cursor:pointer}.chk input{width:20px;height:20px;accent-color:var(--pink)}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.stage{overflow-x:auto}
+.stp .nav{display:flex;align-items:center;gap:10px;margin-top:14px}.stp .dots{flex:1;text-align:center;color:var(--mut);letter-spacing:4px;font-size:13px}
+.stp .st{font-weight:600;font-size:17px;margin:14px 0 2px}.stp .sc{color:var(--mut);margin:0}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:12px 0}
+.stat{background:var(--pnl2);border-radius:10px;padding:10px 14px}.stat span{display:block;font-size:13px;color:var(--mut)}.stat b{font-size:22px;font-weight:600;overflow-wrap:anywhere}
+.bar{margin:8px 0}.bar div:first-child{font-size:14px;color:var(--mut)}.bar .tr{background:var(--code);border-radius:6px;height:22px;display:flex;overflow:hidden;position:relative}.bar .tr span{height:22px;display:block}
+.raw{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13.5px;white-space:pre-wrap;background:var(--code);border:1px solid var(--ln);border-radius:10px;padding:12px 14px;margin:8px 0;overflow-wrap:anywhere}
+.raw .h{color:var(--sky)}.raw .k{color:var(--amb)}.raw .p{color:var(--pink)}
+.lab{font-size:13px;color:var(--mut);margin:12px 0 2px}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--ln);vertical-align:top}th{color:var(--sky);font-weight:600}
+.tw{overflow-x:auto;max-width:920px;margin:20px 0}
+.yes{color:var(--sky);font-weight:600}.no{color:var(--pink);font-weight:600}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+</style>
+<main>
+
+<section class="ch" id="w1">
+<p class="cl">Chapter 1</p>
+<h2>The journey of a page</h2>
+<details class="pred"><summary><b>Before you read</b>When you type an address and press Enter, roughly how many separate conversations between machines take place before the first word of the page appears? <i>Make a guess, then open this box after reading the chapter to compare.</i></summary><p>For a site you have not visited recently, there are usually at least four distinct exchanges before any content arrives: one to translate the name into an address, one to open a connection, one to set up encryption, and one to ask for the page itself. Each of them requires messages to travel to another machine and back, which is why distance matters so much to the speed of the web. The page then triggers dozens of further requests for its images, styles and scripts.</p></details>
+<p>Few activities feel as simple as visiting a web page. You type an address or tap a link, and a moment later the page is there. Behind that moment lies a remarkable sequence of steps, carried out by your browser, your operating system, several machines run by different organizations, and finally the server that holds the page. Each step solves a specific problem, and once you understand what problem each one solves, the rest of the web becomes much easier to reason about.</p>
+<p>This chapter gives an overview of the whole journey, so that the chapters which follow can each take one part of it and examine it closely. Use the step-through below to follow a single visit from start to finish. The timings are typical of a first visit to a site hosted on another continent, and they are meant to give a sense of proportion rather than exact values.</p>
+
+<div class="fig stp" id="w-journey"></div>
+
+<p>Two features of this journey deserve attention before we go further. The first is that most of the time is spent waiting for messages to cross the network and come back, rather than in computation on either end. A modern server can produce a page in a few milliseconds, but a single round trip between continents takes something like a tenth of a second, and the journey requires several of them. The second is that the journey is layered. The browser does not need to know how packets find their way across the internet, and the server does not need to know how the browser will draw the page. Each layer relies on the one beneath it and offers a simpler service to the one above, which is a pattern that appears again and again in computing.</p>
+
+<div class="try"><h4>Try it yourself</h4><p>Open any website, then open your browser's developer tools (press F12, or Cmd+Option+I on a Mac) and select the Network tab. Reload the page. Each row is one request the browser made. Click the first row and look for the Timing section, which breaks that request into the same phases you just stepped through, such as DNS lookup, initial connection, SSL and waiting for the server.</p></div>
+
+<div class="key"><h4>Key ideas</h4><ul>
+<li>Loading a page involves finding the server's address, connecting to it, securing the connection, requesting the page and then drawing it.</li>
+<li>Most of the delay comes from messages travelling across the network and back, not from computation.</li>
+<li>The web is built in layers, and each layer hides its details from the layers above it.</li>
+</ul></div>
+<div class="quiz" data-q="w1"></div>
+</section>
+
+<section class="ch" id="w2">
+<p class="cl">Chapter 2</p>
+<h2>Addresses and names</h2>
+<details class="pred"><summary><b>Before you read</b>In the address <code>https://example.com/page#section-3</code>, which part does your browser never send to the server? <i>Decide before reading on.</i></summary><p>The fragment, which is the part after the <code>#</code> symbol. The browser keeps it to itself and uses it to scroll to a particular place on the page or to keep track of state in a single-page application. The server never sees it, which is why it cannot be used to tell the server anything.</p></details>
+<p>Every resource on the web has an address called a <strong>URL</strong>, which stands for Uniform Resource Locator. A URL tells the browser three things at once: which protocol to use, which machine to contact, and which resource to ask that machine for. It may also carry extra information, such as search terms or a position within the page. Because URLs are so familiar, it is easy to overlook how much structure they contain, and that structure turns out to matter for security, caching and the way cookies work.</p>
+
+<h3>2.1 The parts of a URL</h3>
+<p>The figure below takes any URL you type and divides it into its parts, using the same parser that your browser uses. Try the examples, then try some addresses of your own. Notice in particular how the host is separated from the path, because the host determines which machine the browser contacts and the path determines what it asks for.</p>
+<div class="fig" id="w-url">
+<label for="urlin" class="lab">Type or paste a URL</label>
+<input type="text" id="urlin" value="https://shop.example.com:8443/cart/items?id=42&amp;sort=price#reviews" spellcheck="false" autocomplete="off">
+<div class="row" id="urlex" style="margin-top:10px"></div>
+<div class="tw" style="margin:8px 0 0"><table><tbody id="urlt"></tbody></table></div>
+</div>
+<p>Some of these parts carry special rules. The <strong>scheme</strong>, such as <code>https</code>, selects the protocol and also implies a default port, which is 443 for HTTPS and 80 for plain HTTP, so the port is usually omitted. The <strong>query string</strong> after the question mark passes parameters to the server, and because URLs can only contain a limited set of characters, spaces and other special characters inside it must be <strong>percent-encoded</strong>, so that a space becomes <code>%20</code>. The <strong>fragment</strong> after the hash, as the opening question revealed, stays in the browser.</p>
+
+<h3>2.2 From names to numbers</h3>
+<p>Machines on the internet find each other using numeric <strong>IP addresses</strong>, such as <code>93.184.215.14</code> in the older IPv4 format or a much longer address such as <code>2606:2800:21f:cb07::1</code> in the newer IPv6 format. People, on the other hand, remember names. The <strong>Domain Name System</strong>, or DNS, is the worldwide directory that translates names into addresses, and the browser must consult it before it can contact a server it has not reached recently.</p>
+<p>DNS is organized as a hierarchy, which is why names are written with dots. At the top sit the <strong>root servers</strong>, which know where to find the servers for each top-level domain such as <code>.com</code> or <code>.org</code>. Those top-level servers in turn know which servers are <strong>authoritative</strong> for each domain registered beneath them, and the authoritative servers hold the actual records. Your computer does not usually walk this hierarchy itself. Instead it asks a <strong>recursive resolver</strong>, typically run by your internet provider or by a public service, which does the walking on your behalf and remembers the answers it finds.</p>
+<p>That memory is what makes DNS fast. Every record carries a <strong>time to live</strong>, or TTL, which tells resolvers how many seconds they may keep the answer before asking again. A popular name is almost always already known to your resolver, so the lookup takes a few milliseconds, while an unfamiliar name may require several round trips across the world. The TTL also explains why changes to DNS take time to spread, because resolvers everywhere keep serving the old answer until their copy expires. Step through both cases below.</p>
+<div class="fig stp" id="w-dns"><div class="row" id="dnsb"></div></div>
+
+<h3>2.3 Kinds of record</h3>
+<p>DNS holds several kinds of record, each answering a different question about a name. The ones a web developer meets most often are listed below.</p>
+<div class="tw"><table class="stack"><thead><tr><th>Record</th><th>What it holds</th><th>Typical use</th></tr></thead><tbody>
+<tr><td><code>A</code></td><td>An IPv4 address</td><td>Pointing a name at a server</td></tr>
+<tr><td><code>AAAA</code></td><td>An IPv6 address</td><td>The same, for IPv6</td></tr>
+<tr><td><code>CNAME</code></td><td>Another name to look up instead</td><td>Pointing <code>www</code> at a hosting provider's name</td></tr>
+<tr><td><code>MX</code></td><td>The mail servers for the domain</td><td>Receiving email</td></tr>
+<tr><td><code>TXT</code></td><td>Arbitrary text</td><td>Proving domain ownership and publishing email security policies</td></tr>
+<tr><td><code>NS</code></td><td>The authoritative name servers</td><td>Delegating a domain to a DNS provider</td></tr>
+</tbody></table></div>
+
+<div class="try"><h4>Try it yourself</h4><p>On macOS or Linux, open a terminal and run <code>dig example.com</code>. On Windows, run <code>nslookup example.com</code>. Look for the answer section, which shows the address, and for the number beside it, which is the remaining TTL in seconds. Run the command again a few seconds later and you will see the TTL has counted down, because your resolver is now answering from its cache. Then try <code>dig +trace example.com</code> to watch a lookup walk down from the root servers.</p></div>
+
+<div class="key"><h4>Key ideas</h4><ul>
+<li>A URL names the protocol, the host and the resource, and each part has its own rules.</li>
+<li>The fragment after the hash is never sent to the server.</li>
+<li>DNS translates names into addresses through a hierarchy of root, top-level and authoritative servers, with a recursive resolver doing the work for you.</li>
+<li>Caching governed by each record's TTL makes most lookups fast and also makes DNS changes slow to spread.</li>
+</ul></div>
+<div class="quiz" data-q="w2"></div>
+</section>
+
+<section class="ch" id="w3">
+<p class="cl">Chapter 3</p>
+<h2>Moving bytes across networks</h2>
+<details class="pred"><summary><b>Before you read</b>Suppose your internet connection became ten times faster in bandwidth. Would a small web page on a server in another continent load ten times faster? <i>Think about what bandwidth actually measures.</i></summary><p>No, and usually not even close. Small pages are limited by latency, which is the time for a message to travel to the server and back, rather than by bandwidth, which is how much data can flow per second. Latency is bounded by the speed of light in the cables, so no upgrade to your connection can remove it. Faster bandwidth helps mainly with large downloads such as video.</p></details>
+<p>Once the browser knows the server's address, it must send it a message and receive a reply. The internet that carries those messages is not one network but tens of thousands of independent networks that have agreed to pass traffic between one another. This chapter explains how data finds its way across them, how a reliable conversation is built on top of an unreliable network, and why distance places a hard limit on how fast the web can be.</p>
+
+<h3>3.1 Packets and routes</h3>
+<p>Data on the internet does not travel as a continuous stream. It is divided into <strong>packets</strong>, each typically holding up to about fifteen hundred bytes, and each packet carries the address of its source and its destination. Machines called <strong>routers</strong> pass packets from network to network, and each router makes an independent decision about where to send each packet next, based on its knowledge of which neighboring networks can reach which addresses. This design, known as the Internet Protocol or IP, is deliberately simple. It makes a best effort to deliver each packet, but it promises nothing. Packets may be lost when a router is overloaded, may arrive in a different order from the one in which they were sent, and may occasionally be duplicated.</p>
+<p>An IP address identifies a machine, but a single machine runs many programs that use the network at once. A <strong>port</strong> number identifies which program a packet is meant for, so that a server can run a web server on port 443 and a database on port 5432 at the same address. The combination of an address and a port, together with the address and port at the other end, identifies one particular conversation.</p>
+
+<h3>3.2 TCP builds reliability on an unreliable network</h3>
+<p>Most of the web is carried by the <strong>Transmission Control Protocol</strong>, or TCP, which turns the unreliable delivery of IP into a reliable, ordered stream of bytes. TCP numbers every byte it sends, the receiver acknowledges what it has received, and the sender retransmits anything that is not acknowledged in time. The receiver uses the numbers to put bytes back in their original order, so the program reading from the connection sees exactly what the other side wrote, in sequence, as if there were a direct wire between them.</p>
+<p>Before any of this can happen, the two sides must agree to talk and exchange their starting sequence numbers. They do this in a <strong>three-way handshake</strong>. The client sends a packet marked SYN, the server replies with SYN-ACK, and the client answers with ACK. Only then can the client send its request. The handshake therefore costs one full round trip before any useful data moves, which is one reason browsers keep connections open and reuse them for many requests.</p>
+<div class="fig">
+<svg viewBox="0 0 640 260" role="img" aria-labelledby="tcph"><title id="tcph">TCP three-way handshake: SYN from client, SYN-ACK from server, ACK and the first request from the client, one round trip before data flows.</title>
+<defs><marker id="m1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="var(--sky)" stroke-width="1.6"/></marker><marker id="m2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="var(--amb)" stroke-width="1.6"/></marker></defs>
+<text x="120" y="24" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">Client</text><text x="520" y="24" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">Server</text>
+<line x1="120" y1="36" x2="120" y2="248" stroke="var(--ln)" stroke-width="2"/><line x1="520" y1="36" x2="520" y2="248" stroke="var(--ln)" stroke-width="2"/>
+<path d="M120 54 L518 92" stroke="var(--sky)" stroke-width="2" marker-end="url(#m1)"/><text x="300" y="62" fill="var(--sky)" font-size="13">SYN</text>
+<path d="M520 100 L122 138" stroke="var(--sky)" stroke-width="2" marker-end="url(#m1)"/><text x="300" y="112" fill="var(--sky)" font-size="13">SYN-ACK</text>
+<path d="M120 146 L518 184" stroke="var(--amb)" stroke-width="2" marker-end="url(#m2)"/><text x="276" y="154" fill="var(--amb)" font-size="13">ACK and request</text>
+<path d="M520 192 L122 230" stroke="var(--amb)" stroke-width="2" marker-end="url(#m2)"/><text x="300" y="206" fill="var(--amb)" font-size="13">response</text>
+<path d="M92 54 V138" stroke="var(--pink)" stroke-width="2"/><text x="84" y="100" text-anchor="end" fill="var(--pink)" font-size="12">1 round</text><text x="84" y="115" text-anchor="end" fill="var(--pink)" font-size="12">trip</text>
+</svg>
+<p class="fc">The connection costs one round trip before the request can even leave the client.</p>
+</div>
+<p>Some applications prefer speed to reliability. The <strong>User Datagram Protocol</strong>, or UDP, sends individual packets with no handshake, no ordering and no retransmission, which suits live audio, video calls and games, where a late packet is useless anyway. UDP is also the foundation of QUIC, a newer transport that Chapter 4 describes.</p>
+
+<h3>3.3 Latency and bandwidth</h3>
+<p>Two quantities describe a network connection, and they are often confused. <strong>Bandwidth</strong> is how much data the connection can carry per second, like the width of a pipe. <strong>Latency</strong> is how long a single message takes to reach the other end, like the length of the pipe. A round trip, abbreviated RTT, is the time for a message to go there and back. For large downloads bandwidth dominates, but most web requests are small, and for them latency dominates, because every handshake and every request must wait for at least one round trip.</p>
+<p>Latency has a physical floor. Light in an optical fiber travels at roughly two hundred thousand kilometres per second, about two thirds of its speed in a vacuum, and real routes are longer than a straight line and pass through many routers. A round trip between New York and London, about 5,600 kilometres apart, therefore cannot take less than about 56 milliseconds and usually takes nearer 70. The calculator below shows how this floor, multiplied by the number of round trips a first visit requires, sets the minimum time before the first byte of a page can arrive.</p>
+<div class="fig" id="w-rtt">
+<div class="row" id="rttp"></div>
+<div class="ctl"><label for="rd">Distance to the server: <b id="rdv"></b></label><input id="rd" type="range" min="50" max="20000" step="50" value="5600"></div>
+<div id="rttbars"></div>
+<p class="fc">This assumes the shortest possible fiber path and no time spent inside routers or servers, so real figures are always higher. HTTP/3 combines the connection and encryption steps into one round trip, as Chapter 4 explains.</p>
+</div>
+<p>This physical limit explains several practices that might otherwise seem puzzling. Content delivery networks place copies of content in many cities so that the distance is short. Browsers keep connections open so that the handshakes are paid only once. Newer protocols work hard to reduce the number of round trips, because no amount of bandwidth can make light travel faster.</p>
+
+<div class="try"><h4>Try it yourself</h4><p>Run <code>ping example.com</code> in a terminal to measure the round trip time to a server, then try a server you know to be far away. Next, run <code>traceroute example.com</code> on macOS or Linux, or <code>tracert example.com</code> on Windows, to list the routers your packets pass through on the way. Each line is one hop from network to network, and the times show how the delay accumulates with distance.</p></div>
+
+<div class="key"><h4>Key ideas</h4><ul>
+<li>IP delivers packets on a best-effort basis, and ports identify which program on a machine each packet is for.</li>
+<li>TCP provides a reliable, ordered stream by numbering, acknowledging and retransmitting data, at the cost of a handshake before any data moves.</li>
+<li>Latency, not bandwidth, limits most web requests, and the speed of light sets a floor that no upgrade can remove.</li>
+</ul></div>
+<div class="quiz" data-q="w3"></div>
+</section>
+
+<section class="ch" id="w4">
+<p class="cl">Chapter 4</p>
+<h2>HTTP, the language of the web</h2>
+<details class="pred"><summary><b>Before you read</b>If you load a page, then load a second page on the same site, does the server automatically know the second request came from the same person? <i>Commit to yes or no.</i></summary><p>No. HTTP is stateless, which means each request stands entirely on its own and carries no built-in memory of earlier requests. A site recognizes you across requests only because your browser sends something with each request that identifies you, usually a cookie. Chapters 8 and 9 explain how that works.</p></details>
+<p>With a reliable connection open, the browser and the server need a common language in which to make requests and give answers. That language is the <strong>Hypertext Transfer Protocol</strong>, or HTTP. Its basic design has hardly changed since the early 1990s, and it is simple enough that you can read and write it by hand, which makes it one of the most useful things a web developer can understand thoroughly.</p>
+
+<h3>4.1 Requests and responses</h3>
+<p>Every HTTP exchange consists of a request from the client followed by a response from the server. A request begins with a line naming a <strong>method</strong>, such as GET, and the path of the resource. Lines called <strong>headers</strong> follow, each giving one piece of additional information as a name and a value, such as the host being addressed or the languages the user prefers. A blank line ends the headers, and some requests then carry a <strong>body</strong>, such as the contents of a submitted form. A response has the same shape, except that its first line carries a three-digit <strong>status code</strong> that summarizes the outcome. The builder below lets you assemble a request and see the exact text that would travel over the connection, together with a typical response.</p>
+<div class="fig" id="w-http">
+<div class="lab">Method</div><div class="row" id="hm"></div>
+<div class="lab">Situation</div><div class="row" id="hs"></div>
+<div class="lab">Request</div><div class="raw" id="hreq"></div>
+<div class="lab">Response</div><div class="raw" id="hres"></div>
+<p class="fc" id="hnote"></p>
+</div>
+
+<h3>4.2 Methods carry promises</h3>
+<p>The method tells the server what kind of action the client intends, and the common methods carry formal promises that the rest of the web relies on. A method is called <strong>safe</strong> if it only reads and never changes anything on the server, and <strong>idempotent</strong> if repeating it has the same effect as doing it once. These properties matter because browsers, caches and proxies use them to decide what they may retry, prefetch or store. A link that deletes something when followed with GET breaks the promise of safety, and a crawler or prefetching browser may then delete data simply by visiting the page.</p>
+<div class="tw"><table class="stack"><thead><tr><th>Method</th><th>Intended meaning</th><th>Safe</th><th>Idempotent</th></tr></thead><tbody>
+<tr><td><code>GET</code></td><td>Retrieve a resource</td><td class="yes">Yes</td><td class="yes">Yes</td></tr>
+<tr><td><code>HEAD</code></td><td>Retrieve only the headers</td><td class="yes">Yes</td><td class="yes">Yes</td></tr>
+<tr><td><code>POST</code></td><td>Submit data or ask the server to perform an action</td><td class="no">No</td><td class="no">No</td></tr>
+<tr><td><code>PUT</code></td><td>Replace a resource with the supplied version</td><td class="no">No</td><td class="yes">Yes</td></tr>
+<tr><td><code>PATCH</code></td><td>Change part of a resource</td><td class="no">No</td><td class="no">Not necessarily</td></tr>
+<tr><td><code>DELETE</code></td><td>Remove a resource</td><td class="no">No</td><td class="yes">Yes</td></tr>
+</tbody></table></div>
+
+<h3>4.3 Status codes</h3>
+<p>The first digit of a status code places the outcome in one of five classes, so a client can respond sensibly even to a code it has never seen. Codes beginning with 1 are informational, 2 means success, 3 means the client should look elsewhere, 4 means the client made an error, and 5 means the server failed. A few codes appear constantly in practice. <code>200 OK</code> is a normal success, <code>301</code> and <code>302</code> redirect the browser to another URL, <code>304 Not Modified</code> tells the browser its cached copy is still good, <code>401</code> means the request needs authentication, <code>403</code> means it is authenticated but not permitted, <code>404</code> means the resource does not exist, <code>429</code> asks the client to slow down, and <code>500</code> and <code>503</code> report failures on the server's side.</p>
+
+<h3>4.4 A protocol without memory</h3>
+<p>As the opening question suggested, HTTP is <strong>stateless</strong>. The server treats each request as a complete message in its own right and keeps no record of the conversation in the protocol itself. This was a deliberate choice, and it has served the web well, because it means any server in a large pool can handle any request, and a request can be retried or cached without reference to what came before. The cost is that anything a site needs to remember about you, such as the contents of a shopping cart or the fact that you have signed in, must be carried with every request or looked up from something the request contains. Part III of this volume is about how that is done.</p>
+
+<h3>4.5 Three versions of HTTP</h3>
+<p>The meaning of HTTP has stayed stable, but the way its messages travel over the network has changed twice. <strong>HTTP/1.1</strong> sends messages as plain text, one request at a time on each connection, so browsers open several connections to the same server, typically six, to fetch resources in parallel. <strong>HTTP/2</strong> encodes messages in a compact binary form and interleaves many requests on a single connection as independent streams, which removes the need for multiple connections and compresses repetitive headers. It still runs over TCP, however, and TCP delivers bytes strictly in order, so a single lost packet holds up every stream on the connection until it is retransmitted. This effect is called <strong>head-of-line blocking</strong>.</p>
+<p><strong>HTTP/3</strong> solves this by running over QUIC, a transport built on UDP that tracks each stream separately, so a lost packet delays only the stream it belonged to. QUIC also builds encryption into its own handshake, which allows a new connection to be ready in a single round trip instead of the two that TCP and TLS require together. Toggle the versions below and introduce a lost packet to see the difference.</p>
+<div class="fig" id="w-hv">
+<div class="row" id="hvb"></div>
+<div class="chk"><label><input type="checkbox" id="hvloss">Lose one packet belonging to stream B</label></div>
+<div id="hvout"></div>
+</div>
+
+<div class="try"><h4>Try it yourself</h4><p>Run <code>curl -v https://example.com</code> in a terminal. Lines beginning with <code>&gt;</code> are the request curl sent, and lines beginning with <code>&lt;</code> are the response headers that came back, followed by the HTML itself. Try <code>curl -I https://example.com</code> to make a HEAD request, and look in your browser's Network tab for the Protocol column, which shows whether each request used HTTP/1.1, HTTP/2 or HTTP/3.</p></div>
+
+<div class="key"><h4>Key ideas</h4><ul>
+<li>An HTTP request has a method, a path, headers and an optional body, and a response has a status code, headers and a body.</li>
+<li>Safe and idempotent methods make promises that browsers, caches and crawlers rely on.</li>
+<li>HTTP is stateless, so anything a site remembers must travel with each request.</li>
+<li>HTTP/2 multiplexes requests on one connection, and HTTP/3 removes head-of-line blocking and saves a round trip by running over QUIC.</li>
+</ul></div>
+<div class="quiz" data-q="w4"></div>
+</section>
+
+<section class="ch" id="w5">
+<p class="cl">Chapter 5</p>
+<h2>Cryptography from first principles</h2>
+<details class="pred"><summary><b>Before you read</b>Two people have never met and can only communicate by shouting across a crowded room where everyone can hear. Is it possible for them to agree on a secret number that nobody else in the room learns? <i>Take a moment to decide whether this sounds possible.</i></summary><p>Surprisingly, yes. A technique called key exchange lets two parties combine public messages with private numbers that they never reveal, so that both arrive at the same secret while an eavesdropper who hears every message cannot work it out. Every secure connection on the web begins this way, and section 5.3 lets you perform one yourself.</p></details>
+<p>The internet is an open network. Packets pass through routers owned by many organizations, across Wi-Fi networks that anyone nearby can listen to, and through equipment that could in principle record or alter them. Cryptography is what allows private and trustworthy communication over such a network, and the web depends on it for everything from passwords to payments. This chapter introduces the handful of ideas that HTTPS is built from. None of them requires advanced mathematics to understand, although the mathematics behind them is what makes them strong.</p>
+
+<h3>5.1 Three things we want</h3>
+<p>Secure communication involves three distinct goals, and it helps to keep them separate because different tools achieve each one. <strong>Confidentiality</strong> means that only the intended recipient can read a message. <strong>Integrity</strong> means that the recipient can detect whether the message was altered on the way. <strong>Authenticity</strong> means that the recipient can be sure who sent it. Encryption on its own provides only the first of these, which is why secure protocols combine several techniques.</p>
+
+<h3>5.2 Hash functions</h3>
+<p>A <strong>cryptographic hash function</strong> takes an input of any size and produces a short, fixed-size output, called a hash or digest, that acts as a fingerprint of the input. SHA-256, one of the most widely used, always produces 256 bits, usually written as 64 hexadecimal characters. A good hash function has three properties that make it useful. It always gives the same output for the same input. It is practically impossible to work backwards from a hash to an input that produces it. And it is practically impossible to find two different inputs with the same hash. A consequence of these properties is that even the smallest change to the input produces a completely different hash, which is called the avalanche effect. The figure below computes a real SHA-256 hash in your browser as you type. Change a single character and watch the whole output change.</p>
+<div class="fig" id="w-hash">
+<label for="hin" class="lab">Input</label>
+<input type="text" id="hin" value="Hello, web" spellcheck="false" autocomplete="off">
+<div class="lab">SHA-256 hash</div><div class="raw" id="hout"></div>
+<div class="lab">Compared with the previous hash, characters that changed are shown in pink</div><div class="raw" id="hdiff"></div>
+</div>
+<p>Hashes appear throughout the web. They let a browser check that a downloaded script has not been tampered with, they form part of every digital signature, and, as Chapter 9 explains, specially designed slow hash functions are how passwords should be stored.</p>
+
+<h3>5.3 Symmetric encryption and the key problem</h3>
+<p>The oldest kind of encryption is <strong>symmetric</strong>, which means the same key both locks and unlocks the message. Modern symmetric ciphers such as AES are extremely fast and, with a long enough key, are considered unbreakable in practice. Their weakness is not mathematical but logistical, because both parties must already share the key. If you could pass a secret key safely to a website, you would not need encryption in the first place.</p>
+<p>The solution, discovered in the 1970s, is <strong>key exchange</strong>. The best-known version, Diffie-Hellman, relies on a mathematical operation that is easy to perform in one direction and extremely hard to reverse. Each party picks a private number and never reveals it. Each combines its private number with public values and sends the result across the network. Each then combines the value it received with its own private number, and because of how the mathematics works, both arrive at the same result. An eavesdropper sees every public value but, without either private number, cannot feasibly compute the shared secret. The figure below performs a real exchange using deliberately tiny numbers so that you can follow the arithmetic. Real connections use numbers hundreds of digits long, or an equivalent operation on elliptic curves, which is what makes reversing the process infeasible.</p>
+<div class="fig" id="w-dh">
+<div class="ctl">
+<label for="dha">Alice's private number: <b id="dhav"></b></label><input id="dha" type="range" min="2" max="21" step="1" value="6">
+<label for="dhb">Bob's private number: <b id="dhbv"></b></label><input id="dhb" type="range" min="2" max="21" step="1" value="15">
+</div>
+<div id="dhout"></div>
+</div>
+
+<h3>5.4 Public keys and signatures</h3>
+<p>Key exchange solves confidentiality between two parties, but it does not tell Alice that she is really talking to Bob rather than to an impostor who has placed himself in the middle. For that, cryptography provides <strong>public-key</strong> or <strong>asymmetric</strong> algorithms, in which each party has a pair of mathematically linked keys. The <strong>private key</strong> is kept secret, and the <strong>public key</strong> can be shared with anyone.</p>
+<p>The most important use of a key pair on the web is the <strong>digital signature</strong>. To sign a message, the owner computes the message's hash and transforms it with their private key. Anyone holding the public key can check that the signature matches the message, which proves two things at once. It proves that the message has not been altered, because any change would produce a different hash, and it proves that it was signed by whoever holds the private key, because nobody else could have produced a valid signature. Signatures therefore provide integrity and authenticity together, and they are the foundation of the certificates described in the next chapter.</p>
+
+<div class="try"><h4>Try it yourself</h4><p>On macOS or Linux, run <code>echo -n "Hello, web" | shasum -a 256</code> in a terminal and compare the result with the hash computed in the figure above. They will match exactly, because the algorithm is the same everywhere. Then add a full stop to the end of the text and run it again to see the avalanche effect from the command line.</p></div>
+
+<div class="key"><h4>Key ideas</h4><ul>
+<li>Secure communication needs confidentiality, integrity and authenticity, and different tools provide each one.</li>
+<li>A cryptographic hash is a fixed-size fingerprint that changes completely when the input changes at all.</li>
+<li>Symmetric encryption is fast but requires a shared key, and key exchange lets two strangers agree on one over an open network.</li>
+<li>A digital signature, made with a private key and checked with the matching public key, proves both who signed a message and that it was not changed.</li>
+</ul></div>
+<div class="quiz" data-q="w5"></div>
+</section>
+
+<section class="ch" id="w6">
+<p class="cl">Chapter 6</p>
+<h2>HTTPS and certificates</h2>
+<details class="pred"><summary><b>Before you read</b>When you visit a site over HTTPS on public Wi-Fi, can the person running the network see which website you are visiting? <i>Consider what has to be visible for the connection to work at all.</i></summary><p>Usually they can see the site's name, although not the specific pages, what you send or what you receive. The IP address of the server is always visible, and in most connections today the domain name is also sent unencrypted at the start of the handshake so that the server knows which certificate to present. HTTPS hides the path, the query, the headers, the cookies and the content. Section 6.4 lets you compare the two views directly.</p></details>
+<p><strong>HTTPS</strong> is simply HTTP carried inside an encrypted channel created by a protocol called <strong>TLS</strong>, which stands for Transport Layer Security. TLS combines the ideas from the previous chapter into a single handshake that, within one round trip, lets the browser confirm it is talking to the genuine server and agree with that server on keys that nobody else knows. Every padlock icon in a browser's address bar represents a successful TLS handshake.</p>
+
+<h3>6.1 The TLS 1.3 handshake</h3>
+<p>TLS 1.3, the current version, is designed to complete its work in a single round trip. The browser opens by sending a message called ClientHello, which lists the cipher suites it supports and, anticipating the server's choice, includes its half of a key exchange. The server replies with its own half of the key exchange, and from that moment both sides can compute the shared secret, so everything else the server sends is already encrypted. That includes its certificate, a signature proving it holds the certificate's private key, and a message confirming that the handshake has not been tampered with. The browser verifies these, sends its own confirmation, and can send its HTTP request immediately. Step through the handshake below.</p>
+<div class="fig stp" id="w-tls"></div>
+<p>Because each connection uses freshly generated key exchange values that are discarded afterwards, a recording of today's traffic cannot be decrypted later even if the server's long-term private key is stolen in the future. This property, called <strong>forward secrecy</strong>, is required in TLS 1.3.</p>
+
+<h3>6.2 Certificates and chains of trust</h3>
+<p>The key exchange tells the browser that it shares a secret with whoever is on the other end, but the browser also needs to know that the other end is really the site it asked for. A <strong>certificate</strong> provides this assurance. It is a small document that binds a domain name to a public key, and it is digitally signed by a <strong>certificate authority</strong>, an organization whose job is to check that whoever requests a certificate actually controls the domain.</p>
+<p>The browser cannot know every certificate authority's signature in advance, so trust is arranged in a chain. Operating systems and browsers ship with a short list of trusted <strong>root certificates</strong>. A root authority signs the certificates of <strong>intermediate</strong> authorities, and an intermediate signs the certificate of the website. When a server presents its certificate together with the intermediate's, the browser can follow the signatures up to a root it already trusts. If any link is missing, expired or signed incorrectly, or if the name in the certificate does not match the address in the URL, the browser shows a warning instead of the page.</p>
+<div class="fig">
+<svg viewBox="0 0 640 230" role="img" aria-labelledby="chn"><title id="chn">Certificate chain: the root in the browser's trust store signs the intermediate, which signs the site's certificate for example.com.</title>
+<defs><marker id="m3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="var(--mut)" stroke-width="1.6"/></marker></defs>
+<rect x="20" y="40" width="180" height="120" rx="12" fill="var(--pnl2)" stroke="var(--sky)"/><text x="110" y="68" text-anchor="middle" fill="var(--sky)" font-size="15" font-weight="600">Root authority</text><text x="110" y="92" text-anchor="middle" fill="var(--mut)" font-size="12">already in your</text><text x="110" y="108" text-anchor="middle" fill="var(--mut)" font-size="12">browser's trust store</text><text x="110" y="136" text-anchor="middle" fill="var(--mut)" font-size="12">kept offline</text>
+<rect x="230" y="40" width="180" height="120" rx="12" fill="var(--pnl2)" stroke="var(--ln)"/><text x="320" y="68" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">Intermediate</text><text x="320" y="92" text-anchor="middle" fill="var(--mut)" font-size="12">signed by the root</text><text x="320" y="116" text-anchor="middle" fill="var(--mut)" font-size="12">signs website</text><text x="320" y="132" text-anchor="middle" fill="var(--mut)" font-size="12">certificates</text>
+<rect x="440" y="40" width="180" height="120" rx="12" fill="var(--pnl2)" stroke="var(--amb)"/><text x="530" y="68" text-anchor="middle" fill="var(--amb)" font-size="15" font-weight="600">example.com</text><text x="530" y="92" text-anchor="middle" fill="var(--mut)" font-size="12">signed by the</text><text x="530" y="108" text-anchor="middle" fill="var(--mut)" font-size="12">intermediate</text><text x="530" y="132" text-anchor="middle" fill="var(--mut)" font-size="12">holds the site's public key</text>
+<path d="M200 100 H226" stroke="var(--mut)" stroke-width="1.5" marker-end="url(#m3)"/><path d="M410 100 H436" stroke="var(--mut)" stroke-width="1.5" marker-end="url(#m3)"/>
+<text x="320" y="196" text-anchor="middle" fill="var(--mut)" font-size="13">The browser checks each signature from the site's certificate back to a root it trusts.</text>
+</svg>
+</div>
+<p>Two further safeguards strengthen this system. Certificates now have short lifetimes, typically ninety days or less from free authorities such as Let's Encrypt, so a compromised key is useful to an attacker for only a limited time, and renewal is automated. <strong>Certificate Transparency</strong> requires authorities to record every certificate they issue in public, append-only logs, so a certificate issued wrongly for a domain can be discovered by its owner.</p>
+
+<h3>6.3 Keeping connections on HTTPS</h3>
+<p>A site that offers HTTPS but also answers plain HTTP leaves a gap, because the first request a user makes, such as typing a bare domain name, may go out unencrypted, and an attacker on the network could intercept it before any redirect to HTTPS happens. The <strong>Strict-Transport-Security</strong> header, usually called HSTS, closes this gap by telling the browser to use HTTPS for the site for a stated period, so that it never again attempts plain HTTP. Browsers also refuse or warn about <strong>mixed content</strong>, meaning resources loaded over plain HTTP by a page that was itself loaded over HTTPS, because such resources would undermine the protection of the whole page.</p>
+
+<h3>6.4 What HTTPS hides, and what it does not</h3>
+<p>It is important to be precise about what HTTPS protects, because both overestimating and underestimating it lead to poor decisions. Toggle the view below to see what an observer on the same network, such as the operator of a public Wi-Fi hotspot, can see of the same request.</p>
+<div class="fig" id="w-obs"><div class="row" id="obsb"></div><div class="tw" style="margin:0"><table><tbody id="obst"></tbody></table></div></div>
+<p>HTTPS protects data in transit and nothing more. It does not make a site trustworthy, because a fraudulent site can obtain a valid certificate for its own domain just as easily as a genuine one. It does not protect data once it reaches the server, and it does not hide the fact that a connection was made. Newer technologies narrow the remaining gaps. Encrypted DNS hides lookups from the local network, and Encrypted Client Hello, where supported, hides the site name in the handshake.</p>
+
+<div class="try"><h4>Try it yourself</h4><p>Click the padlock or the site-information icon beside the address bar on any HTTPS site and open the certificate details. Find the issuer, the validity dates and the chain of certificates above the site's own. On macOS or Linux, you can also run <code>openssl s_client -connect example.com:443 -servername example.com</code> in a terminal to watch a real handshake, including the certificate chain the server sends and the TLS version it negotiates. Press Ctrl+C to exit.</p></div>
+
+<div class="key"><h4>Key ideas</h4><ul>
+<li>HTTPS is HTTP inside TLS, and TLS 1.3 establishes keys and verifies the server in one round trip.</li>
+<li>A certificate binds a domain name to a public key, and the browser trusts it by following signatures up to a root it already knows.</li>
+<li>Forward secrecy means recorded traffic stays private even if a server's key is later stolen.</li>
+<li>HTTPS hides what you send and receive but not which server you contacted, and it says nothing about whether the site itself is honest.</li>
+</ul></div>
+<div class="quiz" data-q="w6"></div>
+</section>
+
+<section class="ch" id="w7">
+<p class="cl">Chapter 7</p>
+<h2>Inside the browser</h2>
+<details class="pred"><summary><b>Before you read</b>A page's HTML has finished downloading, but a script tag near the top refers to a large JavaScript file that is still downloading. Can the browser show the rest of the page while it waits? <i>Decide before reading the chapter.</i></summary><p>By default it cannot. A plain script tag stops the browser from reading any further HTML until the script has been downloaded and run, because the script might change the page. Adding the <code>defer</code> or <code>async</code> attribute tells the browser it may carry on, which is one of the simplest and most effective ways to make a page appear sooner. Section 7.2 lets you compare the three cases.</p></details>
+<p>When the response arrives, the browser holds nothing more than a stream of text. Turning that text into an interactive page on a screen is a substantial piece of work, and modern browsers are among the most complex programs most people ever run. Understanding the main stages of that work explains why some pages appear instantly while others stay blank, and why certain kinds of code make a page feel sluggish.</p>
+
+<h3>7.1 From text to pixels</h3>
+<p>The browser reads the HTML and builds from it a tree of objects called the <strong>Document Object Model</strong>, or DOM, in which every element, such as a heading or a paragraph, becomes a node. It reads the CSS in the same way and builds a second structure describing which styles apply to which elements. Combining the two, it works out the <strong>layout</strong>, which is the exact size and position of every visible box on the page. It then <strong>paints</strong> those boxes into layers of pixels and finally <strong>composites</strong> the layers into the image you see. Step through the stages below for a small page.</p>
+<div class="fig stp" id="w-render"></div>
+<p>These stages do not run only once. Whenever a script changes the DOM or its styles, the browser may need to repeat some of them. Changing a color requires a new paint, while changing the size of an element can force the layout of much of the page to be recalculated, which is far more expensive. Animations that change only an element's transform or opacity are the cheapest of all, because the browser can handle them in the compositing stage without repeating layout or paint.</p>
+
+<h3>7.2 What blocks the first paint</h3>
+<p>The browser discovers the other resources a page needs, such as stylesheets, scripts, fonts and images, as it reads the HTML, and it begins fetching them immediately. Not all resources affect the first appearance of the page equally. The browser will not paint until it has the CSS, because painting without styles would show a jumble that then rearranges itself, so stylesheets are said to be <strong>render-blocking</strong>. A plain script tag is <strong>parser-blocking</strong>, because the browser must stop reading the HTML until the script has downloaded and run. The <code>defer</code> attribute lets the script download in parallel and run after the HTML has been read, and the <code>async</code> attribute lets it download in parallel and run as soon as it arrives. Images do not block painting at all and fill in as they load. Choose a loading strategy for the script below and compare when the page first appears.</p>
+<div class="fig" id="w-wf"><div class="row" id="wfb"></div><div id="wfout"></div><p class="fc">A simplified model of one page. The pink line marks the first paint and the sky line marks when the script has run and the page responds to input.</p></div>
+
+<h3>7.3 One main thread</h3>
+<p>Most of the browser's work for a page, including running JavaScript, handling clicks and key presses, and calculating layout, happens on a single <strong>main thread</strong>. The thread works through a queue of tasks one at a time, an arrangement known as the <strong>event loop</strong>. While a long task is running, nothing else on the main thread can happen, so a click waits until the task finishes. A script that runs for half a second therefore makes the page feel frozen for half a second, even though the network is idle. This is why heavy computation in the browser is moved into <strong>web workers</strong>, which run on separate threads, and why long tasks are broken into smaller pieces that let the browser respond in between.</p>
+
+<div class="try"><h4>Try it yourself</h4><p>Open the developer tools on a page you know, select the Performance tab and record while you reload the page. The resulting chart shows network requests across the top and the main thread's activity below, with parsing, scripting, layout and painting in different colors. Look for long blocks of scripting, which are the moments when the page could not respond to you. In the Elements tab you can also see the live DOM, which may differ from the original HTML if scripts have changed it.</p></div>
+
+<div class="key"><h4>Key ideas</h4><ul>
+<li>The browser builds a DOM from HTML, applies CSS, computes layout, paints and composites to produce the page.</li>
+<li>Changes to an element's geometry force expensive layout work, while transform and opacity changes are cheap.</li>
+<li>Stylesheets block painting, plain scripts block parsing, and the <code>defer</code> and <code>async</code> attributes remove the parsing block.</li>
+<li>JavaScript, input handling and layout share one main thread, so long tasks make a page unresponsive.</li>
+</ul></div>
+<div class="quiz" data-q="w7"></div>
+</section>
+
+<section class="ch" id="w8">
+<p class="cl">Chapter 8</p>
+<h2>Cookies and state</h2>
+<details class="pred"><summary><b>Before you read</b>You are signed in to your bank in one tab. In another tab, a malicious page you happen to visit contains a hidden form that submits a transfer request to your bank. Will your browser attach your bank's session cookie to that request? <i>Think about what the browser knows and what it does not.</i></summary><p>It depends on the cookie's SameSite attribute. Historically the answer was yes, because browsers attached cookies to every request to a site regardless of which page started it, and this made attacks called cross-site request forgery possible. Today a cookie marked SameSite=Lax or Strict is not sent on a form submission that starts on another site, and several browsers apply Lax by default. The simulator in section 8.3 lets you test this and other cases.</p></details>
+<p>Chapter 4 explained that HTTP has no memory. Yet sites clearly remember things, from the language you prefer to the fact that you have signed in. The mechanism that makes this possible is the <strong>cookie</strong>, a small piece of data that a server asks the browser to store and that the browser then sends back with later requests. Cookies are simple in principle, but the rules governing when a browser sends them are detailed, and those details are where much of web security is decided.</p>
+
+<h3>8.1 How a cookie is set and returned</h3>
+<p>A server sets a cookie by including a <code>Set-Cookie</code> header in a response, giving the cookie's name, its value and a set of attributes. The browser stores it, and on every later request that matches the cookie's rules, the browser includes it in a <code>Cookie</code> header. The server then reads the value and, in effect, remembers the visitor. A typical exchange looks like the following, in which a server sets a session identifier and the browser returns it on the next request.</p>
+<pre><code>HTTP/1.1 200 OK
+Set-Cookie: session=8f2c1d9a; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=3600
+
+GET /account HTTP/1.1
+Host: app.example.com
+Cookie: session=8f2c1d9a</code></pre>
+
+<h3>8.2 The attributes</h3>
+<p>The attributes decide where and when the cookie travels, and each exists to close a particular gap. The <strong>Domain</strong> and <strong>Path</strong> attributes set which hosts and paths receive the cookie. When Domain is omitted, the cookie is sent only to the exact host that set it, which is the safest choice, whereas setting Domain to <code>example.com</code> shares it with every subdomain. <strong>Expires</strong> or <strong>Max-Age</strong> sets how long the cookie lasts, and a cookie with neither is deleted when the browser session ends. <strong>Secure</strong> means the cookie is sent only over HTTPS. <strong>HttpOnly</strong> hides the cookie from JavaScript running in the page, so that a script injected by an attacker cannot read it. <strong>SameSite</strong> controls whether the cookie is sent on requests that begin on a different site, which is the subject of the next section.</p>
+
+<h3>8.3 Same-site and cross-site requests</h3>
+<p>Two URLs belong to the same <strong>site</strong> when they share a scheme and a registrable domain, which is the part of the name that someone buys from a registrar. So <code>app.example.com</code> and <code>api.example.com</code> are the same site, while <code>example.com</code> and <code>evil.example</code> are not. A request is cross-site when the page that started it belongs to a different site from the one receiving it. The SameSite attribute takes three values. <strong>Strict</strong> sends the cookie only on same-site requests. <strong>Lax</strong> also sends it when the user follows a link from another site to this one, using a safe method such as GET, but not on cross-site form submissions, images or scripts. <strong>None</strong> sends it on all requests, and browsers accept it only when the cookie is also marked Secure. Chrome and Edge treat a cookie with no SameSite attribute as Lax.</p>
+<p>The simulator below lets you configure a cookie set by <code>https://app.example.com</code> and see which requests would carry it. Try making it as permissive as possible, then as strict as possible, and watch which requests change.</p>
+<div class="fig" id="w-cookie">
+<div class="ctl">
+<div><label for="ckd">Domain</label><select id="ckd"><option value="">Not set (this host only)</option><option value="example.com">example.com (all subdomains)</option></select></div>
+<div><label for="ckp">Path</label><select id="ckp"><option value="/">/</option><option value="/account">/account</option></select></div>
+<div><label for="cks">SameSite</label><select id="cks"><option>Lax</option><option>Strict</option><option>None</option></select></div>
+</div>
+<div class="chk"><label><input type="checkbox" id="ckse" checked>Secure</label><label><input type="checkbox" id="ckho" checked>HttpOnly</label></div>
+<div class="raw" id="ckhdr"></div>
+<div class="tw" style="margin:8px 0 0"><table><thead><tr><th>Request</th><th style="width:120px">Cookie sent?</th></tr></thead><tbody id="ckt"></tbody></table></div>
+</div>
+
+<h3>8.4 Third-party cookies and privacy</h3>
+<p>A page often includes content from other sites, such as advertisements, analytics scripts or embedded videos, and those sites can set and read their own cookies, called <strong>third-party cookies</strong>. Because the same advertising network appears on many sites, its cookie can follow a person across the web and build a profile of their browsing. Concern about this tracking has led Safari and Firefox to block most third-party cookies by default and other browsers to restrict them in various ways. For a developer, the practical consequence is that any feature relying on cookies in a cross-site context, such as an application embedded in another company's page, must be designed carefully and tested in every major browser.</p>
+
+<div class="try"><h4>Try it yourself</h4><p>Open the developer tools on a site where you are signed in, select the Application tab in Chrome or Edge, or the Storage tab in Firefox, and expand Cookies. Each row shows a cookie with its domain, path, expiry and flags. Look for the cookie that holds your session and check whether it is marked HttpOnly, Secure and SameSite. Then type <code>document.cookie</code> in the Console and notice that HttpOnly cookies do not appear in the result.</p></div>
+
+<div class="key"><h4>Key ideas</h4><ul>
+<li>A server sets a cookie with Set-Cookie, and the browser returns it in a Cookie header on matching requests.</li>
+<li>Omitting Domain keeps a cookie to one host, Secure restricts it to HTTPS, and HttpOnly hides it from JavaScript.</li>
+<li>SameSite decides whether a cookie travels on requests that start on another site, and Lax blocks cross-site form submissions while allowing ordinary links.</li>
+<li>Third-party cookies enable tracking across sites and are increasingly blocked by browsers.</li>
+</ul></div>
+<div class="quiz" data-q="w8"></div>
+</section>
+
+<section class="ch" id="w9">
+<p class="cl">Chapter 9</p>
+<h2>Sessions, passwords and signing in</h2>
+<details class="pred"><summary><b>Before you read</b>A site's database is stolen. If the site stored passwords as plain SHA-256 hashes, how long would it take an attacker to recover the common passwords? <i>Make an estimate before reading.</i></summary><p>For common passwords, effectively no time at all. SHA-256 is designed to be fast, so an attacker with ordinary graphics hardware can test billions of guesses per second, and precomputed tables of the hashes of common passwords make many of them instant to look up. This is why passwords must be stored with a salt and a deliberately slow hash function designed for the purpose. Section 9.2 shows the difference.</p></details>
+<p>Signing in is where the ideas of the previous chapters come together. The site must check who you are, remember that it has checked across a stateless protocol, store your credentials so that a theft of its database does not expose them, and increasingly let you sign in with an account held elsewhere. Each of these tasks has a well-established design, and each has failure modes that are worth knowing.</p>
+
+<h3>9.1 Sessions and tokens</h3>
+<p>After a user proves who they are, the site gives the browser something to present with each later request. There are two broad designs. In a <strong>server-side session</strong>, the server generates a long random identifier, stores a record of the signed-in user under that identifier in a database or cache, and sends the identifier to the browser in a cookie. Each request then carries the identifier, and the server looks up the record. Because the record lives on the server, signing the user out or revoking access is as simple as deleting it.</p>
+<p>In a <strong>token-based</strong> design, the server instead puts the facts about the user, such as their identifier and when the token expires, into a token that it signs cryptographically, commonly in a format called a JSON Web Token or JWT. Any server holding the verification key can check the signature and trust the contents without consulting a database, which suits systems with many independent services. The cost is that a valid token cannot easily be withdrawn before it expires, so tokens are kept short-lived and paired with a separate refresh mechanism.</p>
+<div class="tw"><table class="stack"><thead><tr><th></th><th>Server-side session</th><th>Signed token</th></tr></thead><tbody>
+<tr><td>What the browser holds</td><td>A random identifier</td><td>The user's details, signed by the server</td></tr>
+<tr><td>What the server must look up</td><td>The session record, on every request</td><td>Nothing, beyond checking the signature</td></tr>
+<tr><td>Revoking access immediately</td><td>Delete the record</td><td>Difficult until the token expires</td></tr>
+<tr><td>Typical use</td><td>A traditional web application</td><td>APIs and systems of many services</td></tr>
+</tbody></table></div>
+<p>Whichever design is used, a few practices are essential. The session identifier must be long and random enough that it cannot be guessed. A new identifier should be issued when the user signs in, because reusing one issued before sign-in allows an attack called session fixation. Sessions should expire after a period of inactivity and after an absolute maximum, and the cookie that carries them should be Secure, HttpOnly and SameSite.</p>
+
+<h3>9.2 Storing passwords</h3>
+<p>A site should never store a password in a form that can be turned back into the password, because sooner or later databases are stolen. Instead it stores a hash, and when the user signs in it hashes the submitted password and compares the results. Two refinements make this safe. A <strong>salt</strong> is a random value generated separately for each user and stored beside the hash, and it is combined with the password before hashing, so two users with the same password have different hashes and precomputed tables become useless. The hash function itself should be <strong>deliberately slow</strong>, using an algorithm designed for passwords, such as Argon2id, scrypt or bcrypt, whose cost can be tuned so that each guess takes a noticeable fraction of a second. The figure below computes real hashes for two users who chose the same password, first without a salt and then with one.</p>
+<div class="fig" id="w-pw">
+<label for="pwin" class="lab">Password chosen by both Alice and Bob</label>
+<input type="text" id="pwin" value="sunshine1" spellcheck="false" autocomplete="off">
+<div id="pwout"></div>
+<p class="fc">These examples use SHA-256 so that they can run instantly in your browser. A real system would use a slow password hashing function such as Argon2id, which this figure cannot imitate at realistic cost.</p>
+</div>
+
+<h3>9.3 Signing in with another account</h3>
+<p>Many sites offer to let you sign in with an account you already hold with a large provider. This is built on two related standards. <strong>OAuth 2.0</strong> lets a user grant an application limited access to their data held by another service without giving the application their password, and <strong>OpenID Connect</strong> adds a standard way for that service to tell the application who the user is. The recommended pattern for web applications is the <strong>authorization code flow with PKCE</strong>, which keeps the most sensitive exchange off the browser entirely. Step through it below.</p>
+<div class="fig stp" id="w-oauth"></div>
+
+<h3>9.4 Beyond passwords</h3>
+<p>Passwords suffer from two weaknesses that no storage technique can fix, which are that people reuse them and that people can be tricked into typing them into fake sites. <strong>Multi-factor authentication</strong> reduces the damage by requiring a second proof, such as a code from an app, although codes can still be phished. <strong>Passkeys</strong>, built on a standard called WebAuthn, go further by replacing the password with a key pair stored on the user's device. The device signs a challenge from the site with the private key, which never leaves the device, and the browser only allows a passkey to be used on the exact site it was created for. Because the credential is bound to the real site, a convincing fake site has nothing it can capture, which makes passkeys resistant to phishing in a way that passwords and codes are not.</p>
+
+<div class="try"><h4>Try it yourself</h4><p>Sign out of a site you use and sign in again with the Network tab of the developer tools open. Find the request that submitted your credentials and look at the Set-Cookie header in its response, which delivers your new session. If the site offers "Sign in with" another provider, follow that flow and watch the sequence of redirects in the Network tab, looking for the <code>code</code> and <code>state</code> parameters in the URL when you return to the site.</p></div>
+
+<div class="key"><h4>Key ideas</h4><ul>
+<li>A server-side session stores the user's state on the server and is easy to revoke, while a signed token carries the state itself and is hard to revoke before it expires.</li>
+<li>Session identifiers must be random, renewed at sign-in and carried in Secure, HttpOnly, SameSite cookies.</li>
+<li>Passwords must be stored with a per-user salt and a deliberately slow hashing function such as Argon2id.</li>
+<li>OAuth and OpenID Connect let users sign in with another account, and passkeys resist phishing because they are bound to the real site.</li>
+</ul></div>
+<div class="quiz" data-q="w9"></div>
+</section>
+
+<section class="ch" id="w10">
+<p class="cl">Chapter 10</p>
+<h2>From websites to web applications</h2>
+<details class="pred"><summary><b>Before you read</b>A news site and an online spreadsheet are both reached through a browser. Would you expect them to be built in the same way? <i>Consider what each one needs to do after the page has loaded.</i></summary><p>Usually not. A news article is mostly read rather than manipulated, so it is often sent to the browser as finished HTML, which appears quickly and is easy for search engines to index. A spreadsheet responds to every keystroke, so most of its logic runs in the browser as a JavaScript application that exchanges data with the server. Many products combine both approaches, and section 10.1 compares them.</p></details>
+<p>The earliest websites were collections of documents, each stored as a file and sent to the browser exactly as written. Today the same protocols carry everything from simple pages to complete applications for editing documents, managing finances and running businesses. This chapter explains the main ways such applications are structured, how the browser and server exchange data, and what lies behind the single address that a user types.</p>
+
+<h3>10.1 Where the page is built</h3>
+<p>The most basic architectural decision for a web application is where the HTML that the user sees is produced. In a <strong>static site</strong>, every page is prepared in advance and stored as a file, so the server simply sends it. In <strong>server-side rendering</strong>, the server builds each page when it is requested, usually from a template and data in a database, and sends finished HTML. In a <strong>single-page application</strong>, the server sends a nearly empty page and a large JavaScript program, which then fetches data and builds the page in the browser, updating it in place as the user works without loading new pages. <strong>Hybrid</strong> approaches render the first view on the server for speed and then let JavaScript take over in the browser, a step known as hydration. Select each approach below to compare their characteristics.</p>
+<div class="fig" id="w-modes"><div class="row" id="mdb"></div><div class="tw" style="margin:0"><table><tbody id="mdt"></tbody></table></div></div>
+
+<h3>10.2 APIs and data</h3>
+<p>Applications that build pages in the browser need a way to request data rather than finished pages. They do this through an <strong>API</strong>, an interface on the server designed to be called by programs. Most web APIs use HTTP and exchange data in <strong>JSON</strong>, a simple text format for structured data. A common style, known as REST, gives each kind of thing in the system its own URL and uses the HTTP methods from Chapter 4 to act on it, so that <code>GET /projects/42</code> retrieves a project, <code>PATCH /projects/42</code> updates part of it and <code>DELETE /projects/42</code> removes it. Other styles exist, such as GraphQL, which lets the client describe exactly which fields it wants in a single request. Whatever the style, the browser calls these APIs with the <code>fetch</code> function, and the same cookies, headers and security rules apply as for any other request.</p>
+
+<h3>10.3 What stands behind one address</h3>
+<p>A user sees a single address, but a production web application is usually a collection of cooperating components. Requests often reach a <strong>content delivery network</strong> first, which serves cached files from a location near the user. Requests that need the application pass to a <strong>load balancer</strong>, which spreads them across several identical <strong>application servers</strong>, so that the service can handle more traffic by adding servers and can survive the loss of one. The application servers keep no memory of individual users between requests, which is what allows any of them to handle any request, and they store data in a <strong>database</strong>, often with a <strong>cache</strong> in front of it for frequently read data. Slow work, such as sending email or processing uploaded files, is placed on a <strong>queue</strong> and handled by separate <strong>background workers</strong>, so that the user does not wait for it. Follow a request through these components below.</p>
+<div class="fig stp" id="w-stack"></div>
+
+<div class="try"><h4>Try it yourself</h4><p>Open a web application you use daily, such as an email or project management tool, with the Network tab open, and filter the list to Fetch/XHR. Interact with the application and watch the API requests it makes. Click one and look at its Response or Preview tab to see the JSON data that came back. Notice how much of the page is built from this data rather than delivered as HTML.</p></div>
+
+<div class="key"><h4>Key ideas</h4><ul>
+<li>A page can be prepared in advance, built on the server for each request, built in the browser, or built first on the server and then handed to the browser.</li>
+<li>Browser-based applications request data from APIs, usually as JSON over HTTP.</li>
+<li>Behind one address, a production application typically combines a CDN, a load balancer, stateless application servers, a database, a cache and background workers.</li>
+</ul></div>
+<div class="quiz" data-q="w10"></div>
+</section>
+
+<section class="ch" id="w11">
+<p class="cl">Chapter 11</p>
+<h2>Caching and content delivery</h2>
+<details class="pred"><summary><b>Before you read</b>A site changes its logo but keeps the same file name. Some visitors keep seeing the old logo for days. What is the most likely explanation? <i>Think about where copies of the file might be kept.</i></summary><p>The old file is being served from a cache, either in the visitors' browsers or in a content delivery network, because the server told those caches they could keep it for a long time. Once a cache has been told a file stays fresh for a week, it has no reason to ask again until the week is over. The usual solution is to change the file name whenever the content changes, which section 11.3 describes.</p></details>
+<p>The fastest request is one that never has to be made. Browsers, content delivery networks and proxies all keep copies of responses so that they can reuse them, and HTTP includes a precise vocabulary for telling them what they may keep and for how long. Getting these instructions right is one of the cheapest ways to make a site faster, and getting them wrong is one of the commonest reasons users see stale content.</p>
+
+<h3>11.1 Freshness</h3>
+<p>The server controls caching mainly through the <code>Cache-Control</code> response header. The <code>max-age</code> directive states how many seconds a response remains <strong>fresh</strong>, and while it is fresh a cache may reuse it without contacting the server at all. Once it becomes <strong>stale</strong>, the cache must check with the server before using it again. The <code>no-cache</code> directive, despite its name, permits storing the response but requires that check every time. The <code>no-store</code> directive forbids keeping it at all, which suits sensitive data. The <code>private</code> directive restricts storage to the user's own browser, so that a shared cache such as a CDN does not keep personal pages, while <code>public</code> allows shared caches to keep it.</p>
+
+<h3>11.2 Revalidation</h3>
+<p>Checking with the server does not have to mean downloading the whole response again. When a server sends a response, it can include a <strong>validator</strong>, either an <code>ETag</code>, which is an identifier for that particular version of the content, or a <code>Last-Modified</code> date. When the cached copy becomes stale, the browser sends a conditional request containing the validator, such as an <code>If-None-Match</code> header with the ETag. If the content has not changed, the server replies with <code>304 Not Modified</code> and no body, and the browser reuses its copy, which saves the transfer even though it still costs a round trip. The simulator below shows what happens to a series of requests for the same file under different instructions.</p>
+<div class="fig" id="w-cache">
+<div class="lab">Cache-Control header sent by the server</div><div class="row" id="cab"></div>
+<div class="ctl"><label for="cma">max-age: <b id="cmav"></b></label><input id="cma" type="range" min="0" max="3600" step="30" value="300"></div>
+<div class="tw" style="margin:4px 0 0"><table><thead><tr><th>Time of request</th><th>What happens</th></tr></thead><tbody id="cat"></tbody></table></div>
+<p class="fc">The file in this simulation changes once, eleven minutes after the first request.</p>
+</div>
+
+<h3>11.3 Versioned file names</h3>
+<p>Long caching and fresh content seem to be in conflict, but a simple technique resolves the conflict for files such as scripts, stylesheets and images. The build process includes a hash of each file's contents in its name, so that <code>app.js</code> becomes something like <code>app.3f9a1c.js</code>. Such files can be cached for a year with <code>Cache-Control: public, max-age=31536000, immutable</code>, because any change to the content produces a new name and therefore a new URL. The HTML page that refers to these files is given a short lifetime or <code>no-cache</code>, so that browsers always learn the current names promptly. This combination gives repeat visitors almost instant loads while ensuring they never see outdated code.</p>
+
+<h3>11.4 Content delivery networks</h3>
+<p>A <strong>content delivery network</strong>, or CDN, operates servers in many cities around the world and answers requests from the location nearest each user. As Chapter 3 showed, distance sets a floor on latency, so serving a file from a few hundred kilometres away rather than from another continent can save a large fraction of the time it takes to load. CDNs cache responses according to the same Cache-Control rules as browsers, honoring the <code>s-maxage</code> directive where a different lifetime is wanted for shared caches. They also terminate TLS close to the user, absorb sudden spikes in traffic and filter out many kinds of attack before they reach the origin server.</p>
+
+<div class="try"><h4>Try it yourself</h4><p>Load a site twice with the Network tab open, leaving the Disable cache box unchecked. On the second load, the Size column shows "memory cache" or "disk cache" for responses served without contacting the server, and the Status column shows 304 for responses that were revalidated. Click a script or image and look at its Cache-Control and ETag headers. Many CDNs also add a header such as <code>x-cache</code> or <code>cf-cache-status</code> that reports whether the CDN served the response from its cache.</p></div>
+
+<div class="key"><h4>Key ideas</h4><ul>
+<li>Cache-Control tells browsers and shared caches whether they may keep a response and for how long it stays fresh.</li>
+<li>A stale response can be revalidated with an ETag, and a 304 reply avoids downloading it again.</li>
+<li>Putting a content hash in file names allows year-long caching without ever serving outdated files.</li>
+<li>CDNs shorten the distance to users and apply the same caching rules at the edge of the network.</li>
+</ul></div>
+<div class="quiz" data-q="w11"></div>
+</section>
+
+<section class="ch" id="w12">
+<p class="cl">Chapter 12</p>
+<h2>The browser's security model</h2>
+<details class="pred"><summary><b>Before you read</b>A page from <code>https://evil.example</code> runs JavaScript in your browser while you are signed in to your email in another tab. Can that script request your inbox from the email site and read the result? <i>Decide before reading.</i></summary><p>It can usually send the request, but it cannot read the response. The browser's same-origin policy prevents a page from reading responses from a different origin unless that origin explicitly permits it through CORS. This single rule is the foundation of web security, and much of this chapter is about the attacks that try to get around it.</p></details>
+<p>A browser runs code from any site a user visits, often several at once, and many of those sites hold private data or the ability to act on the user's behalf. Without strict rules, any page could reach into any other. The browser's security model is the set of rules that keeps sites apart, and most serious web vulnerabilities are ways of slipping past those rules, either by tricking the browser or by tricking a site into running an attacker's code as its own.</p>
+
+<h3>12.1 Origins and the same-origin policy</h3>
+<p>An <strong>origin</strong> is the combination of a URL's scheme, host and port. Two URLs have the same origin only if all three match exactly, so <code>https://app.example.com</code> and <code>https://api.example.com</code> are different origins even though they belong to the same site. The <strong>same-origin policy</strong> says that a script may freely read data belonging to its own origin, but it may not read responses, storage or page content belonging to another origin. Notice that the policy restricts reading rather than sending. A page can still cause the browser to send requests to other origins, for example through a form or an image, which is exactly why the attack described in section 12.4 is possible. Compare any two URLs below.</p>
+<div class="fig" id="w-origin">
+<div class="ctl"><div><label for="ora">URL A</label><input type="text" id="ora" value="https://app.example.com/dashboard" spellcheck="false" autocomplete="off"></div><div><label for="orb">URL B</label><input type="text" id="orb" value="https://api.example.com/v1/me" spellcheck="false" autocomplete="off"></div></div>
+<div id="orout"></div>
+<p class="fc">The site comparison here uses the last two labels of the host name. Real browsers consult the Public Suffix List, which knows, for example, that <code>co.uk</code> is a suffix rather than a site.</p>
+</div>
+
+<h3>12.2 CORS</h3>
+<p>Legitimate applications often need to read data from another origin, such as a page at <code>app.example.com</code> calling an API at <code>api.example.com</code>. <strong>Cross-Origin Resource Sharing</strong>, or CORS, is the mechanism by which a server tells the browser that pages from a particular origin may read its responses. The server does this with headers such as <code>Access-Control-Allow-Origin</code>. For requests that could not have been made by an ordinary HTML form, such as those using the PUT method or sending JSON, the browser first sends a <strong>preflight</strong> request using the OPTIONS method to ask permission, and it sends the real request only if the server's answer allows it. It is worth stressing that CORS relaxes the same-origin policy rather than adding protection, so a misconfigured CORS policy that allows every origin to read responses with credentials can expose user data to any site. Step through both kinds of request below.</p>
+<div class="fig stp" id="w-cors"><div class="row" id="crb"></div></div>
+
+<h3>12.3 Cross-site scripting</h3>
+<p>The most direct way around the same-origin policy is to get the target site itself to deliver the attacker's script, because the browser will then run it with the full privileges of that site's origin. This is <strong>cross-site scripting</strong>, or XSS. It happens when an application includes text from a user, such as a comment or a search term, in a page without making sure the browser treats it as text rather than as markup. If an attacker's comment contains an HTML element with a script or an event handler, every visitor who views the comment runs the attacker's code, which can read the page, act as the user or send data elsewhere.</p>
+<p>The figure below takes any input and shows how the browser would interpret it in two ways, either inserted as text, which is safe, or inserted as HTML, which is what a vulnerable application does. Nothing you type here is executed. The figure only shows the structure the browser would build.</p>
+<div class="fig" id="w-xss">
+<label for="xin" class="lab">User input</label>
+<input type="text" id="xin" value="Great post! &lt;img src=x onerror=&quot;steal(document.cookie)&quot;&gt;" spellcheck="false" autocomplete="off">
+<div id="xout"></div>
+</div>
+<p>The primary defense is to <strong>encode output</strong> for the context in which it appears, which modern templating systems and frameworks do by default, and to avoid functions that insert raw HTML, such as setting <code>innerHTML</code> from user data. A <strong>Content Security Policy</strong>, sent as a response header, adds a second layer by telling the browser which sources of script are allowed, so that even if an attacker manages to inject markup, the browser refuses to run inline or unapproved scripts. Marking session cookies HttpOnly limits the damage further, since an injected script cannot read them.</p>
+
+<h3>12.4 Cross-site request forgery and framing</h3>
+<p>Because the same-origin policy restricts reading but not sending, a malicious page can cause a user's browser to send a request to another site, and historically the browser would attach that site's cookies. If the target accepts the request as a genuine action by the user, such as changing an email address or transferring money, the attacker has performed the action in the user's name without ever seeing a response. This is <strong>cross-site request forgery</strong>, or CSRF. The SameSite cookie attribute from Chapter 8 is now the first line of defense, since Lax and Strict cookies are not sent on cross-site form submissions. Applications add further protection by requiring a secret <strong>CSRF token</strong> in each form, which a page on another site cannot know, and by checking the <code>Origin</code> header of requests that change data.</p>
+<p>A related attack, <strong>clickjacking</strong>, loads the target site invisibly inside a frame on the attacker's page and positions it so that the user's clicks land on the hidden site's buttons. Sites prevent this by declaring which pages may frame them, using the <code>frame-ancestors</code> directive of the Content Security Policy.</p>
+
+<div class="try"><h4>Try it yourself</h4><p>Open the Console of the developer tools on any website and run <code>fetch("https://example.com").then(r =&gt; r.text())</code>. Unless example.com happens to allow your current origin, the Console reports a CORS error, which is the same-origin policy at work. The request was sent, but the browser withheld the response. Then look at the response headers of a large site's main page in the Network tab and find its <code>content-security-policy</code> and <code>strict-transport-security</code> headers.</p></div>
+
+<div class="key"><h4>Key ideas</h4><ul>
+<li>An origin is a scheme, host and port, and the same-origin policy stops a page from reading another origin's data while still allowing it to send requests.</li>
+<li>CORS lets a server grant specific origins permission to read its responses, and a careless policy can expose data.</li>
+<li>Cross-site scripting runs an attacker's code as the target site, and output encoding and a Content Security Policy prevent it.</li>
+<li>Cross-site request forgery abuses cookies attached to cross-site requests, and SameSite cookies, CSRF tokens and Origin checks defend against it.</li>
+</ul></div>
+<div class="quiz" data-q="w12"></div>
+</section>
+
+<section class="ch" id="w13">
+<p class="cl">Chapter 13</p>
+<h2>Putting it all together</h2>
+<details class="pred"><summary><b>Before you read</b>Without looking back, list the steps that take place when you open a web application, sign in and see your dashboard. How many of the previous chapters does your list touch? <i>Write the list down, even roughly, before stepping through the trace below.</i></summary><p>A complete answer touches every chapter in this volume, from the DNS lookup and the TLS handshake through the cookie that carries your session to the cached scripts and the API calls that fill in your data. Compare your list with the step-through below and note any steps you missed, since those are the parts most worth revisiting.</p></details>
+<p>Each of the previous chapters examined one part of the web in isolation. In practice they operate together in every visit, and the ability to see the whole sequence at once is what allows an engineer to diagnose a slow page, a failed sign-in or a security weakness quickly. This final chapter traces a single realistic task from beginning to end, pointing back to the chapter that explains each step.</p>
+
+<h3>13.1 A complete trace</h3>
+<p>The step-through below follows a person who opens a project management application in the morning, signs in and arrives at their dashboard. Each step names the chapter where its mechanism is explained.</p>
+<div class="fig stp" id="w-login"></div>
+
+<h3>13.2 Explaining it back</h3>
+<p>One of the most reliable ways to find the gaps in your own understanding is to try to explain a topic in plain words to someone who knows nothing about it. Wherever your explanation becomes vague, or you find yourself reaching for a term you cannot define, you have found something to revisit. Try answering each of the following questions aloud or in writing, in a few sentences and without notes, before opening it to compare with a model answer.</p>
+<div id="w-explain"></div>
+
+<h3>13.3 Review</h3>
+<p>The questions below are drawn from across the whole volume. Answering them some days after first reading the chapters is more valuable than answering them immediately, because recalling something after a delay strengthens memory far more than rereading it.</p>
+<div class="quiz" data-q="w13"></div>
+</section>
+
+<section class="ch" id="wapx">
+<p class="cl">Reference</p>
+<h2>Tools and glossary</h2>
+<h3>A. Commands for observing the web</h3>
+<p>These commands work in a terminal on macOS and Linux, and most have close equivalents on Windows. Each one lets you see directly a mechanism described in this volume.</p>
+<pre><code>dig example.com                 # DNS lookup, with the record's remaining TTL
+dig +trace example.com          # the full walk from the root servers down
+ping example.com                # round trip time to a server
+traceroute example.com          # the routers along the path (tracert on Windows)
+curl -v https://example.com     # the raw HTTP request and response headers
+curl -I https://example.com     # a HEAD request, headers only
+openssl s_client -connect example.com:443 -servername example.com
+                                # a TLS handshake and the certificate chain
+echo -n "text" | shasum -a 256  # a SHA-256 hash</code></pre>
+<p>In the browser, the developer tools contain most of what you need. The Network tab shows every request with its timing, headers and protocol, the Application or Storage tab shows cookies and other stored data, the Elements tab shows the live DOM, and the Performance tab records the work of the main thread.</p>
+<h3>B. Glossary</h3>
+<div class="tw"><table class="stack"><thead><tr><th>Term</th><th>Meaning</th></tr></thead><tbody id="wgl"></tbody></table></div>
+</section>
+</main>
+
+<style>
+footer{border-top:1px solid var(--ln);padding:28px max(5vw,16px) 48px;max-width:1240px;margin:0 auto;color:var(--mut);font-size:15px}
+</style>
+<footer>
+<p>Systems field guide. How the web works.</p>
+</footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+const T=(x,y,s,o={})=>`<text x="${x}" y="${y}" fill="${o.f||'var(--ink)'}" font-size="${o.z||14}"${o.a?` text-anchor="${o.a}"`:''}${o.w?' font-weight="600"':''} dominant-baseline="central">${s}</text>`;
+const R=(x,y,w,h,f,s,rx=8)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${f}"${s?` stroke="${s}"`:''}/>`;
+const K={run:['var(--pnl2)','var(--mut)'],err:['rgba(255,92,138,.22)','var(--pink)'],wait:['rgba(255,214,107,.18)','var(--amb)'],ok:['rgba(143,211,255,.2)','var(--sky)']};
+const P=(x,y,w,l,k)=>R(x,y,w,26,K[k][0],null,6)+T(x+w/2,y+13,l,{f:K[k][1],z:13,a:'middle'});
+const svg=(h,body,lab)=>`<svg viewBox="0 0 600 ${h}" role="img" aria-label="${esc(lab||'')}">${body}</svg>`;
+const safe=(f,n)=>{try{f()}catch(e){console.error('widget '+n,e)}};
+const n=v=>Math.round(v).toLocaleString();
+const fms=ms=>ms>=1000?(Math.round(ms/100)/10)+' s':Math.round(ms)+' ms';
+const bar=(l,v,m,c)=>`<div class="bar"><div>${l}</div><div class="tr"><span style="width:${Math.max(0.6,Math.min(100,v/m*100))}%;background:${c}"></span></div></div>`;
+function stepper(root,render){
+  const box=document.createElement('div');
+  box.innerHTML='<div class="stage"></div><p class="hint">Swipe the diagram sideways to see all of it.</p><div class="nav"><button class="pv" aria-label="Previous step">&larr; Back</button><span class="dots"></span><button class="nx" aria-label="Next step">Next &rarr;</button></div><p class="st"></p><p class="sc"></p>';
+  root.appendChild(box);let steps=[],i=0;
+  const draw=()=>{const s=steps[i];box.querySelector('.stage').innerHTML=render(s,i);box.querySelector('.st').textContent=(i+1)+'. '+s.t;box.querySelector('.sc').textContent=s.c;box.querySelector('.dots').textContent=steps.map((_,k)=>k===i?'\u25CF':'\u25CB').join('');};
+  box.querySelector('.nx').onclick=()=>{i=(i+1)%steps.length;draw()};
+  box.querySelector('.pv').onclick=()=>{i=(i-1+steps.length)%steps.length;draw()};
+  return {set(s){steps=s;i=0;draw()}};
+}
+function toggle(row,labels,cb){
+  row.innerHTML=labels.map((l,k)=>`<button aria-pressed="${k===0}" data-k="${k}">${l}</button>`).join('');
+  row.querySelectorAll('button').forEach(b=>b.onclick=()=>{row.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));cb(+b.dataset.k)});
+}
+const lanes=(heads,cols,rowsN)=>{const w=heads.length===3?[20,215,410]:[20,170,320,470],cw=heads.length===3?170:140;let b=heads.map((h,i)=>T(w[i],16,h,{f:'var(--sky)',w:1,z:13})).join('');
+  cols.forEach((col,i)=>col.forEach((c,j)=>{b+=P(w[i],36+j*34,cw,c[0],c[1])}));return svg(36+rowsN*34+10,b,heads.join(', '));};
+
+/* layout helpers: pair slider labels with inputs, add swipe hints */
+document.querySelectorAll('.ctl').forEach(c=>{c.querySelectorAll(':scope>input').forEach(i=>{const l=c.querySelector(`:scope>label[for="${i.id}"]`);const d=document.createElement('div');c.appendChild(d);if(l)d.appendChild(l);d.appendChild(i);});});
+document.querySelectorAll('.fig:not(.stp)').forEach(f=>{const v=f.querySelector(':scope>svg');if(v){const h=document.createElement('p');h.className='hint';h.textContent='Swipe the diagram sideways to see all of it.';v.after(h);}});
+
+/* SHA-256 */
+const KS=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+const rotr=(x,r)=>(x>>>r)|(x<<(32-r));
+function sha256(str){const b=new TextEncoder().encode(str),l=b.length,L=Math.ceil((l+9)/64)*64,m=new Uint8Array(L);m.set(b);m[l]=0x80;const dv=new DataView(m.buffer);const bits=l*8;dv.setUint32(L-4,bits>>>0);dv.setUint32(L-8,Math.floor(bits/4294967296));
+  let h=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];const w=new Uint32Array(64);
+  for(let i=0;i<L;i+=64){for(let t=0;t<16;t++)w[t]=dv.getUint32(i+t*4);for(let t=16;t<64;t++){const x=w[t-15],y=w[t-2];w[t]=(w[t-16]+(rotr(x,7)^rotr(x,18)^(x>>>3))+w[t-7]+(rotr(y,17)^rotr(y,19)^(y>>>10)))>>>0;}
+    let [a,bb,c,d,e,f,g,hh]=h;for(let t=0;t<64;t++){const t1=(hh+(rotr(e,6)^rotr(e,11)^rotr(e,25))+((e&f)^(~e&g))+KS[t]+w[t])>>>0;const t2=((rotr(a,2)^rotr(a,13)^rotr(a,22))+((a&bb)^(a&c)^(bb&c)))>>>0;hh=g;g=f;f=e;e=(d+t1)>>>0;d=c;c=bb;bb=a;a=(t1+t2)>>>0;}
+    h=[h[0]+a,h[1]+bb,h[2]+c,h[3]+d,h[4]+e,h[5]+f,h[6]+g,h[7]+hh].map(x=>x>>>0);}
+  return h.map(x=>x.toString(16).padStart(8,'0')).join('');}
+window.__sha256=sha256;
+
+/* Ch1 journey */
+safe(()=>{
+  const A=['Your browser','DNS resolver','Web server','Database'];
+  const S=[
+   {t:'You press Enter',c:'The browser parses the address you typed, decides it should use HTTPS, and checks its own caches in case it already has the page or already knows the server\u2019s address.',on:[0],from:null,msg:'parse the URL, check caches',ms:0},
+   {t:'Finding the server\u2019s address',c:'The browser asks a DNS resolver to translate the name into an IP address. Chapter 2 explains how the resolver finds the answer.',on:[0,1],from:[0,1],msg:'where is example.com?',ms:40},
+   {t:'Opening a connection',c:'The browser and server exchange three short messages to open a TCP connection, which costs one full round trip before anything else can happen. Chapter 3 covers this handshake.',on:[0,2],from:[0,2],msg:'TCP handshake',ms:80},
+   {t:'Securing the connection',c:'The two sides agree on encryption keys and the server proves its identity with a certificate. In TLS 1.3 this takes one more round trip. Chapters 5 and 6 explain how.',on:[0,2],from:[0,2],msg:'TLS handshake',ms:80},
+   {t:'Asking for the page',c:'Over the encrypted connection, the browser sends an HTTP request naming the page it wants, along with headers describing itself and any cookies it holds for the site. Chapter 4 describes HTTP.',on:[0,2],from:[0,2],msg:'GET / HTTP request',ms:40},
+   {t:'The server builds a response',c:'The server runs its code, which may read from a database, and assembles the HTML of the page. This is often the shortest step of all.',on:[2,3],from:[2,3],msg:'query and build page',ms:30},
+   {t:'The response travels back',c:'The HTML travels back across the network. The moment its first byte arrives is called time to first byte, a common measure of server and network speed.',on:[0,2],from:[2,0],msg:'200 OK and HTML',ms:40},
+   {t:'Fetching what the page needs',c:'As the browser reads the HTML, it discovers stylesheets, scripts and images and requests them, reusing the open connection so that no new handshakes are needed.',on:[0,2],from:[0,2],msg:'CSS, scripts, images',ms:120},
+   {t:'Drawing the page',c:'The browser builds the structure of the page, applies the styles, works out where everything goes and paints it to the screen. Chapter 7 follows this process.',on:[0],from:null,msg:'layout and paint',ms:50}
+  ];
+  let acc=0;S.forEach(s=>{acc+=s.ms;s.el=acc});const tot=acc;
+  stepper($('w-journey'),s=>{const X=[20,165,310,455];let b=A.map((a,i)=>R(X[i],20,125,54,s.on.includes(i)?'rgba(143,211,255,.18)':'var(--pnl2)',s.on.includes(i)?'var(--sky)':'var(--ln)',10)+T(X[i]+62,47,a,{a:'middle',z:13,w:s.on.includes(i),f:s.on.includes(i)?'var(--sky)':'var(--mut)'})).join('');
+    if(s.from){const x1=X[s.from[0]]+62,x2=X[s.from[1]]+62,dir=x2>x1?1:-1;b+=`<line x1="${x1}" y1="100" x2="${x2-dir*8}" y2="100" stroke="var(--amb)" stroke-width="2"/><path d="M${x2-dir*12} 94 L${x2} 100 L${x2-dir*12} 106" fill="none" stroke="var(--amb)" stroke-width="2"/>`+T((x1+x2)/2,120,s.msg,{a:'middle',z:13,f:'var(--amb)'});}
+    else b+=T(X[0]+62,110,s.msg,{a:'middle',z:13,f:'var(--amb)'});
+    b+=T(20,158,'Time elapsed: '+s.el+' ms of about '+tot+' ms',{z:13,f:'var(--mut)'})+R(20,172,560,12,'var(--code)',null,6)+R(20,172,Math.max(4,560*s.el/tot),12,'var(--pink)',null,6);
+    return svg(200,b,'The journey of a page request');}).set(S);
+},'journey');
+
+/* Ch2 URL parser */
+safe(()=>{
+  const ex=['https://shop.example.com:8443/cart/items?id=42&sort=price#reviews','http://localhost:3000/api/users?page=2','https://user:secret@files.example.org/My%20Report.pdf#page=3','https://\u4f8b\u3048.jp/'];
+  $('urlex').innerHTML=ex.map((e,i)=>`<button data-i="${i}">Example ${i+1}</button>`).join('');
+  $('urlex').querySelectorAll('button').forEach(b=>b.onclick=()=>{$('urlin').value=ex[+b.dataset.i];draw()});
+  function draw(){const v=$('urlin').value.trim();let u;try{u=new URL(v)}catch(e){$('urlt').innerHTML=`<tr><td class="no">This is not a complete URL. It needs at least a scheme and a host, such as https://example.com.</td></tr>`;return;}
+    const def={'https:':'443','http:':'80'}[u.protocol]||'';
+    const rows=[['Scheme',u.protocol.replace(':',''),'Chooses the protocol, and with it the default port.'],
+     ...(u.username?[['User information',u.username+(u.password?':'+u.password:''),'Credentials embedded in the URL. Browsers discourage this, because URLs are stored in history and logs.']]:[]),
+     ['Host',u.hostname,u.hostname.startsWith('xn--')||u.hostname.includes('.xn--')?'Internationalized names are converted to an ASCII form called Punycode before DNS lookup.':'The machine to contact, found through DNS.'],
+     ['Port',u.port||def+' (default)','Which program on that machine to talk to.'],
+     ['Path',u.pathname,'Which resource to ask for. Percent-encoding, such as %20 for a space, lets special characters appear safely.'],
+     ['Query',u.search||'(none)',u.search?'Parameters for the server: '+[...u.searchParams].map(p=>p[0]+' = '+p[1]).join(', ')+'.':'Optional parameters for the server.'],
+     ['Fragment',u.hash||'(none)','Never sent to the server. The browser uses it to scroll to a place in the page.'],
+     ['Origin',u.origin,'Scheme, host and port together. Chapter 12 explains why this matters for security.']];
+    $('urlt').innerHTML=rows.map(r=>`<tr><th style="width:24%">${r[0]}</th><td><code>${esc(r[1])}</code><div style="color:var(--mut);font-size:14px;margin-top:4px">${esc(r[2])}</div></td></tr>`).join('');}
+  $('urlin').oninput=draw;draw();
+},'url');
+
+/* Ch2 DNS */
+safe(()=>{
+  const H=['Your computer','Recursive resolver','Root and .com servers','example.com\u2019s servers'];
+  const A=[
+   {t:'Checking local caches',c:'The browser and the operating system each keep a small cache of recent answers. Neither has a current answer for this name.',c4:[[['cache: no answer','wait']],[['idle','run']],[['idle','run']],[['idle','run']]]},
+   {t:'Asking the resolver',c:'Your computer sends one question to its configured recursive resolver and waits. The resolver has no cached answer either, so it must find one.',c4:[[['asks resolver','run']],[['cache: no answer','wait']],[['idle','run']],[['idle','run']]]},
+   {t:'Asking a root server',c:'The resolver asks a root server. The root does not know the address, but it knows which servers are responsible for .com and refers the resolver to them.',c4:[[['waiting','run']],[['asks root','run']],[['refers to .com','ok']],[['idle','run']]]},
+   {t:'Asking a .com server',c:'The resolver asks a .com server, which refers it to the name servers that are authoritative for example.com.',c4:[[['waiting','run']],[['asks .com','run']],[['refers onward','ok']],[['idle','run']]]},
+   {t:'Asking the authoritative server',c:'The authoritative server holds the actual record and replies with the address and a time to live of one hour.',c4:[[['waiting','run']],[['asks example.com','run']],[['idle','run']],[['A 93.184.215.14','ok']]]},
+   {t:'Caching and answering',c:'The resolver stores the answer for the length of its TTL and passes it back. A cold lookup like this needs several round trips and can take a hundred milliseconds or more.',c4:[[['has the address','ok']],[['cached, 1 hour','ok']],[['idle','run']],[['idle','run']]]}
+  ];
+  const B=[
+   {t:'Checking local caches',c:'The operating system\u2019s cached copy has just expired, so it has no current answer.',c4:[[['cache expired','wait']],[['idle','run']],[['idle','run']],[['idle','run']]]},
+   {t:'The resolver already knows',c:'Another user of the same resolver looked up this name a few minutes ago, so the answer is still in the resolver\u2019s cache with 2,950 seconds of its TTL remaining.',c4:[[['asks resolver','run']],[['cache hit','ok']],[['not contacted','run']],[['not contacted','run']]]},
+   {t:'An answer in milliseconds',c:'The resolver answers immediately. The root, .com and authoritative servers are not contacted at all, which is why most lookups of popular names take only a few milliseconds.',c4:[[['has the address','ok']],[['answered','ok']],[['not contacted','run']],[['not contacted','run']]]}
+  ];
+  const st=stepper($('w-dns'),s=>lanes(H,s.c4,1));toggle($('dnsb'),['Nothing cached','Resolver has it cached'],k=>st.set(k?B:A));st.set(A);
+},'dns');
+
+/* Ch3 RTT */
+safe(()=>{
+  const PR=[['Same city',50],['Across a country',4000],['New York to London',5600],['London to Sydney',17000]];
+  $('rttp').innerHTML=PR.map((p,i)=>`<button data-i="${i}">${p[0]}</button>`).join('');
+  $('rttp').querySelectorAll('button').forEach(b=>b.onclick=()=>{$('rd').value=PR[+b.dataset.i][1];draw()});
+  function draw(){const d=+$('rd').value,rtt=2*d/200000*1000;$('rdv').textContent=n(d)+' km';
+    const t11=3*rtt,t3=2*rtt,m=Math.max(t11,1);
+    $('rttbars').innerHTML=`<div class="stats"><div class="stat"><span>Shortest possible round trip</span><b>${fms(rtt)}</b></div></div>`+
+     bar(`HTTP/1.1 or HTTP/2 over TCP and TLS 1.3: three round trips (connect, secure, request), at least ${fms(t11)}`,t11,m,'var(--pink)')+
+     bar(`HTTP/3 over QUIC: two round trips (connect and secure together, then request), at least ${fms(t3)}`,t3,m,'var(--sky)');}
+  $('rd').oninput=draw;draw();
+},'rtt');
+
+/* Ch4 HTTP builder */
+safe(()=>{
+  const M=['GET','POST','DELETE'];let mi=0,si=0;
+  const UA='User-Agent: Mozilla/5.0 (Macintosh; Intel Mac OS X 14_5)';
+  function sits(){return M[mi]==='GET'?['Signed in','Not signed in','Has a cached copy']:['Signed in','Not signed in'];}
+  function fmt(lines){return lines.map((l,i)=>{if(i===0)return `<span class="p">${esc(l)}</span>`;if(l==='')return '';const k=l.indexOf(':');if(k>0&&!l.startsWith('{'))return `<span class="k">${esc(l.slice(0,k))}</span>${esc(l.slice(k))}`;return esc(l);}).join('\n');}
+  function draw(){const m=M[mi],s=sits()[si];const auth=s!=='Not signed in';let rq,rs,note;
+    if(m==='GET'){rq=['GET /projects/42 HTTP/1.1','Host: app.example.com',UA,'Accept: application/json'];if(auth)rq.push('Cookie: session=8f2c1d9a');if(s==='Has a cached copy')rq.push('If-None-Match: "a1b2c3"');rq.push('');}
+    else if(m==='POST'){const body='{"name":"Spring launch"}';rq=['POST /projects HTTP/1.1','Host: app.example.com',UA,'Content-Type: application/json','Content-Length: '+body.length];if(auth)rq.push('Cookie: session=8f2c1d9a');rq.push('',body);}
+    else{rq=['DELETE /projects/42 HTTP/1.1','Host: app.example.com',UA];if(auth)rq.push('Cookie: session=8f2c1d9a');rq.push('');}
+    if(!auth){rs=['HTTP/1.1 401 Unauthorized','Content-Type: application/json','','{"error":"Sign in to continue"}'];note='Without the cookie, the server has no way to know who is asking, because HTTP itself carries no memory of earlier requests. It answers 401.';}
+    else if(s==='Has a cached copy'){rs=['HTTP/1.1 304 Not Modified','ETag: "a1b2c3"','Cache-Control: private, max-age=0',''];note='The browser offered the ETag of the copy it already holds. The content has not changed, so the server answers 304 with no body and the browser reuses its copy. Chapter 11 explains this exchange.';}
+    else if(m==='GET'){rs=['HTTP/1.1 200 OK','Content-Type: application/json','Cache-Control: private, max-age=0','ETag: "a1b2c3"','','{"id":42,"name":"Website relaunch","status":"active"}'];note='A normal success. The ETag identifies this version of the project, so a later request can ask whether it has changed.';}
+    else if(m==='POST'){rs=['HTTP/1.1 201 Created','Location: /projects/43','Content-Type: application/json','','{"id":43,"name":"Spring launch","status":"active"}'];note='POST asks the server to create something. The 201 status and the Location header tell the client where the new resource lives. Sending the same POST twice would create two projects, because POST is not idempotent.';}
+    else{rs=['HTTP/1.1 204 No Content',''];note='The deletion succeeded and there is nothing to send back. Repeating the request leaves the same end state, because DELETE is idempotent, although the second attempt would normally receive 404.';}
+    $('hreq').innerHTML=fmt(rq);$('hres').innerHTML=fmt(rs);$('hnote').textContent=note;}
+  function sitRow(){toggle($('hs'),sits(),k=>{si=k;draw()});}
+  toggle($('hm'),M,k=>{mi=k;si=0;sitRow();draw()});sitRow();draw();
+},'http');
+
+/* Ch4 HTTP versions */
+safe(()=>{
+  let v=0;const V=['HTTP/1.1','HTTP/2','HTTP/3'];
+  function draw(){const loss=$('hvloss').checked,st=['A','B','C','D','E','F'];let h='';
+    const row=(lab,blocked,isB)=>{const base=54,del=blocked?26:0;return `<div class="bar"><div>${lab}${blocked?(isB?' (waiting for the lost packet to be resent)':' (held up behind the lost packet)'):''}</div><div class="tr"><span style="width:${base}%;background:var(--sky)"></span>${del?`<span style="width:${del}%;background:var(--pink)"></span>`:''}</div></div>`;};
+    if(v===0){h=st.map((s,i)=>row(`Connection ${i+1}, carrying ${s}`,loss&&s==='B',true)).join('');h+=`<p class="fc">Six separate connections, each with its own TCP and TLS handshakes. A loss affects only its own connection, but the browser cannot run more than about six requests to a host at once.</p>`;}
+    else if(v===1){h=st.map(s=>row(`Stream ${s}, on the single connection`,loss,s==='B')).join('');h+=`<p class="fc">One connection carries every stream. Because TCP must deliver bytes in order, a single lost packet stalls all six streams until it is retransmitted.</p>`;}
+    else{h=st.map(s=>row(`Stream ${s}, on the single QUIC connection`,loss&&s==='B',true)).join('');h+=`<p class="fc">QUIC tracks each stream separately, so the lost packet delays only stream B while the others finish on time.</p>`;}
+    $('hvout').innerHTML=h;}
+  toggle($('hvb'),V,k=>{v=k;draw()});$('hvloss').onchange=draw;draw();
+},'hv');
+
+/* Ch5 hash */
+safe(()=>{
+  let prev=null;
+  function draw(){const h=sha256($('hin').value);$('hout').textContent=h;
+    if(prev===null)prev=h;let diff='',ch=0;for(let i=0;i<64;i++){if(h[i]!==prev[i]){ch++;diff+=`<span class="p">${h[i]}</span>`}else diff+=h[i];}
+    $('hdiff').innerHTML=diff+`\n\n${ch} of 64 characters changed`;prev=h;}
+  $('hin').oninput=draw;draw();
+},'hash');
+
+/* Ch5 Diffie-Hellman */
+safe(()=>{
+  const p=23,g=5,mp=(b,e,m)=>{let r=1;b%=m;for(let i=0;i<e;i++)r=r*b%m;return r;};
+  function draw(){const a=+$('dha').value,b=+$('dhb').value;$('dhav').textContent=a;$('dhbv').textContent=b;
+    const A=mp(g,a,p),B=mp(g,b,p),sa=mp(B,a,p),sb=mp(A,b,p);
+    const card=(t,lines,c)=>`<div class="stat" style="border:1px solid ${c}"><span style="color:${c};font-weight:600">${t}</span>${lines.map(l=>`<div style="font-size:15px;margin-top:6px">${l}</div>`).join('')}</div>`;
+    $('dhout').innerHTML=`<div class="stats">`+card('Alice, in private',[`Chooses secret <b>${a}</b>`,`Computes 5<sup>${a}</sup> mod 23 = <b>${A}</b> and sends it`,`Receives ${B}, computes ${B}<sup>${a}</sup> mod 23 = <b class="yes">${sa}</b>`],'var(--sky)')+
+      card('In public, heard by everyone',[`Agreed numbers: 23 and 5`,`Alice sends <b>${A}</b>`,`Bob sends <b>${B}</b>`,`<span style="color:var(--mut)">The secrets ${a} and ${b} are never sent.</span>`],'var(--amb)')+
+      card('Bob, in private',[`Chooses secret <b>${b}</b>`,`Computes 5<sup>${b}</sup> mod 23 = <b>${B}</b> and sends it`,`Receives ${A}, computes ${A}<sup>${b}</sup> mod 23 = <b class="yes">${sb}</b>`],'var(--sky)')+`</div>`+
+      `<p style="margin:10px 0 0">Both arrive at the shared secret <b class="yes">${sa}</b>. An eavesdropper knows 23, 5, ${A} and ${B}, and would need to find which power of 5 gives ${A}. With numbers this small she could simply try them all, but with the very large numbers used in practice there are far too many possibilities to try.</p>`;}
+  $('dha').oninput=$('dhb').oninput=draw;draw();
+},'dh');
+
+/* Ch6 TLS */
+safe(()=>{
+  const H=['Browser','What the network sees','Server'];
+  const S=[
+   {t:'ClientHello',c:'The browser opens the handshake. It lists the TLS versions and ciphers it supports, includes its half of a key exchange, and names the site it wants so that the server can choose the right certificate.',c3:[[['sends ClientHello','run'],['includes key share','run']],[['ClientHello','wait'],['site name visible','wait']],[['receives it','run']]]},
+   {t:'ServerHello and the shared secret',c:'The server chooses a cipher and sends its own half of the key exchange. From this moment, both sides can compute the same secret keys, and nobody watching can.',c3:[[['computes keys','ok']],[['ServerHello','wait']],[['sends ServerHello','run'],['computes keys','ok']]]},
+   {t:'Identity, already encrypted',c:'The server sends its certificate chain, a signature over the handshake made with the certificate\u2019s private key, and a Finished message. All of this is already encrypted, so an observer sees only scrambled bytes.',c3:[[['receives cert chain','run']],[['encrypted bytes','ok']],[['certificate','run'],['signature, Finished','run']]]},
+   {t:'The browser checks everything',c:'The browser follows the certificate chain up to a trusted root, checks that the certificate names this site and has not expired, and verifies the signature. Then it sends its own Finished message.',c3:[[['chain verified','ok'],['sends Finished','ok']],[['encrypted bytes','ok']],[['waiting','run']]]},
+   {t:'The request goes out',c:'One round trip after it began, the browser sends its HTTP request inside the encrypted channel. The path, headers, cookies and content are all hidden from the network.',c3:[[['sends request','ok']],[['encrypted bytes','ok']],[['handles request','ok']]]}
+  ];
+  stepper($('w-tls'),s=>lanes(H,s.c3,2)).set(S);
+},'tls');
+
+/* Ch6 observer */
+safe(()=>{
+  const rows=[['Server IP address','203.0.113.40',1,1],['Site name','bank.example',1,1],['Page path and query','/statements?year=2026',1,0],['Cookies','session=8f2c1d9a',1,0],['Form data','password=correct-horse',1,0],['Page content','Your balance is \u2026',1,0],['Size and timing of traffic','about 48 KB, 0.3 s',1,1]];
+  function show(k){$('obst').innerHTML=rows.map(r=>{const vis=k===0?r[2]:r[3];return `<tr><th style="width:38%">${r[0]}</th><td>${vis?`<span class="no">visible</span> <code>${esc(r[1])}</code>`:'<span class="yes">hidden by encryption</span>'}</td></tr>`;}).join('');}
+  toggle($('obsb'),['Plain HTTP','HTTPS'],show);show(0);
+},'obs');
+
+/* Ch7 render pipeline */
+safe(()=>{
+  const ST=['Parse HTML','Apply styles','Layout','Paint','Composite'];
+  const html=['<html>','  <head><link href="site.css"></head>','  <body>','    <h1>Welcome</h1>','    <p>Hello there</p>','    <div class="ad">Ad</div>','  </body>','</html>'];
+  const S=[
+   {t:'Bytes arrive',c:'The browser receives the HTML as plain text. It reads it from the top and immediately requests the stylesheet it finds in the head.',k:-1},
+   {t:'Building the DOM',c:'Each element becomes a node in a tree, the Document Object Model. Scripts work with this tree, not with the original text.',k:0},
+   {t:'Applying styles',c:'The browser matches CSS rules to nodes. Here the advertisement has display: none, so it is left out of the tree of things to draw.',k:1},
+   {t:'Layout',c:'The browser calculates the exact position and size of every visible box, based on the window width, fonts and styles.',k:2},
+   {t:'Paint',c:'The boxes are filled with colors, text and images, producing pixels in one or more layers.',k:3},
+   {t:'Composite',c:'The layers are combined into the final image on screen. Scrolling and transform animations can often be handled here alone, which is why they are cheap.',k:4}
+  ];
+  stepper($('w-render'),s=>{let b=ST.map((x,i)=>R(20+i*114,14,104,30,i===s.k?'rgba(143,211,255,.2)':'var(--pnl2)',i===s.k?'var(--sky)':'var(--ln)',6)+T(72+i*114,29,x,{a:'middle',z:12,f:i===s.k?'var(--sky)':'var(--mut)'})).join('');
+    const L=20,Y=64;
+    if(s.k===-1){b+=html.map((l,i)=>T(L,Y+10+i*20,esc(l),{z:13,f:'var(--mut)'})).join('');}
+    else if(s.k===0||s.k===1){const nodes=[['html',0],['head',1],['link',2],['body',1],['h1  Welcome',2],['p  Hello there',2],['div.ad  Ad',2]];b+=nodes.map((nd,i)=>{const hid=s.k===1&&nd[0].startsWith('div');return T(L+nd[1]*28,Y+10+i*24,(nd[1]?'\u2514 ':'')+nd[0],{z:14,f:hid?'var(--pink)':'var(--ink)'})+(hid?T(L+nd[1]*28+140,Y+10+i*24,'display: none, not drawn',{z:12,f:'var(--pink)'}):'')+(s.k===1&&nd[0].startsWith('h1')?T(L+200,Y+10+i*24,'font-size 32px, sky blue',{z:12,f:'var(--sky)'}):'');}).join('');}
+    else{const pw=300,px=270;b+=R(px,Y,pw,160,s.k>=3?'#f4f6f8':'none','var(--ln)',6);
+      const box=(x,y,w,h,label,fill,tc)=>s.k===2?`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none" stroke="var(--amb)" stroke-dasharray="4 3"/>`+T(x+4,y+h/2,label,{z:11,f:'var(--amb)'}):`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}"/>`+T(x+6,y+h/2,label,{z:s.k>=3&&label==='Welcome'?20:12,f:tc,w:label==='Welcome'});
+      b+=box(px+16,Y+16,268,40,s.k===2?'h1: 268 \u00d7 40 at (16, 16)':'Welcome','#dff3ff','#0a4a70')+box(px+16,Y+70,268,26,s.k===2?'p: 268 \u00d7 26 at (16, 70)':'Hello there','#ffffff','#222')+(s.k===4?`<rect x="${px+4}" y="${Y+4}" width="${pw-8}" height="152" fill="none" stroke="var(--pink)" stroke-width="2" stroke-dasharray="6 4"/>`+T(px+pw-10,Y+140,'scrolling layer',{z:12,f:'var(--pink)',a:'end'}):'');
+      b+=T(L,Y+20,s.k===2?'Positions and sizes':s.k===3?'Pixels painted':'Layers combined',{z:14,w:1})+T(L,Y+44,s.k===2?'computed for each box':s.k===3?'into a layer':'and shown on screen',{z:13,f:'var(--mut)'});}
+    return svg(240,b,'Browser rendering pipeline');}).set(S);
+},'render');
+
+/* Ch7 waterfall */
+safe(()=>{
+  const M=900;let v=0;
+  const span=(a,b,c,lab)=>`<span style="position:absolute;left:${a/M*100}%;width:${Math.max(0.5,(b-a)/M*100)}%;height:22px;background:${c}" title="${lab}"></span>`;
+  const line=(t,c)=>`<span style="position:absolute;left:${t/M*100}%;top:0;bottom:0;width:2px;background:${c}"></span>`;
+  function draw(){let paint,inter,rows;
+    if(v===0){paint=720;inter=720;rows=[['HTML: received, then reading paused for the script',[[0,200,'var(--pnl2)'],[200,300,'var(--sky)'],[300,700,'var(--amb)'],[700,720,'var(--sky)']]],['CSS download',[[200,400,'var(--sky)']]],['Script download, then run',[[200,600,'var(--sky)'],[600,700,'var(--pink)']]],['Image download',[[220,720,'var(--sky)']]]];}
+    else if(v===1){paint=400;inter=700;rows=[['HTML: received and read without pausing',[[0,200,'var(--pnl2)'],[200,310,'var(--sky)']]],['CSS download',[[200,400,'var(--sky)']]],['Script download, then run after the HTML is read',[[200,600,'var(--sky)'],[600,700,'var(--pink)']]],['Image download',[[220,720,'var(--sky)']]]];}
+    else{paint=400;inter=700;rows=[['HTML: received and read without pausing',[[0,200,'var(--pnl2)'],[200,310,'var(--sky)']]],['CSS download',[[200,400,'var(--sky)']]],['Script download, then run as soon as it arrives',[[200,600,'var(--sky)'],[600,700,'var(--pink)']]],['Image download',[[220,720,'var(--sky)']]]];}
+    $('wfout').innerHTML=rows.map(r=>`<div class="bar"><div>${r[0]}</div><div class="tr">${r[1].map(s=>span(s[0],s[1],s[2])).join('')}${line(paint,'var(--pink)')}${line(inter,'var(--sky)')}</div></div>`).join('')+
+      `<div class="stats"><div class="stat"><span>First paint</span><b style="color:var(--pink)">${paint} ms</b></div><div class="stat"><span>Script has run</span><b style="color:var(--sky)">${inter} ms</b></div></div>`+
+      `<p class="fc">${v===0?'The parser stops at the script tag and waits until the script has downloaded and run, so nothing can be painted until 720 ms.':v===1?'With defer, the HTML is read straight through and the page paints as soon as the CSS arrives. Deferred scripts run in document order after parsing.':'With async, the page also paints early, but async scripts run in whatever order they arrive, so they suit independent scripts such as analytics.'}</p>`;}
+  toggle($('wfb'),['Plain script','defer','async'],k=>{v=k;draw()});draw();
+},'wf');
+
+/* Ch8 cookies */
+safe(()=>{
+  const SC=[['Loading https://app.example.com/','app.example.com','/',1,'same'],['Loading https://app.example.com/account/settings','app.example.com','/account/settings',1,'same'],['A fetch with credentials from app.example.com to https://api.example.com/v1/me','api.example.com','/v1/me',1,'same'],['Loading http://app.example.com/ without HTTPS','app.example.com','/',0,'same'],['Following a link from https://news.site to https://app.example.com/','app.example.com','/',1,'nav'],['A form on https://evil.site submitting a POST to https://app.example.com/transfer','app.example.com','/transfer',1,'post'],['An image on https://evil.site loading https://app.example.com/avatar.png','app.example.com','/avatar.png',1,'sub'],['JavaScript on https://app.example.com/dashboard reading document.cookie','app.example.com','/dashboard',1,'js']];
+  const pm=(p,c)=>c==='/'||p===c||p.startsWith(c+'/');
+  function draw(){const d=$('ckd').value,p=$('ckp').value,ss=$('cks').value,se=$('ckse').checked,ho=$('ckho').checked;
+    $('ckhdr').innerHTML=`<span class="k">Set-Cookie</span>: session=8f2c1d9a${d?'; Domain='+d:''}; Path=${p}${se?'; Secure':''}${ho?'; HttpOnly':''}; SameSite=${ss}`;
+    const rejected=ss==='None'&&!se;
+    $('ckt').innerHTML=SC.map(s=>{let ok=true,why='';
+      if(rejected){ok=false;why='The browser refused to store the cookie, because SameSite=None requires Secure.';}
+      else if(d===''&&s[1]!=='app.example.com'){ok=false;why='Without a Domain attribute the cookie belongs only to app.example.com.';}
+      else if(!pm(s[2],p)){ok=false;why=`The path ${s[2]} is outside ${p}.`;}
+      else if(s[4]==='js'){if(ho){ok=false;why='HttpOnly hides the cookie from JavaScript.';}else why='Without HttpOnly, any script on the page, including an injected one, can read it.';}
+      else if(se&&!s[3]){ok=false;why='Secure cookies are never sent over plain HTTP.';}
+      else if(s[4]==='nav'&&ss==='Strict'){ok=false;why='Strict cookies are not sent when arriving from another site, even by a link.';}
+      else if((s[4]==='post'||s[4]==='sub')&&ss!=='None'){ok=false;why=`${ss} cookies are not sent on cross-site ${s[4]==='post'?'form submissions':'subresource requests'}.`;}
+      else if(s[4]!=='same'&&s[4]!=='js'){why=ss==='None'?'SameSite=None sends the cookie on every cross-site request.':'Lax allows top-level navigation by a link with GET.';}
+      else why=s[3]?'A same-site request that matches the host and path.':'Sent over plain HTTP, where anyone on the network can read it.';
+      return `<tr><td>${esc(s[0])}<div style="color:var(--mut);font-size:14px;margin-top:4px">${why}</div></td><td class="${ok?'yes':'no'}">${s[4]==='js'?(ok?'Readable':'Hidden'):(ok?'Sent':'Not sent')}</td></tr>`;}).join('');}
+  ['ckd','ckp','cks'].forEach(i=>$(i).onchange=draw);['ckse','ckho'].forEach(i=>$(i).onchange=draw);draw();
+},'cookie');
+
+/* Ch9 passwords */
+safe(()=>{
+  const sa='q7Lp2xVe',sb='M3zr9Kd1';
+  function draw(){const pw=$('pwin').value;const u=sha256(pw),a=sha256(sa+pw),b=sha256(sb+pw);
+    const cell=(v,c)=>`<code style="color:${c||'var(--ink)'};font-size:12.5px">${esc(v)}</code>`;
+    $('pwout').innerHTML=`<div class="tw" style="margin:10px 0 0"><table class="stack"><thead><tr><th>How it is stored</th><th>Alice\u2019s record</th><th>Bob\u2019s record</th></tr></thead><tbody>
+     <tr><td data-l="Method">As plain text<div style="color:var(--mut);font-size:14px">Anyone who steals the database reads every password.</div></td><td data-l="Alice">${cell(pw,'var(--pink)')}</td><td data-l="Bob">${cell(pw,'var(--pink)')}</td></tr>
+     <tr><td data-l="Method">Hashed, no salt<div style="color:var(--mut);font-size:14px">Identical passwords give identical hashes, and common passwords can be looked up in precomputed tables.</div></td><td data-l="Alice">${cell(u,'var(--amb)')}</td><td data-l="Bob">${cell(u,'var(--amb)')}</td></tr>
+     <tr><td data-l="Method">Hashed with a unique salt<div style="color:var(--mut);font-size:14px">Each record stores its own random salt, so the same password produces different hashes.</div></td><td data-l="Alice">salt ${cell(sa)}<br>${cell(a,'var(--sky)')}</td><td data-l="Bob">salt ${cell(sb)}<br>${cell(b,'var(--sky)')}</td></tr></tbody></table></div>`;}
+  $('pwin').oninput=draw;draw();
+},'pw');
+
+/* Ch9 OAuth */
+safe(()=>{
+  const H=['Browser','Your application\u2019s server','Identity provider'];
+  const S=[
+   {t:'The user chooses to sign in with a provider',c:'The application\u2019s server creates two random values and remembers them: a state value, and a secret PKCE code verifier. It redirects the browser to the provider, sending the state and a hash of the verifier called the code challenge.',c3:[[['redirected','run']],[['stores state, verifier','ok']],[['receives request','run']]]},
+   {t:'The user signs in at the provider',c:'The user enters their password, or uses a passkey, on the provider\u2019s own site and agrees to share their identity. The application never sees the password.',c3:[[['at the provider','run']],[['waiting','run']],[['authenticates user','ok'],['asks for consent','run']]]},
+   {t:'The provider sends the user back with a code',c:'The provider redirects the browser to the application with a short-lived authorization code and the same state value. The code alone is not enough to sign in.',c3:[[['returns with code','wait'],['and state','wait']],[['receives code','run']],[['issued code','ok']]]},
+   {t:'The server exchanges the code',c:'The server checks that the state matches the one it stored, which stops an attacker from slipping in their own code. It then sends the code and the secret verifier directly to the provider, server to server, without passing through the browser.',c3:[[['waiting','run']],[['state checked','ok'],['code + verifier','run']],[['receives exchange','run']]]},
+   {t:'The provider returns tokens',c:'The provider checks that the verifier matches the challenge it received earlier, proving the same application started and finished the flow, and returns an ID token describing the user.',c3:[[['waiting','run']],[['receives ID token','ok']],[['verifier matches','ok'],['returns tokens','ok']]]},
+   {t:'The application creates its own session',c:'The server verifies the ID token\u2019s signature, issuer, audience and expiry, finds or creates the user\u2019s account, and starts its own session with a fresh cookie. From now on the user is signed in to the application.',c3:[[['session cookie set','ok']],[['token verified','ok'],['session created','ok']],[['done','run']]]}
+  ];
+  stepper($('w-oauth'),s=>lanes(H,s.c3,2)).set(S);
+},'oauth');
+
+/* Ch10 rendering modes */
+safe(()=>{
+  const F=['What the server sends','Where the HTML is built','When content first appears','Interactivity after loading','Search engines and link previews','Server work per request','A good fit for'];
+  const M=[['Static site',['Prebuilt HTML files','In advance, when the site is built','Very quickly','Limited unless scripts are added','Excellent','Almost none, since files can be served from a CDN','Documentation, marketing pages and blogs']],
+   ['Server-rendered',['HTML built for each request','On the server, for every request','Quickly, once the server has built the page','Each action usually loads a new page','Excellent','Builds a page for every request','Stores, news sites and content that changes often']],
+   ['Single-page app',['A small HTML shell and a large script','In the browser','Only after the script downloads, runs and fetches data','Very rich, with the page updating in place','Weaker unless extra steps are taken','Mainly serves data through APIs','Editors, dashboards and tools used for long sessions']],
+   ['Hybrid',['HTML for the first view and a script that takes over','On the server first, then in the browser','Quickly','Rich once the script has loaded and hydrated the page','Excellent','Builds the first view of each page','Products that need fast first loads and rich interaction']]];
+  function show(k){$('mdt').innerHTML=F.map((f,i)=>`<tr><th style="width:38%">${f}</th><td>${M[k][1][i]}</td></tr>`).join('');}
+  toggle($('mdb'),M.map(m=>m[0]),show);show(0);
+},'modes');
+
+/* Ch10 stack */
+safe(()=>{
+  const C=['CDN edge','Load balancer','App servers','Cache','Database','Queue and workers'];
+  const S=[
+   {t:'Static files from the edge',c:'DNS points app.example.com at a CDN. The nearest edge location already holds the versioned scripts, styles and images, so it returns them at once without involving the application.',on:[0]},
+   {t:'An API request passes through',c:'The request for the user\u2019s dashboard data is personal and cannot be cached, so the CDN forwards it to the load balancer in front of the application.',on:[0,1]},
+   {t:'Choosing a server',c:'The load balancer sends the request to one of several identical application servers that is currently healthy. Because the servers keep no per-user memory, any of them can take it.',on:[1,2]},
+   {t:'Reading the data',c:'The server looks up the session in a fast cache, checks that the user may see the dashboard, and reads the data, taking frequently used values from the cache and the rest from the database.',on:[2,3,4]},
+   {t:'Slow work goes to a queue',c:'When the user uploads a large file, the server stores it, places a job on a queue and replies immediately that processing has started, so the user is not kept waiting.',on:[2,5]},
+   {t:'A worker finishes the job',c:'A background worker takes the job from the queue, processes the file and records the result in the database. The next time the page loads, the result is there.',on:[4,5]}
+  ];
+  stepper($('w-stack'),s=>{let b='';C.forEach((c,i)=>{const x=20+(i%3)*195,y=20+Math.floor(i/3)*80,on=s.on.includes(i);b+=R(x,y,170,56,on?'rgba(143,211,255,.18)':'var(--pnl2)',on?'var(--sky)':'var(--ln)',10)+T(x+85,y+28,c,{a:'middle',z:14,w:on,f:on?'var(--sky)':'var(--mut)'});});
+    return svg(180,b,'Components of a web application');}).set(S);
+},'stack');
+
+/* Ch11 cache */
+safe(()=>{
+  const MODES=['max-age only','max-age with ETag','no-cache with ETag','no-store'];let mode=1;
+  const times=[0,60,240,540,720,1800];
+  const lab=t=>t===0?'First visit':t<3600?(t/60)+' minutes later':'';
+  function draw(){const ma=+$('cma').value;$('cmav').textContent=ma>=60?(Math.round(ma/6)/10)+' min':ma+' s';
+    const ver=t=>t<660?1:2;let stored=null,sv=0;const out=[];
+    times.forEach(t=>{const cur=ver(t);let txt,cls='';
+      if(mode===3){txt=`Full download (200). The browser keeps nothing, so every visit transfers the whole file.`;}
+      else if(stored===null){stored=t;sv=cur;txt='Full download (200). The browser stores the response.';}
+      else{const age=t-stored,fresh=mode!==2&&age<ma;
+        if(fresh){txt=`Served from the browser cache with no request at all (age ${Math.round(age/6)/10} min).`;if(sv!==cur){txt+=' The user sees the old version, because the server has changed the file.';cls='no';}}
+        else if(mode===0){stored=t;sv=cur;txt='Stale, and there is no validator, so the browser downloads the whole file again (200).';}
+        else{if(sv===cur){stored=t;txt='Stale, so the browser revalidates with If-None-Match. Unchanged, so the server answers 304 and no body is sent.';cls='yes';}else{stored=t;sv=cur;txt='Revalidated, but the file has changed, so the server sends the new version (200).';}}}
+      out.push(`<tr><td style="width:30%">${lab(t)}</td><td class="${cls}">${txt}</td></tr>`);});
+    $('cat').innerHTML=out.join('');}
+  toggle($('cab'),MODES,k=>{mode=k;draw()});
+  $('cab').querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',i===1));
+  $('cma').oninput=draw;draw();
+},'cache');
+
+/* Ch12 origin */
+safe(()=>{
+  const site=h=>{const p=h.split('.');return p.length<=2?h:p.slice(-2).join('.');};
+  function draw(){let a,b;try{a=new URL($('ora').value.trim());b=new URL($('orb').value.trim());}catch(e){$('orout').innerHTML='<p class="no">Both entries must be complete URLs, such as https://example.com/page.</p>';return;}
+    const dp=u=>u.port||({'https:':'443','http:':'80'}[u.protocol]||'');
+    const rows=[['Scheme',a.protocol.replace(':',''),b.protocol.replace(':',''),a.protocol===b.protocol],['Host',a.hostname,b.hostname,a.hostname===b.hostname],['Port',dp(a),dp(b),dp(a)===dp(b)]];
+    const so=rows.every(r=>r[3]),ss=a.protocol===b.protocol&&site(a.hostname)===site(b.hostname);
+    $('orout').innerHTML=`<div class="tw" style="margin:8px 0"><table><thead><tr><th></th><th>URL A</th><th>URL B</th><th>Match</th></tr></thead><tbody>${rows.map(r=>`<tr><th>${r[0]}</th><td><code>${esc(r[1])}</code></td><td><code>${esc(r[2])}</code></td><td class="${r[3]?'yes':'no'}">${r[3]?'Yes':'No'}</td></tr>`).join('')}</tbody></table></div>
+      <div class="stats"><div class="stat"><span>Same origin?</span><b class="${so?'yes':'no'}">${so?'Yes':'No'}</b></div><div class="stat"><span>Same site?</span><b class="${ss?'yes':'no'}">${ss?'Yes':'No'}</b></div></div>
+      <p class="fc">${so?'Scripts on one page may read data from the other freely.':'Scripts on one page cannot read responses from the other unless the other allows it through CORS.'} ${ss?'Cookies marked SameSite=Lax or Strict are still sent between them, because they belong to the same site.':'Requests between them are cross-site, so SameSite cookies are restricted.'}</p>`;}
+  $('ora').oninput=$('orb').oninput=draw;draw();
+},'origin');
+
+/* Ch12 CORS */
+safe(()=>{
+  const H=['Script on app.example.com','Browser','api.example.com'];
+  const A=[
+   {t:'A script asks for data',c:'A script on app.example.com calls fetch for a list of projects from api.example.com, asking the browser to include cookies.',c3:[[['fetch GET','run']],[['preparing request','run']],[['idle','run']]]},
+   {t:'The browser sends the request',c:'A GET request of this kind could have been made by an ordinary page, so the browser sends it directly, adding an Origin header that names the page\u2019s origin.',c3:[[['waiting','run']],[['Origin: app.example.com','wait']],[['handles GET','run']]]},
+   {t:'The server answers with permission',c:'The server returns the data together with Access-Control-Allow-Origin naming app.example.com and Access-Control-Allow-Credentials set to true.',c3:[[['waiting','run']],[['checking headers','run']],[['data + CORS headers','ok']]]},
+   {t:'The browser hands over the response',c:'The headers grant this origin permission, so the browser gives the response to the script. Without them, the request would still have reached the server, but the script would receive only an error.',c3:[[['reads the data','ok']],[['permission granted','ok']],[['done','run']]]}
+  ];
+  const B=[
+   {t:'A script asks to update data',c:'The script calls fetch with the PUT method and a JSON body. An ordinary HTML form cannot send such a request, so the browser treats it with extra caution.',c3:[[['fetch PUT, JSON','run']],[['needs preflight','wait']],[['idle','run']]]},
+   {t:'The preflight question',c:'Before sending the PUT, the browser sends an OPTIONS request asking whether app.example.com may use PUT with a Content-Type header. No data is changed by this request.',c3:[[['waiting','run']],[['OPTIONS preflight','wait']],[['receives OPTIONS','run']]]},
+   {t:'The server grants permission',c:'The server replies that this origin may use PUT and the content-type header, and that the browser may remember this answer for ten minutes.',c3:[[['waiting','run']],[['permission cached','ok']],[['Allow-Methods: PUT','ok']]]},
+   {t:'The real request',c:'Only now does the browser send the PUT itself. If the preflight had been refused, the PUT would never have left the browser.',c3:[[['waiting','run']],[['sends PUT','ok']],[['updates project','ok']]]},
+   {t:'The response reaches the script',c:'The server includes Access-Control-Allow-Origin on the response, and the browser passes the result to the script.',c3:[[['reads the result','ok']],[['permission granted','ok']],[['done','run']]]}
+  ];
+  const st=stepper($('w-cors'),s=>lanes(H,s.c3,2));toggle($('crb'),['Simple GET','PUT with JSON'],k=>st.set(k?B:A));st.set(A);
+},'cors');
+
+/* Ch12 XSS */
+safe(()=>{
+  function draw(){const v=$('xin').value;let lines=[],danger=0;
+    try{const doc=new DOMParser().parseFromString('<div id="r">'+v+'</div>','text/html');const root=doc.getElementById('r');
+      const walk=(node,d)=>{node.childNodes.forEach(c=>{if(c.nodeType===3){if(c.textContent.trim())lines.push([d,'text "'+c.textContent+'"',0]);}else if(c.nodeType===1){const attrs=[...c.attributes].map(a=>{const bad=/^on/i.test(a.name)||/^\s*javascript:/i.test(a.value);if(bad)danger++;return [a.name+'="'+a.value+'"',bad];});const bad=c.tagName==='SCRIPT';if(bad)danger++;lines.push([d,'<'+c.tagName.toLowerCase()+'>'+(attrs.length?' '+attrs.map(a=>a[0]).join(' '):''),bad||attrs.some(a=>a[1])]);walk(c,d+1);}});};
+      if(root)walk(root,0);}catch(e){lines=[[0,'Could not parse this input.',0]];}
+    $('xout').innerHTML=`<div class="lab">Inserted as text, the safe way (textContent, or a framework\u2019s default escaping)</div><div class="raw">${esc(v)}</div><p class="fc">The browser shows these exact characters on screen and creates no elements.</p>
+      <div class="lab">Inserted as HTML, the vulnerable way (innerHTML with user data)</div><div class="raw">${lines.length?lines.map(l=>`${'  '.repeat(l[0])}${l[2]?`<span class="p">${esc(l[1])}</span>`:esc(l[1])}`).join('\n'):'(no content)'}</div>
+      <p class="fc ${danger?'no':''}">${danger?`The browser would build ${danger===1?'an element or attribute':'elements or attributes'} that can run code, shown in pink. On a real page, that code would run with the full privileges of the site.`:'This input creates no elements that can run code, but treating user input as HTML is still unsafe, because the next input might.'}</p>`;}
+  $('xin').oninput=draw;draw();
+},'xss');
+
+/* Ch13 complete trace */
+safe(()=>{
+  const S=[
+   {t:'Typing the address',c:'The user types app.example.com. The browser has seen a Strict-Transport-Security header from this site before, so it goes straight to HTTPS without trying plain HTTP.',ch:[2,6]},
+   {t:'Finding the address',c:'The resolver already has the name cached, so the address of the nearest CDN edge comes back in a few milliseconds.',ch:[2]},
+   {t:'Connecting and securing',c:'The browser connects to the edge over HTTP/3. QUIC and TLS 1.3 complete in one round trip, and the browser verifies the certificate chain for app.example.com.',ch:[3,4,6]},
+   {t:'Loading the shell',c:'The HTML is marked no-cache, so the browser revalidates it and receives 304. The versioned scripts and styles are still fresh in the browser\u2019s cache and load without any request.',ch:[11]},
+   {t:'Drawing the sign-in screen',c:'The scripts are deferred, so the browser paints the sign-in screen as soon as the styles are ready, then runs the application code.',ch:[7]},
+   {t:'Signing in with a provider',c:'The user chooses to sign in with their company account. The authorization code flow with PKCE runs through the provider and returns to the application\u2019s server.',ch:[9]},
+   {t:'Starting a session',c:'The server issues a fresh session identifier in a cookie marked Secure, HttpOnly and SameSite=Lax, and records the session in its cache.',ch:[8,9]},
+   {t:'Fetching the dashboard',c:'The application calls api.example.com with fetch. The two hosts are different origins but the same site, so the cookie is sent and the server\u2019s CORS headers let the script read the response.',ch:[8,10,12]},
+   {t:'Inside the application',c:'The load balancer passes the request to an application server, which checks the session and permissions and reads the data from the cache and the database.',ch:[10]},
+   {t:'Showing the result safely',c:'The browser renders the data. Project names are inserted as text rather than HTML, and the Content Security Policy ensures that only the application\u2019s own scripts can run.',ch:[7,12]}
+  ];
+  stepper($('w-login'),s=>{let b=T(20,14,'Chapters involved in this step',{z:13,f:'var(--mut)'});for(let i=1;i<=12;i++){const on=s.ch.includes(i),x=20+(i-1)*47;b+=R(x,30,40,40,on?'rgba(255,92,138,.25)':'var(--pnl2)',on?'var(--pink)':'var(--ln)',8)+T(x+20,50,i,{a:'middle',z:15,w:on,f:on?'var(--pink)':'var(--mut)'});}return svg(84,b,'Chapters involved');}).set(S);
+},'login');
+
+/* Ch13 explain it back */
+safe(()=>{
+  const Q=[['Why can a page on a distant server load slowly even on a very fast connection?','Small requests are limited by latency rather than bandwidth. Each handshake and each request must wait for a message to reach the server and come back, and the speed of light in fiber sets a minimum time for that round trip. A first visit needs several round trips, so distance adds a delay that no amount of bandwidth can remove.'],
+   ['What does DNS do, and why can a change to a DNS record take hours to take effect?','DNS translates names into IP addresses through a hierarchy of servers, with a recursive resolver doing the work and caching each answer. Every record carries a time to live, and resolvers keep serving their cached copy until it expires, so a change reaches users only as those cached copies run out.'],
+   ['What does HTTPS protect, and what does it leave visible?','HTTPS encrypts the content of the conversation, including the path, query, headers, cookies and bodies, and it lets the browser verify that it is talking to the genuine site. It leaves visible the server\u2019s IP address, usually the site\u2019s name, and the size and timing of the traffic, and it says nothing about whether the site itself is trustworthy.'],
+   ['How does a site remember that you are signed in when HTTP has no memory?','After you sign in, the server gives your browser a cookie containing a session identifier or a signed token. The browser sends the cookie with every later request to that site, and the server uses it to look up or verify who you are. The cookie\u2019s attributes control where it is sent and who can read it.'],
+   ['Why should passwords be stored with a salt and a slow hash function?','A hash means the password itself is never stored. A unique salt makes identical passwords produce different hashes and defeats precomputed tables. A deliberately slow function such as Argon2id makes each guess expensive, so an attacker who steals the database cannot test billions of guesses per second.'],
+   ['What is the difference between the same-origin policy and CORS?','The same-origin policy is the browser\u2019s default rule that a page may not read responses or data belonging to another origin. CORS is a way for a server to relax that rule for specific origins by sending headers that grant permission. CORS therefore adds access rather than protection.']];
+  $('w-explain').innerHTML=Q.map(q=>`<details class="pred"><summary><b>Explain it back</b>${q[0]}<i>Answer in your own words first, then open to compare.</i></summary><p>${q[1]}</p></details>`).join('');
+},'explain');
+
+/* Quizzes */
+safe(()=>{
+  const D={
+  w1:[['Which part of loading a page usually takes the longest on a first visit to a distant site?',['The server generating the HTML','Messages travelling across the network and back','The browser parsing the HTML','Your computer checking its caches'],1,'Each handshake and request needs at least one round trip, and round trips between continents take tens to hundreds of milliseconds, while servers often build a page in a few milliseconds.'],
+      ['Why does the browser not need new handshakes to fetch the images and scripts on a page?',['Images are always cached','It reuses the connection it already opened','Images use a different protocol','The server pushes them automatically'],1,'Once a connection is open and secured, the browser reuses it for further requests, so the cost of the handshakes is paid only once.'],
+      ['What does it mean to say the web is built in layers?',['Pages are drawn in several layers of color','Each part relies on the one beneath it and hides its details from the one above','Servers are stacked in data centers','HTML is wrapped inside CSS'],1,'The browser does not need to know how packets are routed, and the network does not need to know what a page is. Each layer offers a simpler service to the layer above it.']],
+  w2:[['In https://shop.example.com/cart?id=4#top, what is the host?',['https','shop.example.com','/cart','id=4'],1,'The host is the name of the machine to contact, found through DNS. The scheme, path and query are separate parts.'],
+      ['Which part of a URL is never sent to the server?',['The query string','The path','The fragment after #','The port'],2,'The browser keeps the fragment and uses it to scroll within the page or track state in a single-page application.'],
+      ['A team changes a DNS record, but some users still reach the old server for an hour. Why?',['DNS updates are batched once an hour','Resolvers are serving a cached answer until its TTL expires','The browser ignores DNS changes','The root servers have not been updated'],1,'Every record carries a time to live, and resolvers keep the old answer until it expires. Lowering the TTL before a planned change shortens this window.']],
+  w3:[['What does TCP add to the basic delivery provided by IP?',['Encryption','Reliable, ordered delivery','Domain names','Compression'],1,'IP makes a best effort and may lose or reorder packets. TCP numbers, acknowledges and retransmits data so that the receiver sees a complete, ordered stream.'],
+      ['Doubling your bandwidth would most improve which of these?',['Loading a small page from a distant server','Downloading a large video file','The time of a TCP handshake','A DNS lookup'],1,'Large transfers are limited by bandwidth. Small requests are dominated by round trips, which bandwidth does not shorten.'],
+      ['Roughly what is the shortest possible round trip between two cities 6,000 km apart through fiber?',['6 ms','60 ms','600 ms','6 seconds'],1,'Light in fiber travels about 200,000 km per second, so 12,000 km there and back takes at least 60 ms, before any delay inside routers.']],
+  w4:[['Which method is meant to be both safe and idempotent?',['POST','GET','PATCH','None of them'],1,'GET should only read, never change anything, and repeating it has the same effect as doing it once. Browsers and caches rely on this.'],
+      ['A response has status 403. What does it mean?',['The resource does not exist','The client is authenticated but not permitted','The server crashed','The client should use its cached copy'],1,'403 means the server understood who is asking and refuses the request. 401 means it needs to know who is asking, and 404 means the resource does not exist.'],
+      ['What problem does HTTP/3 solve that HTTP/2 does not?',['Sending headers','Head-of-line blocking caused by TCP','Using cookies','Supporting POST'],1,'HTTP/2 multiplexes streams over TCP, so one lost packet stalls them all. HTTP/3 runs over QUIC, which tracks streams separately.']],
+  w5:[['Which property does a cryptographic hash have?',['It can be reversed with the right key','A tiny change to the input changes the output completely','It produces longer output for longer input','It encrypts the input'],1,'Hashes are one-way fingerprints of a fixed size, and the avalanche effect means even a one-character change gives an unrelated result.'],
+      ['What problem does key exchange solve?',['Making encryption faster','Agreeing on a shared secret over a public channel','Storing passwords safely','Compressing data'],1,'Symmetric encryption needs a shared key. Key exchange lets two parties derive one from public messages that an eavesdropper cannot use.'],
+      ['Who can verify a digital signature?',['Only the person who made it','Anyone with the signer\u2019s public key','Only the certificate authority','Nobody, it is secret'],1,'The signature is made with the private key and checked with the public key, which anyone may hold.']],
+  w6:[['In TLS 1.3, when does the server\u2019s certificate become hidden from observers?',['Never, it is always visible','After the ServerHello, because both sides already share keys','Only after the HTTP request','Only with HTTP/3'],1,'The key exchange completes with the ServerHello, so the certificate and everything after it are encrypted.'],
+      ['How does a browser decide to trust a site\u2019s certificate?',['It asks the user','It follows the signatures up to a root certificate it already trusts','It checks the site\u2019s IP address','It trusts any certificate with a padlock'],1,'Each certificate in the chain is signed by the one above, and the chain must end at a root in the browser\u2019s or operating system\u2019s trust store.'],
+      ['On public Wi-Fi, which of these does HTTPS hide from the network operator?',['The server\u2019s IP address','The page path and cookies','That you made a connection at all','The size of the traffic'],1,'The path, query, headers, cookies and content are encrypted. The IP address, usually the site name, and traffic size and timing remain visible.']],
+  w7:[['Which resources block the first paint of a page by default?',['Images','Stylesheets','Fonts loaded later','Videos'],1,'The browser waits for CSS before painting so that the page does not appear unstyled and then rearrange itself.'],
+      ['What does the defer attribute on a script tag do?',['Prevents the script from running','Downloads the script in parallel and runs it after the HTML is read','Runs the script before anything else','Loads the script from a cache only'],1,'Deferred scripts do not block the parser and run in document order once parsing is finished.'],
+      ['Why does a long-running script make a page feel frozen?',['It uses all the network bandwidth','It occupies the main thread, so input cannot be handled','It deletes the DOM','It forces the page to reload'],1,'JavaScript, input handling and layout share one main thread, so nothing else happens until a long task ends.']],
+  w8:[['A cookie is set without a Domain attribute by app.example.com. Is it sent to api.example.com?',['Yes, all subdomains receive it','No, it belongs only to the host that set it','Only over HTTPS','Only with SameSite=None'],1,'Omitting Domain makes the cookie host-only, which is the safest default.'],
+      ['Which attribute stops injected JavaScript from reading a session cookie?',['Secure','SameSite','HttpOnly','Path'],2,'HttpOnly hides the cookie from document.cookie and other script access, while still sending it with requests.'],
+      ['With SameSite=Lax, is the cookie sent when a form on another site submits a POST to your site?',['Yes','No','Only if Secure is set','Only on mobile browsers'],1,'Lax allows ordinary links from other sites but not cross-site form submissions, which blocks the classic form of cross-site request forgery.']],
+  w9:[['What is the main advantage of a server-side session over a signed token?',['It needs no storage','It can be revoked immediately by deleting the record','It works without cookies','It is faster to verify'],1,'Because the session lives on the server, signing a user out or blocking them takes effect at once.'],
+      ['Why is a salt added before hashing a password?',['To make the hash shorter','So that identical passwords produce different hashes and precomputed tables fail','To encrypt the password','To make login faster'],1,'A unique random salt per user means attackers must attack each hash separately.'],
+      ['Why are passkeys resistant to phishing?',['They are longer than passwords','The browser only uses them on the exact site they were created for','They expire every day','They are stored by the website'],1,'A passkey is bound to the real site, so a look-alike site cannot get the browser to use it.']],
+  w10:[['In a single-page application, where is most of the page built?',['On the server for each request','In the browser, by JavaScript','At build time','In the CDN'],1,'The server sends a small shell and a script, and the script fetches data and builds the page in the browser.'],
+      ['Why do application servers behind a load balancer avoid keeping per-user memory?',['To save disk space','So that any server can handle any request and servers can be added or lost freely','Because HTTP forbids it','To make pages smaller'],1,'Stateless servers keep shared state in a database or cache, which lets the system scale out and survive failures.'],
+      ['Why is slow work such as processing an uploaded file put on a queue?',['Queues are cheaper than databases','So the user gets a quick response while a background worker does the work','Because browsers cannot upload files','To encrypt the file'],1,'The request finishes immediately, and a worker handles the slow task separately.']],
+  w11:[['What does Cache-Control: no-cache mean?',['The response must never be stored','The response may be stored but must be revalidated before each use','The response is cached forever','Only CDNs may cache it'],1,'Despite its name, no-cache allows storage but requires a check with the server every time. no-store forbids storage.'],
+      ['What does a 304 Not Modified response save?',['The round trip','The transfer of the response body','The DNS lookup','The TLS handshake'],1,'The browser still asks the server, but the unchanged body is not sent again.'],
+      ['How can a script file be cached for a year without users ever getting an outdated version?',['Set max-age to one day instead','Put a hash of the content in the file name so each change gets a new URL','Use no-store','Ask users to clear their cache'],1,'A new content hash means a new URL, so the long-cached old file is simply never requested again.']],
+  w12:[['Which pair of URLs has the same origin?',['https://a.example.com and https://b.example.com','https://example.com and http://example.com','https://example.com/one and https://example.com/two','https://example.com and https://example.com:8443'],2,'Origin is scheme, host and port. Only the paths differ in this pair, and paths are not part of the origin.'],
+      ['What does a CORS preflight request ask?',['Whether the user is signed in','Whether a cross-origin request with a given method and headers is allowed','Whether the certificate is valid','Whether the response is cached'],1,'The browser sends OPTIONS first for requests a plain form could not make, and proceeds only if the server permits them.'],
+      ['What is the primary defense against cross-site scripting?',['HTTPS','Encoding user content as text when it is output','Long session timeouts','Strong passwords'],1,'If user content is always treated as text, it cannot become markup or script. A Content Security Policy adds a second layer.']],
+  w13:[['A user in Sydney complains that a site hosted in London is slow, though their connection is fast. What would help most?',['A faster database','Serving content from a CDN location near Sydney','Larger images','More application servers'],1,'Distance sets a floor on latency, so moving content closer removes round trip time that no amount of bandwidth can.'],
+      ['A site sets its session cookie with SameSite=None and no Secure attribute. What happens?',['The cookie works everywhere','The browser rejects the cookie','The cookie is sent only over HTTP','The cookie becomes HttpOnly'],1,'Browsers require Secure on any cookie with SameSite=None and refuse to store it otherwise.'],
+      ['An attacker records HTTPS traffic today and steals the server\u2019s private key next year. Can they decrypt the recording?',['Yes, always','Not if the connection used forward secrecy, as TLS 1.3 requires','Only if the certificate expired','Only for HTTP/2 traffic'],1,'Forward secrecy uses temporary key exchange values that are discarded, so the long-term key cannot unlock past sessions.'],
+      ['A script on app.example.com calls api.example.com and gets a CORS error. What does this tell you?',['The request never reached the server','The server did not grant permission for this origin to read the response','The certificate is invalid','DNS failed'],1,'A simple request may still have been sent and processed. The browser withheld the response because the CORS headers were missing or did not match.'],
+      ['Which change most improves the first paint of a page with a large script in its head?',['Adding defer to the script tag','Making the images larger','Using a longer TTL in DNS','Adding more cookies'],0,'Without defer or async, the parser waits for the script to download and run before it can continue.'],
+      ['Why can identical passwords produce different stored values in a well-designed system?',['The server encrypts each with a different key','Each user\u2019s password is hashed with its own random salt','Passwords are stored as plain text with random padding','Browsers modify passwords before sending them'],1,'A per-user salt changes the input to the hash function, so the outputs differ even when the passwords match.']]
+  };
+  const hs=t=>{let h=7;for(const c of t)h=(h*31+c.charCodeAt(0))>>>0;return h;};
+  document.querySelectorAll('.quiz[data-q]').forEach(box=>{const qs=D[box.dataset.q];if(!qs)return;let right=0,done=0;
+    box.innerHTML=`<h4>Check your understanding</h4>`+qs.map((q,i)=>`<div class="qq" data-i="${i}"><p>${i+1}. ${esc(q[0])}</p><div class="qo">${q[1].map((o,j)=>[j,o,hs(q[0]+o)]).sort((a,b)=>a[2]-b[2]).map(x=>`<button data-j="${x[0]}">${esc(x[1])}</button>`).join('')}</div><p class="qx" hidden></p></div>`).join('')+`<p class="qs"></p>`;
+    box.querySelectorAll('.qq').forEach(qe=>{const q=qs[+qe.dataset.i];qe.querySelectorAll('button').forEach(b=>b.onclick=()=>{if(qe.dataset.done)return;qe.dataset.done=1;done++;const j=+b.dataset.j,ok=j===q[2];if(ok)right++;
+      qe.querySelectorAll('button').forEach(x=>{const k=+x.dataset.j;if(k===q[2])x.classList.add('right');else if(k===j)x.classList.add('wrong');});
+      const x=qe.querySelector('.qx');x.hidden=false;x.innerHTML=`<strong class="${ok?'yes':'no'}">${ok?'Correct.':'Not quite.'}</strong> ${esc(q[3])}`;
+      box.querySelector('.qs').textContent=`${right} of ${done} answered correctly${done===qs.length?', all questions done':''}.`;});});});
+},'quiz');
+
+/* Glossary */
+safe(()=>{
+  const G=[['API','An interface on a server designed to be called by programs, usually over HTTP with JSON'],['Authoritative name server','The DNS server that holds the actual records for a domain'],['Bandwidth','How much data a connection can carry per second'],['Cache-Control','The HTTP header that tells caches whether and for how long they may keep a response'],['CDN','A content delivery network, which serves content from locations near users'],['Certificate','A signed document binding a domain name to a public key'],['Certificate authority','An organization trusted to verify domain ownership and sign certificates'],['Cookie','A small piece of data a server asks the browser to store and send back'],['CORS','Cross-Origin Resource Sharing, a way for a server to let other origins read its responses'],['CSRF','Cross-site request forgery, tricking a browser into sending an authenticated request'],['Content Security Policy','A header telling the browser which sources of script and other content are allowed'],['DNS','The Domain Name System, which translates names into IP addresses'],['DOM','The Document Object Model, the browser\u2019s tree of a page\u2019s elements'],['ETag','An identifier for a version of a response, used to revalidate caches'],['Forward secrecy','A property that keeps past sessions private even if a long-term key is later stolen'],['Fragment','The part of a URL after #, which the browser never sends to the server'],['Hash function','A one-way function producing a fixed-size fingerprint of its input'],['Head-of-line blocking','One delayed item holding up others queued behind it'],['HSTS','Strict-Transport-Security, a header telling browsers to use only HTTPS for a site'],['HTTP','The Hypertext Transfer Protocol, the request and response language of the web'],['HttpOnly','A cookie attribute that hides the cookie from JavaScript'],['Idempotent','Having the same effect whether performed once or many times'],['IP address','The numeric address that identifies a machine on the internet'],['JSON','A text format for structured data used by most web APIs'],['JWT','JSON Web Token, a signed token carrying claims about a user'],['Key exchange','A method for two parties to agree on a shared secret over a public channel'],['Latency','The time for a message to travel from one end to the other'],['Load balancer','A component that spreads requests across several servers'],['Main thread','The single browser thread that runs scripts, handles input and computes layout'],['OAuth 2.0','A standard for granting an application limited access to an account held elsewhere'],['OpenID Connect','An identity layer on OAuth 2.0 that tells an application who the user is'],['Origin','The combination of scheme, host and port of a URL'],['Passkey','A phishing-resistant credential based on a key pair bound to a site'],['PKCE','Proof Key for Code Exchange, which binds an OAuth code to the application that requested it'],['Port','A number identifying which program on a machine a connection is for'],['QUIC','A transport protocol over UDP that underlies HTTP/3'],['Recursive resolver','A DNS server that finds answers on behalf of clients and caches them'],['Round trip time','The time for a message to reach the other end and a reply to return'],['Salt','A random value combined with a password before hashing'],['Same-origin policy','The browser rule that a page may not read another origin\u2019s data'],['SameSite','A cookie attribute controlling whether it is sent on cross-site requests'],['Session','The server\u2019s record that a particular browser has signed in'],['Status code','The three-digit number summarizing the outcome of an HTTP request'],['TCP','The Transmission Control Protocol, which provides reliable, ordered streams'],['TLS','Transport Layer Security, the protocol that encrypts HTTPS connections'],['TTL','Time to live, how long a cached answer may be reused'],['UDP','The User Datagram Protocol, which sends packets without reliability guarantees'],['URL','A Uniform Resource Locator, the address of a resource on the web'],['XSS','Cross-site scripting, injecting script that runs as the target site']];
+  $('wgl').innerHTML=G.map(g=>`<tr><td data-l="Term"><strong>${g[0]}</strong></td><td data-l="Meaning">${g[1]}</td></tr>`).join('');
+},'gloss');
+
+safe(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}},'stack');
+}
+</script>
+<script src="../topics.js"></script>
+<script src="../assets/site.js" data-root="../"></script>
+<script src="../assets/guide.js" data-guide="how-the-web-works"></script>
+</body>
+</html>

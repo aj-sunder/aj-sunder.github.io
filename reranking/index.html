@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How a reranker works</title>
+<meta name="claude:search" content="An interactive textbook lesson on reranking in search and retrieval-augmented generation. The reader predicts the limit of a perfect reranker, steps through one question from retrieval to answer, then changes candidate depth and reranker strength to see when reranking helps and when it hurts. Black page with sky blue, amber and pink diagrams.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#000;--pnl:#111317;--pnl2:#1b1f25;--ink:#f2f4f7;--mut:#a7afba;--sky:#8fd3ff;--pink:#ff5c8a;--amb:#ffd66b;--ln:rgba(255,255,255,.14);--code:#0b0c0f}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;background:#000}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 "Hanken Grotesk",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+h1,h2,h3,h4{line-height:1.12;margin:1.6em 0 .5em;font-weight:600}
+h1{font-size:clamp(38px,6vw,60px);font-weight:300;margin:0}h2{font-size:clamp(27px,4vw,38px);font-weight:300}h3{font-size:22px}h4{font-size:18px;color:var(--sky)}
+p,li{max-width:70ch}a{color:var(--sky)}strong{color:#fff;font-weight:600}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.88em;background:var(--pnl2);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+button{font:inherit;font-size:15px;color:var(--ink);background:var(--pnl2);border:1px solid var(--ln);border-radius:8px;min-height:44px;padding:0 16px;cursor:pointer}
+button:not(:disabled):hover{border-color:var(--sky)}button:disabled{cursor:default}button[aria-pressed=true]{background:var(--sky);color:#000;border-color:var(--sky)}
+:is(button,input,summary,a):focus-visible{outline:2px solid var(--pink);outline-offset:2px}
+input[type=range]{width:100%;accent-color:var(--pink);min-height:44px;margin:0}
+.hero{padding:clamp(28px,5vw,64px) max(5vw,16px) 24px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(20px,4vw,56px);align-items:center;max-width:1240px;margin:0 auto}
+.kick{color:var(--sky);font-size:16px;margin:0 0 12px}.lede{font-size:19px;color:var(--mut);margin:18px 0 0}
+@media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr)}}
+main{max-width:1240px;margin:0 auto;padding:0 max(5vw,16px) 48px}
+main>section{border-top:1px solid var(--ln);margin-top:40px;padding-top:8px}
+svg{width:100%;height:auto;display:block}
+.fig,.pred,.try,.key,.quiz,.goal,.src{border:1px solid var(--ln);border-radius:14px;padding:16px clamp(14px,2.5vw,24px);margin:24px 0;max-width:920px}
+.fig{background:var(--pnl)}.fig svg{max-width:560px}:is(.fig,.pred,.try,.key,.quiz,.goal)>:last-child{margin-bottom:0}.fc{color:var(--mut);font-size:14px;margin:12px 0 0}
+.pred{background:rgba(255,214,107,.08);border-color:rgba(255,214,107,.35)}.pred b,.goal h4{color:var(--amb)}.pred b{display:block;font-size:14px}
+.goal{background:rgba(255,214,107,.08);border-color:rgba(255,214,107,.35)}
+.try{background:rgba(143,211,255,.07);border-color:rgba(143,211,255,.3)}.key{background:var(--pnl2)}
+:is(.try,.key,.quiz,.goal) h4{margin:0 0 6px}.key ul{margin:0;padding-left:20px}
+.opts{display:grid;gap:8px}.opts button{text-align:left;padding:10px 14px;line-height:1.45}
+.opts .right{border-color:var(--sky);background:rgba(143,211,255,.15)}.opts .wrong{border-color:var(--pink);background:rgba(255,92,138,.12)}
+.why{color:var(--mut);font-size:15px;margin:10px 0 0}.yes{color:var(--sky)}.no{color:var(--pink)}
+.quiz h4{color:var(--pink)}.qq{padding:14px 0;border-top:1px solid var(--ln)}.qq p{margin:0 0 10px}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:8px 24px;margin:0 0 14px}.ctl label{font-size:14px;color:var(--mut);display:block}.ctl b{color:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:12px 0}.stat{background:var(--pnl2);border-radius:10px;padding:10px 14px}.stat span{display:block;font-size:13px;color:var(--mut)}.stat b{font-size:24px}
+.bar{margin:10px 0}.bar div:first-child{display:flex;justify-content:space-between;gap:12px;font-size:14px;color:var(--mut)}.bar b{color:var(--ink);flex:none}.bar .tr{background:var(--code);border-radius:6px;height:20px;overflow:hidden}.bar .tr span{height:20px;display:block;transition:width .2s}
+.stp .nav{display:flex;align-items:center;gap:10px;margin-top:14px}.stp .dots{flex:1;text-align:center;color:var(--mut);letter-spacing:3px;font-size:13px}.stp .st{font-weight:600;margin:0 0 2px}.stp .sc{color:var(--mut);margin:0 0 14px;min-height:5.1em}
+.tw{overflow-x:auto;max-width:920px;margin:20px 0}table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--ln);vertical-align:top}th{color:var(--sky)}
+.src summary{cursor:pointer;min-height:44px;padding:8px 0;color:var(--sky);font-weight:600}.src li{margin:8px 0;font-size:15px}
+footer{border-top:1px solid var(--ln);padding:24px max(5vw,16px) 48px;max-width:1240px;margin:0 auto;color:var(--mut);font-size:15px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<nav class="fgbar" aria-label="Site" style="display:flex;gap:24px;background:#000;font:600 15px 'Hanken Grotesk',system-ui,sans-serif;padding:14px max(5vw,16px)"><a href="../index.html" style="color:#f2f4f7;text-decoration:none;margin-inline-end:auto">Systems Field Guide</a><a href="../lessons.html" style="color:#a7afba;text-decoration:none">All lessons</a></nav>
+<style>
+.hc{animation:hc 7s ease-in-out infinite}.hd{animation:hd 7s ease-in-out infinite}
+@keyframes hc{0%,30%{transform:translateY(0)}50%,92%{transform:translateY(-152px)}100%{transform:translateY(0)}}
+@keyframes hd{0%,30%{transform:translateY(0)}50%,92%{transform:translateY(38px)}100%{transform:translateY(0)}}
+.ps{display:grid;gap:6px}.ps div{display:grid;grid-template-columns:22px minmax(0,1fr) 40px;gap:8px;align-items:center;background:var(--pnl2);border:1px solid transparent;border-radius:8px;padding:8px 10px;font-size:14px;line-height:1.35}
+.ps b{color:var(--mut);font-weight:400}.ps em{font-style:normal;text-align:right;color:var(--sky)}.ps .an{border-color:var(--pink)}.ps .off{opacity:.35}.ps .cut{background:none;border:0;border-top:2px dashed var(--amb);border-radius:0;color:var(--amb);display:block;padding:4px 0}
+.qn{background:var(--code);border-radius:8px;padding:10px 12px;font-size:15px;margin:0 0 10px}
+</style>
+<header class="hero">
+<div><p class="kick">Systems field guide</p><h1>How a reranker works</h1>
+<p class="lede">Search systems often find the right passage and then bury it in fifth place. A reranker is a second, slower reader that puts the list in better order. This lesson shows what it can fix, what it can never fix, and why giving it more to read sometimes makes the results worse.</p></div>
+<svg viewBox="0 0 360 250" role="img" aria-label="Five search results in a list. The one holding the answer rises from fifth place to first.">
+<g class="hd" fill="var(--pnl2)"><rect x="40" y="34" width="300" height="30" rx="7"/><rect x="40" y="72" width="300" height="30" rx="7"/><rect x="40" y="110" width="300" height="30" rx="7"/><rect x="40" y="148" width="300" height="30" rx="7"/><g fill="var(--mut)"><rect x="54" y="45" width="190" height="8" rx="4"/><rect x="54" y="83" width="150" height="8" rx="4"/><rect x="54" y="121" width="210" height="8" rx="4"/><rect x="54" y="159" width="130" height="8" rx="4"/></g></g>
+<g class="hc"><rect x="40" y="186" width="300" height="30" rx="7" fill="var(--sky)"/><text x="54" y="202" font-size="14" font-weight="600" dominant-baseline="central">the passage with the answer</text></g>
+<g fill="var(--mut)" font-size="14" dominant-baseline="central" text-anchor="middle"><text x="20" y="50">1</text><text x="20" y="88">2</text><text x="20" y="126">3</text><text x="20" y="164">4</text><text x="20" y="202">5</text></g>
+<text x="40" y="16" fill="var(--mut)" font-size="13">search results, in order</text>
+</svg>
+</header>
+<main>
+<section>
+<h2>The question</h2>
+<div class="pred"><b>Before you read</b><p>A system retrieves 50 passages for every question. For 2 questions in 10, the passage with the answer is missing from those 50. The team then adds a perfect reranker, one that always puts the best passage first. For how many questions will the right passage now come first?</p><div id="guess"></div></div>
+<p>Retrieval-augmented generation, usually shortened to <strong>RAG</strong>, answers a question by first searching a collection of documents and then handing the best passages to a language model. The model can only work with what it receives. If the passage that holds the answer is left out, the model has to guess or decline, however capable it is.</p>
+<p>The search therefore carries a heavy responsibility, and it faces two demands that pull against each other. It must be fast enough to look through millions of passages while someone waits, and it must be careful enough to tell a passage that answers the question from one that merely uses the same words. A single method rarely does both well, which is why many systems divide the work into two stages.</p>
+</section>
+<section>
+<h2>Two readers with different jobs</h2>
+<p>The first stage is the <strong>retriever</strong>. In its most common modern form, it turns each passage into a list of numbers called an <strong>embedding</strong> long before anyone asks anything. When a question arrives, only the question has to be converted, and the search becomes a matter of finding the stored embeddings that lie closest to it. This is quick, but it has a cost. The passage was summarized without any knowledge of the question, so fine distinctions can be lost.</p>
+<p>The second stage is the <strong>reranker</strong>. It is typically a <strong>cross-encoder</strong>, a model that reads the question and one passage together and returns a score for how well they match. Because it sees both texts at once, it can notice that a passage concerns what happens after a renewal, where the question asks about exactly that. Nothing can be prepared in advance, however, so every passage scored is another run of the model. That is affordable for a hundred passages and hopeless for a million.</p>
+<p>Step through one question below. The passages and scores are invented for the example, and the pink outline marks the passage that holds the answer.</p>
+<div class="fig" id="walk"></div>
+</section>
+<section>
+<h2>What the reranker can and cannot change</h2>
+<p>Two numbers describe the arrangement. The <strong>candidate depth</strong> is how many passages the retriever passes to the reranker, and the number <strong>kept</strong> is how many the reranker passes to the language model. The reranker decides the order within the candidates, and it never sees anything outside them.</p>
+<p>This gives a firm rule. The share of questions for which the answer is somewhere among the candidates, known as <strong>recall</strong> at that depth, is a ceiling that no reranker can rise above. It also suggests an obvious plan, which is to raise the ceiling by sending more candidates. Try that plan here, first with the strong reranker and then with the other two.</p>
+<div class="fig">
+<div class="row" id="rr" role="group" aria-label="Reranker strength"></div>
+<div class="ctl"><div><label for="dep">Candidate depth: <b id="depv"></b></label><input id="dep" type="range" min="0" max="11" step="1" value="6"></div>
+<div><label for="keep">Passages kept: <b id="keepv"></b></label><input id="keep" type="range" min="1" max="10" step="1" value="5"></div></div>
+<div id="bars"></div><div id="plot"></div>
+<p class="fc" id="say" aria-live="polite"></p>
+<p class="fc">A simplified model with chosen, illustrative strengths: 10,000 passages, one of which holds the answer. The lines use the same colors as the bars. Real systems will show different numbers, so read the shapes and measure your own.</p>
+</div>
+<div class="goal"><h4>Your turn</h4><p>Choose the fair reranker and keep five passages. Find the candidate depth that gives the answer its best chance of reaching the language model.</p><p class="why" id="goal" aria-live="polite"></p></div>
+</section>
+<section>
+<h2>Why more reading can make things worse</h2>
+<p>With the strong reranker, the blue line follows the ceiling closely, and extra depth keeps paying off. With the fair one, the line climbs, levels out near 50 candidates and then falls. The weak one soon does more harm than having no reranker at all.</p>
+<p>The reason lies in what each extra candidate brings. Going deeper adds a small chance of including the answer, and it always adds another wrong passage. Every wrong passage is one more opportunity for the reranker to make a mistake and score it above the right one. A reranker that rarely errs can absorb hundreds of these opportunities, whereas one that errs a little more often is eventually overwhelmed by them.</p>
+<p>Researchers have observed the same pattern in real systems. A study of widely used rerankers found that quality improved at first as they scored more documents, and then declined as the number kept growing. In some cases the rerankers gave high scores to documents that had no evident connection to the question.</p>
+<h3>Reading the symptoms</h3>
+<p>When a RAG system gives a poor answer, the first thing to establish is which stage lost the passage. The remedy depends entirely on where it went missing.</p>
+<div class="tw"><table><thead><tr><th>Where the passage was</th><th>What it tells you</th><th>Where to work</th></tr></thead><tbody>
+<tr><td>Absent from the candidates</td><td>Retrieval missed it</td><td>Search method, how documents are split, or more depth</td></tr>
+<tr><td>Among the candidates, then dropped</td><td>The reranker misjudged it</td><td>A better reranker, or less depth</td></tr>
+<tr><td>Given to the language model</td><td>Search did its job</td><td>The prompt, the model, or the amount of text around it</td></tr>
+</tbody></table></div>
+<div class="try"><h4>Try it yourself</h4><p>Collect 50 real questions for which you know the passage that holds the answer. For each one, record the position of that passage after retrieval and again after reranking. Then count how many fall into each row of the table. The counts will show you which stage deserves your attention first.</p></div>
+<div class="key"><h4>Key ideas</h4><ul>
+<li>A retriever is fast because it prepares passages before the question exists, and a reranker is accurate because it reads the question and passage together.</li>
+<li>Recall at the candidate depth is a ceiling, and no reranker can recover a passage that retrieval missed.</li>
+<li>Every extra candidate adds a chance of finding the answer and a chance of being fooled, so the best depth has to be measured.</li>
+</ul></div>
+<div class="quiz" id="quiz"></div>
+<details class="src"><summary>Sources and assumptions</summary><ul>
+<li>How the two stages work, and why cross-encoders are used only on a short list: <a href="https://www.sbert.net/examples/applications/retrieve_rerank/README.html">Sentence Transformers documentation, Retrieve and Re-Rank</a>.</li>
+<li>Scoring each question and passage together, one pair at a time: <a href="https://arxiv.org/abs/1901.04085">Nogueira and Cho, Passage Re-ranking with BERT (2019)</a>.</li>
+<li>Quality rising and then falling as rerankers score more documents: <a href="https://arxiv.org/abs/2411.11767">Jacob and others, Drowning in Documents (2024, revised 2025)</a>.</li>
+<li>The simulator is our own calculation. Wrong passages receive scores from a bell curve, and the right passage receives the same kind of score plus a head start: 3.4 for the retriever, and 1.5, 2.5 or 4 for the weak, fair and strong rerankers. These values were chosen to make the behavior visible and were not measured. The two stages are assumed to make unrelated mistakes. In practice their mistakes can overlap, which would make reranking harder than shown.</li>
+<li>The passages and scores in the step-through are invented.</li>
+</ul></details>
+</section>
+</main>
+<footer>Systems field guide. How a reranker works.</footer>
+
+<script>
+/* One question, one answer passage hidden among M others. Every passage gets a score from each stage.
+   Wrong passages score like a standard normal. The answer scores the same way plus a head start (its "strength").
+   Scores from the two stages are treated as independent. */
+const model=(()=>{
+  const M=10000,step=.05,grid=[];
+  for(let z=-6;z<=6.0001;z+=step)grid.push([z,Math.exp(-z*z/2)/Math.sqrt(2*Math.PI)*step]);
+  /* chance that a standard normal exceeds x (Numerical Recipes erfc approximation) */
+  const above=x=>{const z=Math.abs(x)/Math.SQRT2,t=1/(1+z/2);
+    const e=t*Math.exp(-z*z-1.26551223+t*(1.00002368+t*(.37409196+t*(.09678418+t*(-.18628806+t*(.27886807+t*(-1.13520398+t*(1.48851587+t*(-.82215223+t*.17087277)))))))));
+    return x>=0?e/2:1-e/2};
+  /* chance of at most c successes in n tries */
+  const atMost=(c,n,p)=>{if(c>=n)return 1;if(p>=1)return 0;if(p<=0)return 1;
+    let l=n*Math.log1p(-p),s=Math.exp(l);const r=Math.log(p)-Math.log1p(-p);
+    for(let i=1;i<=c;i++){l+=Math.log((n-i+1)/i)+r;s+=Math.exp(l)}return Math.min(1,s)};
+  /* chance the answer ranks in the top k among n rivals, given its strength */
+  const top=(k,n,strength)=>grid.reduce((s,[z,w])=>s+w*atMost(k-1,n,above(z+strength)),0);
+  const run=({depth,keep,retriever,reranker})=>{const found=top(depth,M,retriever),ranked=top(Math.min(keep,depth),depth-1,reranker);
+    return {found,before:top(Math.min(keep,depth),M,retriever),after:found*ranked,ranked}};
+  return {M,above,atMost,top,run,strengths:{weak:1.5,fair:2.5,strong:4},retriever:3.4};
+})();
+
+</script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const pct=v=>Math.round(v*100)+'%';
+const T=(x,y,s,o={})=>`<text x="${x}" y="${y}" fill="${o.f||'var(--ink)'}" font-size="${o.z||14}" text-anchor="${o.a||'start'}" font-weight="${o.w?600:400}" dominant-baseline="central">${esc(s)}</text>`;
+const R=(x,y,w,h,f,s='none',rx=8)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${f}" stroke="${s}"/>`;
+const svg=(w,h,label,body)=>`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(label)}">${body}</svg>`;
+const bar=(label,v,color='var(--sky)')=>`<div class="bar"><div><span>${esc(label)}</span><b>${pct(v)}</b></div><div class="tr"><span style="width:${Math.max(0,Math.min(100,v*100))}%;background:${color}"></span></div></div>`;
+const safe=(name,f)=>{try{f()}catch(e){console.error('widget '+name,e)}};
+/* steps: [{t:title,c:caption,...}]; render(step,i) returns HTML */
+function stepper(id,steps,render){const r=$(id);let i=0;r.classList.add('stp');
+  r.innerHTML='<p class="st" aria-live="polite"></p><p class="sc"></p><div class="stage"></div><div class="nav"><button class="pv">Back</button><span class="dots" aria-hidden="true"></span><button class="nx">Next</button></div>';
+  const q=s=>r.querySelector(s),draw=()=>{const s=steps[i];q('.st').textContent=`${i+1}. ${s.t}`;q('.sc').textContent=s.c;q('.stage').innerHTML=render(s,i);q('.dots').textContent=steps.map((_,k)=>k===i?'\u25CF':'\u25CB').join('');q('.nx').textContent=i===steps.length-1?'Start again':'Next';q('.pv').disabled=!i};
+  q('.nx').onclick=()=>{i=(i+1)%steps.length;draw()};q('.pv').onclick=()=>{i=Math.max(0,i-1);draw()};draw()}
+function toggle(id,labels,cb,on=0){const r=$(id);r.innerHTML=labels.map((l,k)=>`<button aria-pressed="${k===on}">${esc(l)}</button>`).join('');
+  [...r.children].forEach((b,k)=>b.onclick=()=>{[...r.children].forEach(x=>x.setAttribute('aria-pressed',x===b));cb(k)})}
+/* one question: options is [[text, why it is right or wrong],...], right is an index */
+function ask(box,options,right,after=()=>{}){box.innerHTML='<div class="opts">'+options.map(o=>`<button>${esc(o[0])}</button>`).join('')+'</div><p class="why" aria-live="polite" hidden></p>';
+  const b=[...box.querySelectorAll('button')],w=box.querySelector('.why');
+  b.forEach((x,k)=>x.onclick=()=>{b.forEach((y,j)=>{y.disabled=true;if(j===right)y.classList.add('right')});if(k!==right)x.classList.add('wrong');w.hidden=false;w.innerHTML=`<strong class="${k===right?'yes':'no'}">${k===right?'Correct.':'Not quite.'}</strong> ${esc(options[k][1])}`+(k===right?'':` ${esc(options[right][1])}`);after(k===right)})}
+/* quiz: [[question, options, right],...] */
+function quiz(id,qs){const r=$(id);r.innerHTML='<h4>Check your understanding</h4>'+qs.map((q,i)=>`<div class="qq"><p>${i+1}. ${esc(q[0])}</p><div class="qa"></div></div>`).join('')+'<p class="why" aria-live="polite"></p>';
+  let ok=0,n=0;r.querySelectorAll('.qa').forEach((b,i)=>ask(b,qs[i][1],qs[i][2],g=>{n++;ok+=g;r.lastChild.textContent=`${ok} of ${n} correct${n===qs.length?', all questions done':''}.`}))}
+safe('guess',()=>ask($('guess'),[['All of them, because the reranker is perfect','A reranker only reorders the passages it is given.'],['8 in 10','For the other 2 questions the answer never reached the reranker, so it had nothing to move. The first stage sets the limit.'],['5 in 10, because reranking adds noise','A perfect reranker adds no mistakes of its own.']],1));
+
+safe('walk',()=>{
+  const P=[['How to cancel a plan before it renews',.86,.41],['Your plan renews on the same day each month',.84,.12],['Canceling a meeting after it has started',.81,.03],['What happens to your data when you cancel',.79,.22],['Cancel within 14 days of a renewal for a full refund',.77,.94],['How to turn off renewal reminders',.74,.08],['Changing your billing address',.41],['Supported browsers',.12]].map((p,i)=>({t:p[0],a:p[1],b:p[2],an:i===4}));
+  const re=P.slice(0,6).sort((x,y)=>y.b-x.b);
+  const row=(p,i,s,off)=>`<div class="${p.an?'an':''} ${off?'off':''}"><b>${i+1}</b><span>${esc(p.t)}</span><em>${s===undefined?'':s.toFixed(2)}</em></div>`;
+  const list=(a,f,cut,label)=>'<div class="ps">'+a.map((p,i)=>(i===cut?`<div class="cut">${label}</div>`:'')+row(p,i,f(p),i>=cut)).join('')+'</div>';
+  const S=[
+   {t:'A question arrives',c:'The collection already holds an embedding for every passage. Only the question is new.',h:()=>list(P,()=>undefined,99)},
+   {t:'The retriever scores everything',c:'It compares embeddings, which is quick enough to cover the whole collection. The passage with the answer comes fifth, behind others that share its words.',h:()=>list(P,p=>p.a,99)},
+   {t:'The list is cut to the candidates',c:'Here the depth is six. Anything below the line is gone for good, whatever the next stage might have thought of it.',h:()=>list(P,p=>p.a,6,'candidate depth')},
+   {t:'The reranker reads each pair',c:'It takes the question together with one passage at a time and gives each a fresh score. Six candidates mean six runs of the model.',h:()=>list(P.slice(0,6),p=>p.b,99)},
+   {t:'The candidates are put in a new order',c:'Read alongside the question, the refund passage clearly answers it, and the meeting passage clearly does not.',h:()=>list(re,p=>p.b,99)},
+   {t:'The best few go to the language model',c:'Three passages are kept. Without the reranker, the top three would have left the answer out.',h:()=>list(re,p=>p.b,3,'passages kept')}];
+  stepper('walk',S,s=>'<p class="qn">Can I cancel after my plan renews?</p>'+s.h());
+});
+
+safe('sim',()=>{
+  const D=[5,10,15,20,30,40,50,75,100,150,200,300],N=['weak','fair','strong'];let rr=2,moved=false;const memo={};
+  const at=(depth,keep,k)=>memo[[depth,keep,k]]??=model.run({depth,keep,retriever:model.retriever,reranker:model.strengths[N[k]]});
+  const draw=()=>{const i=+$('dep').value,keep=+$('keep').value,all=D.map(d=>at(Math.max(d,keep),keep,rr)),m=all[i];
+    $('depv').textContent=Math.max(D[i],keep)+(D[i]<keep?' (raised to match the number kept)':'');$('keepv').textContent=keep;
+    $('bars').innerHTML=bar('Answer is among the candidates (the ceiling)',m.found,'var(--amb)')+bar('Answer is kept, with the reranker',m.after)+bar('Answer is kept, with no reranker',m.before,'var(--mut)');
+    const X=k=>34+k*(312/(D.length-1)),Y=v=>176-v*160,line=(f,c,dash='')=>`<polyline points="${all.map((a,k)=>X(k).toFixed(1)+','+Y(f(a)).toFixed(1)).join(' ')}" fill="none" stroke="${c}" stroke-width="2.5" stroke-dasharray="${dash}"/>`;
+    $('plot').innerHTML=svg(360,218,`Share of questions whose answer is kept, by candidate depth, for the ${N[rr]} reranker`,
+      [0,.5,1].map(v=>`<path d="M34 ${Y(v)}H346" stroke="var(--ln)"/>`+T(28,Y(v),pct(v),{a:'end',z:11,f:'var(--mut)'})).join('')+`<path d="M${X(i)} 16V176" stroke="var(--pink)" stroke-dasharray="3 3"/>`
+      +line(a=>a.before,'var(--mut)','5 4')+line(a=>a.found,'var(--amb)')+line(a=>a.after,'var(--sky)')+`<circle cx="${X(i)}" cy="${Y(m.after)}" r="5" fill="var(--pink)"/>`
+      +[0,3,6,8,11].map(k=>T(X(k),190,D[k],{a:'middle',z:11,f:'var(--mut)'})).join('')+T(190,208,'candidate depth',{a:'middle',z:12,f:'var(--mut)'}));
+    const g=m.after-m.before,best=Math.max(...all.map(a=>a.after));
+    $('say').textContent=(Math.abs(g)<.005?'At this depth the reranker makes almost no difference.':g>0?`Out of 100 questions, the reranker rescues about ${Math.round(g*100)} that would have lost their answer.`:`Out of 100 questions, the reranker loses about ${Math.round(-g*100)} answers that plain retrieval would have kept.`)+` It reads ${Math.max(D[i],keep)} passages for each question.`;
+    $('goal').innerHTML=!moved?'':rr!==1||keep!==5?'Set the reranker to fair and the number kept to 5 to begin.':m.after>=best-.005?`<strong class="yes">That is the peak.</strong> The answer is kept for ${pct(m.after)} of questions. Go deeper and the ceiling still rises, but the reranker loses more than it gains.`:`${pct(m.after)} so far, and a better depth exists. ${all.findIndex(a=>a.after===best)>i?'Try going deeper.':'Try going shallower.'}`};
+  toggle('rr',['Weak reranker','Fair','Strong'],k=>{rr=k;moved=true;draw()},2);
+  for(const id of ['dep','keep'])$(id).oninput=()=>{moved=true;draw()};draw();
+});
+
+safe('quiz',()=>quiz('quiz',[
+  ['Why is a cross-encoder not used to search the whole collection?',[['It gives less accurate scores than an embedding','It is usually the more accurate of the two.'],['It must run once for every passage after the question arrives','Nothing can be prepared in advance, so the cost grows with each passage scored.'],['It can only read passages in English','Language has no bearing on the division of work.']],1],
+  ['Recall at 50 candidates is 70 percent. Which change could raise the final result above 70 percent?',[['A stronger reranker','It would only bring the result closer to 70 percent.'],['Keeping more passages after reranking','This helps passages the reranker placed low, but they must still come from the same 50 candidates.'],['A better retriever','It lifts the ceiling itself by putting the answer among the candidates more often.']],2],
+  ['A team raises the depth from 50 to 300 and answers get worse. What is the most likely cause?',[['The reranker is now fooled by the extra wrong passages','Each added candidate is another chance to rank something above the answer.'],['The retriever now finds fewer answers','Going deeper can only add passages, so recall cannot fall.'],['The embeddings are out of date','That could hurt retrieval, but changing the depth would not cause it.']],0],
+  ['The right passage reached the language model, but the answer was still wrong. Where should you look first?',[['The retriever','It found the passage, so it did its part.'],['The reranker','It kept the passage, so it did its part.'],['The prompt, the model and the surrounding text','Search succeeded, so the loss happened afterwards.']],2]
+]));
+
+}
+</script>
+<script src="../topics.js"></script>
+<script src="../assets/site.js" data-root="../"></script>
+<script src="../assets/guide.js" data-guide="reranking"></script>
+</body>
+</html>

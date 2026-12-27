@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How embeddings work</title>
+<meta name="claude:search" content="An interactive explainer on word embeddings, also known as word vectors. The reader trains a tiny model, watches seven words turn from random arrows into two groups, and changes how the word cold is used to see its arrow move. It then compares the result with published 300-number word vectors and explains why search by embedding struggles with negation. Black page with a sky blue arrow map.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#000;--pnl:#111317;--pnl2:#1b1f25;--ink:#f2f4f7;--mut:#a7afba;--sky:#8fd3ff;--pink:#ff5c8a;--amb:#ffd66b;--ln:rgba(255,255,255,.14);--code:#0b0c0f}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;background:#000}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 "Hanken Grotesk",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+h1,h2,h3,h4{line-height:1.12;margin:1.6em 0 .5em;font-weight:600}
+h1{font-size:clamp(38px,6vw,60px);font-weight:300;margin:0}h2{font-size:clamp(27px,4vw,38px);font-weight:300}h3{font-size:22px}h4{font-size:18px;color:var(--sky)}
+p,li{max-width:70ch}a{color:var(--sky)}strong{color:#fff;font-weight:600}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.88em;background:var(--pnl2);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+button{font:inherit;font-size:15px;color:var(--ink);background:var(--pnl2);border:1px solid var(--ln);border-radius:8px;min-height:44px;padding:0 16px;cursor:pointer}
+button:not(:disabled):hover{border-color:var(--sky)}button:disabled{cursor:default}button[aria-pressed=true]{background:var(--sky);color:#000;border-color:var(--sky)}
+:is(button,input,summary,a):focus-visible{outline:2px solid var(--pink);outline-offset:2px}
+input[type=range]{width:100%;accent-color:var(--pink);min-height:44px;margin:0}
+.hero{padding:clamp(28px,5vw,64px) max(5vw,16px) 24px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(20px,4vw,56px);align-items:center;max-width:1240px;margin:0 auto}
+.kick{color:var(--sky);font-size:16px;margin:0 0 12px}.lede{font-size:19px;color:var(--mut);margin:18px 0 0}
+@media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr)}}
+main{max-width:1240px;margin:0 auto;padding:0 max(5vw,16px) 48px}
+main>section{border-top:1px solid var(--ln);margin-top:40px;padding-top:8px}
+svg{width:100%;height:auto;display:block}
+.fig,.pred,.try,.key,.quiz,.goal,.src{border:1px solid var(--ln);border-radius:14px;padding:16px clamp(14px,2.5vw,24px);margin:24px 0;max-width:920px}
+.fig{background:var(--pnl)}.fig svg{max-width:560px}:is(.fig,.pred,.try,.key,.quiz,.goal)>:last-child{margin-bottom:0}.fc{color:var(--mut);font-size:14px;margin:12px 0 0}
+.pred{background:rgba(255,214,107,.08);border-color:rgba(255,214,107,.35)}.pred b,.goal h4{color:var(--amb)}.pred b{display:block;font-size:14px}
+.goal{background:rgba(255,214,107,.08);border-color:rgba(255,214,107,.35)}
+.try{background:rgba(143,211,255,.07);border-color:rgba(143,211,255,.3)}.key{background:var(--pnl2)}
+:is(.try,.key,.quiz,.goal) h4{margin:0 0 6px}.key ul{margin:0;padding-left:20px}
+.opts{display:grid;gap:8px}.opts button{text-align:left;padding:10px 14px;line-height:1.45}
+.opts .right{border-color:var(--sky);background:rgba(143,211,255,.15)}.opts .wrong{border-color:var(--pink);background:rgba(255,92,138,.12)}
+.why{color:var(--mut);font-size:15px;margin:10px 0 0}.yes{color:var(--sky)}.no{color:var(--pink)}
+.quiz h4{color:var(--pink)}.qq{padding:14px 0;border-top:1px solid var(--ln)}.qq p{margin:0 0 10px}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:8px 24px;margin:0 0 14px}.ctl label{font-size:14px;color:var(--mut);display:block}.ctl b{color:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:12px 0}.stat{background:var(--pnl2);border-radius:10px;padding:10px 14px}.stat span{display:block;font-size:13px;color:var(--mut)}.stat b{font-size:24px}
+.bar{margin:10px 0}.bar div:first-child{display:flex;justify-content:space-between;gap:12px;font-size:14px;color:var(--mut)}.bar b{color:var(--ink);flex:none}.bar .tr{background:var(--code);border-radius:6px;height:20px;overflow:hidden}.bar .tr span{height:20px;display:block;transition:width .2s}
+.stp .nav{display:flex;align-items:center;gap:10px;margin-top:14px}.stp .dots{flex:1;text-align:center;color:var(--mut);letter-spacing:3px;font-size:13px}.stp .st{font-weight:600;margin:0 0 2px}.stp .sc{color:var(--mut);margin:0 0 14px;min-height:5.1em}
+main.quick{max-width:952px;padding-top:28px}.quick h1{font-size:clamp(32px,5vw,46px)}.quick .lede{margin:10px 0 0}.now{margin:10px 0 0;min-height:3.4em}
+.tag{position:absolute;pointer-events:none;font-size:13px;line-height:22px;padding:0 7px;border-radius:6px;background:rgba(0,0,0,.72);white-space:nowrap}
+.tw{overflow-x:auto;max-width:920px;margin:20px 0}table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--ln);vertical-align:top}th{color:var(--sky)}
+.src summary{cursor:pointer;min-height:44px;padding:8px 0;color:var(--sky);font-weight:600}.src li{margin:8px 0;font-size:15px}
+footer{border-top:1px solid var(--ln);padding:24px max(5vw,16px) 48px;max-width:1240px;margin:0 auto;color:var(--mut);font-size:15px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<nav class="fgbar" aria-label="Site" style="display:flex;gap:24px;background:#000;font:600 15px 'Hanken Grotesk',system-ui,sans-serif;padding:14px max(5vw,16px)"><a href="../index.html" style="color:#f2f4f7;text-decoration:none;margin-inline-end:auto">Systems Field Guide</a><a href="../lessons.html" style="color:#a7afba;text-decoration:none">All lessons</a></nav>
+<main class="quick">
+<h1>How embeddings work</h1>
+<p class="lede">An embedding turns a word into a list of numbers, so that software can measure how alike two words are. What does it learn to call alike?</p>
+<div class="fig">
+<div id="map"></div>
+<p class="now" id="now" aria-live="polite"></p>
+<div class="ctl" style="margin-top:12px">
+<div><label for="mix">Sentences where cold means the illness: <b id="mixv"></b></label><input id="mix" type="range" min="0" max="10" step="1" value="0"></div>
+<div><label for="rounds">Rounds of training: <b id="roundsv"></b></label><input id="rounds" type="range" min="0" max="100" step="1" value="100"></div>
+</div>
+<div class="row"><button id="play">Play</button></div>
+<div class="stats"><div class="stat"><span>Similarity of cold and hot</span><b id="shot"></b></div><div class="stat"><span>Similarity of cold and flu</span><b id="sflu"></b></div></div>
+<p class="fc">Similarity here is the cosine of the angle between two arrows. It is 1 when they point the same way and 0 when they are at right angles.</p>
+<div id="grid" style="margin-top:18px"></div>
+<p class="fc">The numbers count how many of a word's ten sentences also contain the word at the top. The sentences were written for illustration. The arrows are calculated from these counts.</p>
+</div>
+
+<h2>A word is placed by its neighbors</h2>
+<p>Each word starts as random numbers. Training reads the text and looks at which words turn up near each other. When two words appear together more often than chance would explain, their numbers are nudged so that the pair scores higher. The nudging repeats until the scores match the text. The finished list of numbers is the word's <strong>embedding</strong>, and in this model it is just two numbers long, so you can see it as an arrow.</p>
+<p>Hot and cold end up side by side because people pour hot tea and cold tea, run hot baths and cold baths. The training never sees a thermometer, so nothing tells it that the two are opposites. Now move the first slider, which rewrites the sentences that mention cold. Its spelling and dictionary entry stay the same, yet its arrow leaves hot and joins flu. Halfway along, one arrow has to cover two meanings and sits between them.</p>
+
+<h2>Full-size embeddings do the same</h2>
+<p>These are similarities from a published set of word embeddings with 300 numbers per word, trained on web pages, Wikipedia, subtitles and news.</p>
+<div id="real" style="max-width:560px"></div>
+<p>Buy scores closer to its opposite, sell, than to its synonym, purchase. Cold also shows both of its meanings, since it scores well above hot when each is compared with flu. A high similarity tells you that two words are used in the same kind of sentence. They may still disagree.</p>
+
+<h2>What this means for search</h2>
+<p>Search tools embed whole passages. A network reads the passage and blends its output into one list of numbers, which lets the surrounding words settle whether cold means the weather or the illness. Your question is embedded the same way, and the passages with the most similar numbers come back.</p>
+<p>Contradictions remain hard. One benchmark takes two documents that differ mainly in a negation, writes a question that suits each, and gives credit only when both questions rank the right document first. Guessing gets 25%.</p>
+<div id="neg" style="max-width:560px"></div>
+<p>A <strong>cross-encoder</strong> reads the question and the passage together, which is slower and catches more of these cases. If your documents include pairs such as "the trail is open in winter" and "the trail is not open in winter", test those pairs directly, and use a step after retrieval that reads the text itself.</p>
+
+<details class="src"><summary>Sources and assumptions</summary>
+<ul>
+<li><a href="https://arxiv.org/abs/1310.4546">Mikolov and others, 2013</a>. Trains word vectors by raising the score of word pairs seen together and lowering the score of randomly drawn pairs.</li>
+<li><a href="https://proceedings.neurips.cc/paper/2014/hash/b78666971ceae55a8e87efb7cbfd9ad4-Abstract.html">Levy and Goldberg, 2014</a>. Shows that this training implicitly factorizes a table of how far each pair exceeds chance, called pointwise mutual information. The model on this page fits the positive part of that table directly, which is a simplification of the original method.</li>
+<li><a href="https://github.com/explosion/spacy-models/releases/tag/en_core_web_md-3.7.1">spaCy en_core_web_md 3.7.1</a>. The source of the 300-number vectors. The similarities were calculated from its vector table. The average for unrelated words comes from 200,000 random pairs of its 20,000 vectors. Word pairs that share spelling, such as increase and decrease, were left out because shared letters may raise their scores.</li>
+<li><a href="https://arxiv.org/abs/1908.10084">Reimers and Gurevych, 2019</a>. Describes averaging a network's outputs into one embedding per sentence and comparing sentences by cosine.</li>
+<li><a href="https://aclanthology.org/2024.eacl-long.139.pdf">Weller and others, 2024</a>. The negation benchmark. The bars show the best model of each kind that the paper tested, at 11.1% and 50.6%. Newer models may do better.</li>
+<li><a href="https://aclanthology.org/D19-1006/">Ethayarajh, 2019</a>. Explains that older embeddings gave every sense of a word one shared vector, while newer networks compute each word's vector from its whole sentence.</li>
+<li>The small model covers 70 sentences, ten for each of seven words, inside a text with 210 more sentences on other subjects. It uses eight neighbor words, two numbers per word and a fixed random start. With other random starts the whole picture turns, and the similarities settle on the same values.</li>
+<li>The model has only two subjects, so two numbers are enough to keep them apart. Real text has thousands of subjects, which is why real embeddings use hundreds of numbers or more.</li>
+</ul></details>
+</main>
+
+<script>
+const model=(()=>{
+  // Seven words to embed and eight neighbors. Every row stands for ten short sentences.
+  const words=['cold','hot','warm','cool','flu','cough','fever'];
+  const contexts=['soup','tea','bath','night','caught','nurse','pills','bed'];
+  const rows={hot:[3,3,3,1,0,0,0,0],warm:[2,2,3,3,0,0,0,0],cool:[2,3,2,3,0,0,0,0],
+    flu:[0,0,0,0,4,2,2,2],cough:[0,0,0,0,2,3,4,1],fever:[0,0,0,0,2,3,3,2]};
+  // The ten sentences that mention cold. The slider swaps them one at a time, first to last.
+  const asTemperature=['soup','night','tea','bath','night','soup','tea','bath','night','tea'];
+  const asIllness=['caught','pills','bed','nurse','caught','pills','caught','nurse','bed','pills'];
+  const coldUses=n=>asTemperature.map((c,i)=>i<n?asIllness[i]:c);
+  const counts=n=>words.map(w=>w==='cold'?contexts.map(c=>coldUses(n).filter(x=>x===c).length):rows[w].slice());
+  const rand=seed=>()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+  const dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0),len=a=>Math.sqrt(dot(a,a)),cos=(a,b)=>dot(a,b)/(len(a)*len(b)),sum=a=>a.reduce((x,y)=>x+y,0);
+  // The rest of the text: sentences on other subjects, sharing none of these words
+  const OTHER=210;
+  // Positive PMI: how many doublings above chance a pair appears together, and zero for pairs at or below chance
+  const target=N=>{const tot=sum(N.flat())+OTHER,r=N.map(sum),c=N[0].map((_,j)=>sum(N.map(x=>x[j])));return N.map((x,i)=>x.map((v,j)=>v?Math.max(0,Math.log2(v*tot/(r[i]*c[j]))):0))};
+  // Gradient descent on (word . neighbor - target)^2, two numbers per word, one nudge for every pair in each round
+  function train(M,rounds,seed,rate=.012,dim=2){
+    const r=rand(seed),mk=n=>Array.from({length:n},()=>Array.from({length:dim},()=>(r()-.5)*.8)),W=mk(M.length),C=mk(M[0].length);
+    for(let t=0;t<rounds;t++){
+      const E=M.map((m,i)=>m.map((v,j)=>v-dot(W[i],C[j])));
+      const dW=W.map((w,i)=>w.map((_,d)=>sum(C.map((c,j)=>E[i][j]*c[d])))),dC=C.map((c,j)=>c.map((_,d)=>sum(W.map((w,i)=>E[i][j]*w[d]))));
+      W.forEach((w,i)=>w.forEach((_,d)=>w[d]+=rate*dW[i][d]));C.forEach((c,j)=>c.forEach((_,d)=>c[d]+=rate*dC[j][d]));
+    }
+    return{W,C};
+  }
+  const ROUNDS=100,SEED=4;
+  const state=(n,rounds=ROUNDS,seed=SEED)=>{const N=counts(n),M=target(N),{W,C}=train(M,rounds,seed),at=w=>W[words.indexOf(w)],sim=(a,b)=>cos(at(a),at(b));
+    return{N,M,W,C,at,sim,hot:sim('cold','hot'),flu:sim('cold','flu')}};
+  return{words,contexts,counts,coldUses,target,OTHER,train,state,cos,dot,len,ROUNDS,SEED};
+})();
+
+</script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const pct=v=>Math.round(v*100)+'%';
+const T=(x,y,s,o={})=>`<text x="${x}" y="${y}" fill="${o.f||'var(--ink)'}" font-size="${o.z||14}" text-anchor="${o.a||'start'}" font-weight="${o.w?600:400}" dominant-baseline="central">${esc(s)}</text>`;
+const R=(x,y,w,h,f,s='none',rx=8)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${f}" stroke="${s}"/>`;
+const svg=(w,h,label,body)=>`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(label)}">${body}</svg>`;
+const bar=(label,v,color='var(--sky)')=>`<div class="bar"><div><span>${esc(label)}</span><b>${pct(v)}</b></div><div class="tr"><span style="width:${Math.max(0,Math.min(100,v*100))}%;background:${color}"></span></div></div>`;
+const safe=(name,f)=>{try{f()}catch(e){console.error('widget '+name,e)}};
+/* steps: [{t:title,c:caption,...}]; render(step,i) returns HTML */
+function stepper(id,steps,render){const r=$(id);let i=0;r.classList.add('stp');
+  r.innerHTML='<p class="st" aria-live="polite"></p><p class="sc"></p><div class="stage"></div><div class="nav"><button class="pv">Back</button><span class="dots" aria-hidden="true"></span><button class="nx">Next</button></div>';
+  const q=s=>r.querySelector(s),draw=()=>{const s=steps[i];q('.st').textContent=`${i+1}. ${s.t}`;q('.sc').textContent=s.c;q('.stage').innerHTML=render(s,i);q('.dots').textContent=steps.map((_,k)=>k===i?'\u25CF':'\u25CB').join('');q('.nx').textContent=i===steps.length-1?'Start again':'Next';q('.pv').disabled=!i};
+  q('.nx').onclick=()=>{i=(i+1)%steps.length;draw()};q('.pv').onclick=()=>{i=Math.max(0,i-1);draw()};draw()}
+function toggle(id,labels,cb,on=0){const r=$(id);r.innerHTML=labels.map((l,k)=>`<button aria-pressed="${k===on}">${esc(l)}</button>`).join('');
+  [...r.children].forEach((b,k)=>b.onclick=()=>{[...r.children].forEach(x=>x.setAttribute('aria-pressed',x===b));cb(k)})}
+/* one question: options is [[text, why it is right or wrong],...], right is an index */
+function ask(box,options,right,after=()=>{}){box.innerHTML='<div class="opts">'+options.map(o=>`<button>${esc(o[0])}</button>`).join('')+'</div><p class="why" aria-live="polite" hidden></p>';
+  const b=[...box.querySelectorAll('button')],w=box.querySelector('.why');
+  b.forEach((x,k)=>x.onclick=()=>{b.forEach((y,j)=>{y.disabled=true;if(j===right)y.classList.add('right')});if(k!==right)x.classList.add('wrong');w.hidden=false;w.innerHTML=`<strong class="${k===right?'yes':'no'}">${k===right?'Correct.':'Not quite.'}</strong> ${esc(options[k][1])}`+(k===right?'':` ${esc(options[right][1])}`);after(k===right)})}
+/* a Play button that calls tick(seconds since last frame) until paused, and pauses when off screen */
+function player(id,tick){const b=$(id);let on=false,last;b.textContent='Play';
+  const go=t=>{if(!on)return;tick(Math.min(.05,(t-(last??t))/1000));last=t;requestAnimationFrame(go)},set=v=>{if(on===v)return;on=v;last=undefined;b.textContent=v?'Pause':'Play';b.setAttribute('aria-pressed',v);if(v)requestAnimationFrame(go)};
+  b.onclick=()=>set(!on);const seen=new IntersectionObserver(e=>{if(!e[0].isIntersecting)set(false)});seen.observe(b);return()=>set(false)}
+/* quiz: [[question, options, right],...] */
+function quiz(id,qs){const r=$(id);r.innerHTML='<h4>Check your understanding</h4>'+qs.map((q,i)=>`<div class="qq"><p>${i+1}. ${esc(q[0])}</p><div class="qa"></div></div>`).join('')+'<p class="why" aria-live="polite"></p>';
+  let ok=0,n=0;r.querySelectorAll('.qa').forEach((b,i)=>ask(b,qs[i][1],qs[i][2],g=>{n++;ok+=g;r.lastChild.textContent=`${ok} of ${n} correct${n===qs.length?', all questions done':''}.`}))}
+safe('map',()=>{
+  const X=128,Y=200,K=80,W=360,H=246,sky=['hot','warm','cool','flu','cough','fever'];
+  const mix=$('mix'),rounds=$('rounds'),f2=v=>(Math.abs(v)<.005?0:v).toFixed(2).replace('-','\u2212');
+  /* place labels just past the arrow tips, then push overlapping ones apart */
+  function labels(tips){
+    const L=tips.map(t=>{const w=t.name.length*7.4+4,l=Math.hypot(t.x-X,t.y-Y)||1,u=[(t.x-X)/l,(t.y-Y)/l];return{...t,w,cx:t.x+u[0]*(8+w/2),cy:t.y+u[1]*14}});
+    for(let k=0;k<200;k++){let hit=false;
+      for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const a=L[i],b=L[j],ox=(a.w+b.w)/2-Math.abs(a.cx-b.cx),oy=17-Math.abs(a.cy-b.cy);
+        if(ox>0&&oy>0){hit=true;if(ox<oy*1.6){const s=(a.cx<=b.cx?-1:1)*ox/2;a.cx+=s;b.cx-=s}else{const s=(a.cy<=b.cy?-1:1)*oy/2;a.cy+=s;b.cy-=s}}}
+      /* keep labels off the arrows, by moving them outward */
+      for(const a of L)for(const t of tips)for(const q of [1,.95,.9,.85,.8,.75,.7]){const px=X+(t.x-X)*q,py=Y+(t.y-Y)*q;
+        if(Math.abs(px-a.cx)<a.w/2+3&&Math.abs(py-a.cy)<11){const l=Math.hypot(a.x-X,a.y-Y)||1;a.cx+=(a.x-X)/l*2;a.cy+=(a.y-Y)/l*2;hit=true}}
+      for(const a of L){a.cx=Math.max(a.w/2+2,Math.min(W-a.w/2-2,a.cx));a.cy=Math.max(10,Math.min(H-10,a.cy))}
+      if(!hit)break}
+    return L}
+  function draw(){
+    const n=+mix.value,r=+rounds.value,s=model.state(n,r),tips=model.words.map(w=>({name:w,x:X+s.at(w)[0]*K,y:Y-s.at(w)[1]*K}));
+    const arrow=(t,c,w)=>{const a=Math.atan2(t.y-Y,t.x-X),p=d=>`${(t.x-9*Math.cos(a+d)).toFixed(1)},${(t.y-9*Math.sin(a+d)).toFixed(1)}`;return`<line x1="${X}" y1="${Y}" x2="${t.x.toFixed(1)}" y2="${t.y.toFixed(1)}" stroke="${c}" stroke-width="${w}"/><polygon points="${t.x.toFixed(1)},${t.y.toFixed(1)} ${p(.4)} ${p(-.4)}" fill="${c}"/>`};
+    const L=labels(tips),axis=`<path d="M8 ${Y}H352M${X} 8V${H-8}" stroke="rgba(255,255,255,.16)"/>`+T(352,Y+13,'first number',{a:'end',z:12,f:'var(--mut)'})+T(X+7,13,'second number',{z:12,f:'var(--mut)'});
+    $('map').innerHTML=svg(W,H,`Seven words drawn as arrows. Similarity of cold and hot ${f2(s.hot)}, of cold and flu ${f2(s.flu)}.`,axis+arrow(tips[0],'var(--pink)',5)+tips.filter(t=>sky.includes(t.name)).map(t=>arrow(t,'var(--sky)',1.6)).join('')+L.map(l=>T(l.cx,l.cy,l.name,{a:'middle',z:14,w:l.name==='cold',f:l.name==='cold'?'var(--pink)':'var(--sky)'})).join(''));
+    $('mixv').textContent=n+' of 10';$('roundsv').textContent=r;$('shot').textContent=f2(s.hot);$('sflu').textContent=f2(s.flu);
+    const apart=s.sim('hot','flu');
+    $('now').textContent=r===0?'Every word starts as random numbers, so the directions mean nothing yet.'
+      :r<60&&apart>.6?'The nudges have pulled all seven words toward one side. The two subjects have not separated yet.'
+      :r<60?'The arrows are still being nudged, and each round brings the scores closer to the counts below.'
+      :s.hot>.94?'Cold points almost the same way as hot, its opposite, because both sit beside soup, tea, bath and night.'
+      :s.flu>.94?'Cold has left hot and joined flu. Only the sentences around it changed.'
+      :'Cold has one arrow for two meanings, so it sits between hot and flu and matches neither group closely.';
+    const rows=['cold','hot','flu'],cw=38,x0=48;
+    $('grid').innerHTML=svg(356,118,'Counts of neighbors for cold, hot and flu',model.contexts.map((c,j)=>T(x0+cw*(j+.5),10,c,{a:'middle',z:11.5,f:'var(--mut)'})).join('')+rows.map((w,i)=>{const y=22+i*32,row=s.N[model.words.indexOf(w)],c=w==='cold'?'255,92,138':'143,211,255';
+      return T(2,y+14,w,{z:14,w:w==='cold',f:`rgb(${c})`})+row.map((v,j)=>R(x0+cw*j+1,y,cw-3,28,v?`rgba(${c},${(.12+.13*v).toFixed(2)})`:'var(--code)','none',5)+(v?T(x0+cw*(j+.5),y+14.5,v,{a:'middle',z:14}):'')).join('')}).join(''));
+  }
+  let t=0;const stop=player('play',dt=>{t=Math.min(100,t+dt*18);rounds.value=Math.floor(t);draw();if(t>=100)stop()});
+  $('play').addEventListener('click',()=>{t=+rounds.value>=100?0:+rounds.value});
+  mix.oninput=draw;rounds.oninput=()=>{stop();draw()};draw();
+});
+const line=(label,v,text,color)=>`<div class="bar"><div><span>${esc(label)}</span><b>${text}</b></div><div class="tr"><span style="width:${v*100}%;background:${color}"></span></div></div>`;
+safe('real',()=>{$('real').innerHTML=[['buy and sell',.84],['buy and purchase',.70],['hot and cold',.66],['cold and flu',.35],['hot and flu',.12],['two random words, on average',.10]].map(([l,v],i)=>line(l,v,v.toFixed(2),i===5?'#6b7280':'var(--sky)')).join('')});
+safe('neg',()=>{$('neg').innerHTML=line('Best embedding model tested',.111,'11.1%','var(--sky)')+line('Guessing',.25,'25%','var(--amb)')+line('Best cross-encoder tested',.506,'50.6%','#6b7280')});
+
+}
+</script>
+<script src="../topics.js"></script>
+<script src="../assets/site.js" data-root="../"></script>
+<script src="../assets/guide.js" data-guide="how-embeddings-work"></script>
+</body>
+</html>

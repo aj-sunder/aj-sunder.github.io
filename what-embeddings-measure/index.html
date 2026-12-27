@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What embeddings measure</title>
+<meta name="claude:search" content="An interactive field guide lesson on embeddings, also called word vectors, for developers and architects. The reader makes a prediction, steps through how a word becomes a list of numbers, edits a small text to change which words count as similar, and solves a search cutoff challenge. It explains why opposites end up close together and what that does to semantic search. Black page with sky blue arrows and ranked bars.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#000;--pnl:#111317;--pnl2:#1b1f25;--ink:#f2f4f7;--mut:#a7afba;--sky:#8fd3ff;--pink:#ff5c8a;--amb:#ffd66b;--ln:rgba(255,255,255,.14);--code:#0b0c0f}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;background:#000}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 "Hanken Grotesk",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+h1,h2,h3,h4{line-height:1.12;margin:1.6em 0 .5em;font-weight:600}
+h1{font-size:clamp(38px,6vw,60px);font-weight:300;margin:0}h2{font-size:clamp(27px,4vw,38px);font-weight:300}h3{font-size:22px}h4{font-size:18px;color:var(--sky)}
+p,li{max-width:70ch}a{color:var(--sky)}strong{color:#fff;font-weight:600}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.88em;background:var(--pnl2);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+button{font:inherit;font-size:15px;color:var(--ink);background:var(--pnl2);border:1px solid var(--ln);border-radius:8px;min-height:44px;padding:0 16px;cursor:pointer}
+button:not(:disabled):hover{border-color:var(--sky)}button:disabled{cursor:default}button[aria-pressed=true]{background:var(--sky);color:#000;border-color:var(--sky)}
+:is(button,input,summary,a):focus-visible{outline:2px solid var(--pink);outline-offset:2px}
+input[type=range]{width:100%;accent-color:var(--pink);min-height:44px;margin:0}
+.hero{padding:clamp(28px,5vw,64px) max(5vw,16px) 24px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(20px,4vw,56px);align-items:center;max-width:1240px;margin:0 auto}
+.kick{color:var(--sky);font-size:16px;margin:0 0 12px}.lede{font-size:19px;color:var(--mut);margin:18px 0 0}
+@media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr)}}
+main{max-width:1240px;margin:0 auto;padding:0 max(5vw,16px) 48px}
+main>section{border-top:1px solid var(--ln);margin-top:40px;padding-top:8px}
+svg{width:100%;height:auto;display:block}
+.fig,.pred,.try,.key,.quiz,.goal,.src{border:1px solid var(--ln);border-radius:14px;padding:16px clamp(14px,2.5vw,24px);margin:24px 0;max-width:920px}
+.fig{background:var(--pnl)}.fig svg{max-width:560px}:is(.fig,.pred,.try,.key,.quiz,.goal)>:last-child{margin-bottom:0}.fc{color:var(--mut);font-size:14px;margin:12px 0 0}
+.pred{background:rgba(255,214,107,.08);border-color:rgba(255,214,107,.35)}.pred b,.goal h4{color:var(--amb)}.pred b{display:block;font-size:14px}
+.goal{background:rgba(255,214,107,.08);border-color:rgba(255,214,107,.35)}
+.try{background:rgba(143,211,255,.07);border-color:rgba(143,211,255,.3)}.key{background:var(--pnl2)}
+:is(.try,.key,.quiz,.goal) h4{margin:0 0 6px}.key ul{margin:0;padding-left:20px}
+.opts{display:grid;gap:8px}.opts button{text-align:left;padding:10px 14px;line-height:1.45}
+.opts .right{border-color:var(--sky);background:rgba(143,211,255,.15)}.opts .wrong{border-color:var(--pink);background:rgba(255,92,138,.12)}
+.why{color:var(--mut);font-size:15px;margin:10px 0 0}.yes{color:var(--sky)}.no{color:var(--pink)}
+.quiz h4{color:var(--pink)}.qq{padding:14px 0;border-top:1px solid var(--ln)}.qq p{margin:0 0 10px}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:8px 24px;margin:0 0 14px}.ctl label{font-size:14px;color:var(--mut);display:block}.ctl b{color:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:12px 0}.stat{background:var(--pnl2);border-radius:10px;padding:10px 14px}.stat span{display:block;font-size:13px;color:var(--mut)}.stat b{font-size:24px}
+.bar{margin:10px 0}.bar div:first-child{display:flex;justify-content:space-between;gap:12px;font-size:14px;color:var(--mut)}.bar b{color:var(--ink);flex:none}.bar .tr{background:var(--code);border-radius:6px;height:20px;overflow:hidden}.bar .tr span{height:20px;display:block;transition:width .2s}
+.stp .nav{display:flex;align-items:center;gap:10px;margin-top:14px}.stp .dots{flex:1;text-align:center;color:var(--mut);letter-spacing:3px;font-size:13px}.stp .st{font-weight:600;margin:0 0 2px}.stp .sc{color:var(--mut);margin:0 0 14px;min-height:5.1em}
+.tw{overflow-x:auto;max-width:920px;margin:20px 0}table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--ln);vertical-align:top}th{color:var(--sky)}
+.src summary{cursor:pointer;min-height:44px;padding:8px 0;color:var(--sky);font-weight:600}.src li{margin:8px 0;font-size:15px}
+footer{border-top:1px solid var(--ln);padding:24px max(5vw,16px) 48px;max-width:1240px;margin:0 auto;color:var(--mut);font-size:15px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<nav class="fgbar" aria-label="Site" style="display:flex;gap:24px;background:#000;font:600 15px 'Hanken Grotesk',system-ui,sans-serif;padding:14px max(5vw,16px)"><a href="../index.html" style="color:#f2f4f7;text-decoration:none;margin-inline-end:auto">Systems Field Guide</a><a href="../lessons.html" style="color:#a7afba;text-decoration:none">All lessons</a></nav>
+<header class="hero">
+<div><p class="kick">Systems field guide</p><h1>What embeddings measure</h1>
+<p class="lede">An embedding turns a word or a passage into a list of numbers, so that software can find things that are alike. This lesson shows where the numbers come from, and what being close together does and does not tell you.</p></div>
+<div><div id="hero"></div><p class="fc">Seven words start as random arrows and settle into two groups as a small model reads text about them.</p></div>
+</header>
+<main>
+<section>
+<h2>Make a prediction</h2>
+<p>Suppose a program has read a large amount of ordinary writing and placed every word on a kind of map, so that similar words sit near each other. Nobody gave it a dictionary. It had only the text.</p>
+<div class="pred"><b>Before you read on</b><p>In a published set of embeddings, which of these words sits closest to <strong>buy</strong>?</p><div id="guess"></div></div>
+</section>
+
+<section>
+<h2>From text to numbers</h2>
+<p>An <strong>embedding</strong> is a list of numbers that stands for a word. Real ones hold hundreds of numbers. The model in this lesson uses two, because two numbers can be drawn as an arrow. Follow the word cold from a handful of sentences to its finished arrow.</p>
+<div class="fig"><div id="steps"></div><p class="fc">The counts were chosen for illustration. Everything after them is calculated.</p></div>
+<p>The idea behind this is called the <strong>distributional hypothesis</strong>, which says that words found in similar surroundings tend to have similar meanings. It has guided the study of language since the 1950s, and it works well enough that a program can group words sensibly without being told what any of them mean.</p>
+</section>
+
+<section>
+<h2>Change the text, change the meaning</h2>
+<p>A search tool works by ranking. It takes the embedding of what you typed, compares it with everything it has stored, and lists the closest matches first. The figure below does this for the word cold. You control the text that the model learned from.</p>
+<p>Some sentences suit both cold and hot, such as those about tea, a bath or a night outdoors. Others suit only one of them, because snow goes with cold and flames go with hot. Move the first slider to change how common the second kind is, and watch the ranking.</p>
+<div class="fig">
+<div id="strip"></div>
+<style>#simnow{margin:12px 0 8px;min-height:3.4em}@media(max-width:600px){#simnow,#hint{min-height:6.8em}}</style>
+<p id="simnow" aria-live="polite"></p>
+<div class="ctl">
+<div><label for="own">Sentences that suit only one of them: <b id="ownv"></b></label><input id="own" type="range" min="0" max="10" step="1" value="1"></div>
+<div><label for="dims">Numbers per word: <b id="dimsv"></b></label><input id="dims" type="range" min="1" max="6" step="1" value="6"></div>
+</div>
+<p class="fc" style="margin:0">Words ranked by similarity to cold</p>
+<div id="rank"></div>
+<p class="fc">Similarity is the cosine of the angle between two lists of numbers. It is 1 when they point the same way and 0 when they are at right angles. A value below 0 means that they lean away from each other. The text is made up for illustration, and the rankings are calculated from it.</p>
+</div>
+<p>The second slider controls how much room each word has. When the list is very short, words that the text keeps apart are forced onto the same spot. Longer lists can keep finer distinctions.</p>
+</section>
+
+<section>
+<h2>Pick a cutoff that works</h2>
+<p>Search tools often drop weak matches with a <strong>cutoff</strong>, which is a minimum similarity that a result must reach. It seems natural to fix bad results by raising it. Try that here first.</p>
+<div class="goal"><h4>Challenge</h4>
+<p>Someone searches for cold. Return chilly and cool, and leave out hot and glacier. Every one of the four must be at least 0.10 away from the cutoff, so that a small change in the text does not break the search.</p>
+<div class="ctl">
+<div><label for="gown">Sentences that suit only one of them: <b id="gownv"></b></label><input id="gown" type="range" min="0" max="10" step="1" value="1"></div>
+<div><label for="cut">Cutoff: <b id="cutv"></b></label><input id="cut" type="range" min="0.1" max="0.95" step="0.05" value="0.5"></div>
+</div>
+<div id="gpic"></div>
+<p id="hint" aria-live="polite" style="margin-top:12px"></p>
+</div>
+</section>
+
+<section>
+<h2>Why opposites end up close</h2>
+<p>Hot and cold describe the same things. Either word fits the gap in "a ___ bath" or "a ___ cup of tea", so a model that learns from the words around the gap sees two words with nearly the same surroundings. The one fact that separates them, that they disagree, is rarely written down beside them.</p>
+<p>The same pattern appears in published embeddings that hold 300 numbers per word and were trained on web pages, Wikipedia, subtitles and news.</p>
+<div id="real" style="max-width:560px"></div>
+<p>Two effects show up here. Buy is closer to its opposite than to purchase, which means the same thing. Cold is also fairly close to flu while hot is not, most likely because cold is also the name of an illness. With one list of numbers per word, both senses have to share it.</p>
+<p>Newer models ease the second problem. They read a whole sentence and compute each word's numbers from everything around it, so cold gets different numbers in "a cold bath" and "caught a cold". The results are then averaged or otherwise combined into one embedding for the passage. Passages that say opposite things can still use nearly the same words, and that is where search goes wrong.</p>
+<h3>What it does to search</h3>
+<p>One benchmark measures this directly. It takes two documents that differ mainly in a negation and writes a question that suits each one. A model gets credit only when it ranks the right document first for both questions, so guessing earns 25%.</p>
+<div id="neg" style="max-width:560px"></div>
+<p>The embedding models scored below guessing because they tended to prefer the same document for both questions. A <strong>cross-encoder</strong> did better. It reads the question and one document together, which lets it notice the word not. That care costs time. In one published comparison, finding the most similar pair among 10,000 sentences took about 65 hours when every pair was read together, and about 5 seconds with embeddings. Search systems therefore use both. Embeddings fetch a short list, and a cross-encoder puts it in order.</p>
+</section>
+
+<section>
+<h2>What to do in a real system</h2>
+<div class="tw"><table>
+<tr><th>What you see</th><th>Why it happens</th><th>What helps</th></tr>
+<tr><td>A search returns a page that says the opposite.</td><td>The two pages share almost all their words.</td><td>Reorder the top results with a model that reads the question and page together. Keep a test set of contradicting pairs.</td></tr>
+<tr><td>Terms that mean the same in your field score low.</td><td>The general text the model learned from rarely used them in the same way.</td><td>Continue training on pairs marked as alike and pairs marked as different.</td></tr>
+<tr><td>No cutoff separates good results from bad ones.</td><td>A wrong match outranks a right one, so the order itself is wrong.</td><td>Fix the ranking first, then choose the cutoff.</td></tr>
+<tr><td>Results turn to nonsense after a model change.</td><td>Old and new embeddings use different maps.</td><td>Embed everything again with the new model, then choose the cutoff again.</td></tr>
+</table></div>
+<p>The last row deserves an example. When the two-number model in this lesson is trained again from a different random start, its similarities come out the same, but the arrow for cold turns by <b id="turn"></b> degrees. A number in an embedding means nothing by itself. It has meaning only beside other numbers from the same model.</p>
+<div class="try"><h4>Try it yourself</h4>
+<p>Pick any tool that searches by meaning, such as a notes app, a help center or an embedding service you can call. Give it three sentences: a statement, the same statement in completely different words, and the original with not added. Search for the statement and see which of the other two comes first. If the contradiction wins, you have found the limit described here in a tool you use.</p></div>
+</section>
+
+<section>
+<h2>What to remember</h2>
+<div class="key"><h4>Key ideas</h4><ul>
+<li>An embedding places a word by the words around it, so closeness means being used in similar surroundings.</li>
+<li>Opposites share their surroundings. A high similarity shows that two texts are about the same thing, and they may still disagree.</li>
+<li>A cutoff can only separate what the ranking has already put in the right order. When the order is wrong, change the training or add a step that reads the text.</li>
+</ul></div>
+<div class="quiz" id="quiz"></div>
+<details class="src"><summary>Sources and assumptions</summary><ul>
+<li><a href="https://web.stanford.edu/~jurafsky/slp3/old_aug25/5.pdf">Jurafsky and Martin, Speech and Language Processing, chapter on embeddings</a>. The distributional hypothesis and its history, cosine similarity, and typical embedding lengths of about 50 to 1,000 numbers.</li>
+<li><a href="https://arxiv.org/abs/1310.4546">Mikolov and others, 2013</a>. Trains word embeddings by raising the score of word pairs seen together and lowering the score of randomly drawn pairs.</li>
+<li><a href="https://proceedings.neurips.cc/paper/2014/hash/b78666971ceae55a8e87efb7cbfd9ad4-Abstract.html">Levy and Goldberg, 2014</a>. Shows that this training implicitly factorizes a table of how far each pair exceeds chance, called pointwise mutual information. The models on this page fit the positive part of that table directly, which is a simplification.</li>
+<li><a href="https://arxiv.org/abs/1603.00892">Mrk&scaron;i&#263; and others, 2016</a>. Explains that opposites such as east and west appear in nearly the same surroundings and receive similar embeddings, and corrects this by pushing listed opposites apart and pulling synonyms together.</li>
+<li><a href="https://aclanthology.org/D19-1006/">Ethayarajh, 2019</a>. Contrasts older embeddings, where every sense of a word shares one vector, with models that compute vectors from the whole sentence.</li>
+<li><a href="https://arxiv.org/abs/1908.10084">Reimers and Gurevych, 2019</a>. Averages a network's outputs into one embedding per sentence, compares sentences by cosine, and trains on examples marked as closer or further apart. Also the source of the 65 hours and 5 seconds.</li>
+<li><a href="https://aclanthology.org/2024.eacl-long.139.pdf">Weller and others, 2024</a>. The negation benchmark. The bars show the best model of each kind that the paper tested. Newer models may do better.</li>
+<li><a href="https://github.com/explosion/spacy-models/releases/tag/en_core_web_md-3.7.1">spaCy en_core_web_md 3.7.1</a>. The published embeddings. The similarities were calculated from its table of 20,000 vectors, and the average for random words comes from 200,000 random pairs. Pairs with shared spelling, such as increase and decrease, were left out because shared letters may raise their scores.</li>
+<li>The step-through uses 70 sentences about seven words inside a text with 210 other sentences. With only two subjects, two numbers per word are enough.</li>
+<li>The simulator and the challenge use 100 sentences for each of seven words and 2,100 others. The first slider changes the sentences of cold and hot only. Each result is the best possible fit for its number of values per word, and the challenge uses six.</li>
+<li>Real training changes the text by adding labeled pairs instead of rewriting sentences. The sliders show the effect and leave out that method.</li>
+</ul></details>
+</section>
+</main>
+<footer>Systems field guide. The simulators run entirely in this page.</footer>
+
+<script>
+const model=(()=>{
+  const sum=a=>a.reduce((x,y)=>x+y,0),dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0),len=a=>Math.sqrt(dot(a,a)),cos=(a,b)=>dot(a,b)/(len(a)*len(b)||1);
+  // Positive PMI. other is the number of sentences in the text that contain none of these words
+  const target=(N,other)=>{const tot=sum(N.flat())+other,r=N.map(sum),c=N[0].map((_,j)=>sum(N.map(x=>x[j])));return N.map((x,i)=>x.map((v,j)=>v?Math.max(0,Math.log2(v*tot/(r[i]*c[j]))):0))};
+  // Eigenvectors of a symmetric matrix by Jacobi rotations, largest first
+  function eig(S){const n=S.length,A=S.map(r=>r.slice()),V=A.map((_,i)=>A.map((_,j)=>+(i===j)));
+    for(let sweep=0;sweep<40;sweep++)for(let p=0;p<n;p++)for(let q=p+1;q<n;q++){if(Math.abs(A[p][q])<1e-13)continue;
+      const th=.5*Math.atan2(2*A[p][q],A[q][q]-A[p][p]),c=Math.cos(th),s=Math.sin(th);
+      for(let k=0;k<n;k++){const a=A[k][p],b=A[k][q];A[k][p]=c*a-s*b;A[k][q]=s*a+c*b}
+      for(let k=0;k<n;k++){const a=A[p][k],b=A[q][k];A[p][k]=c*a-s*b;A[q][k]=s*a+c*b}
+      for(let k=0;k<n;k++){const a=V[k][p],b=V[k][q];V[k][p]=c*a-s*b;V[k][q]=s*a+c*b}}
+    return A.map((_,i)=>({e:Math.max(0,A[i][i]),v:V.map(r=>r[i])})).sort((a,b)=>b.e-a.e)}
+  // Best vectors of length dim for table M
+  const embed=(M,dim)=>{const E=eig(M.map(a=>M.map(b=>dot(a,b)))).slice(0,dim);return M.map((_,i)=>E.map(({e,v})=>v[i]*e**.25))};
+
+  // The step-through's text: seven words, two subjects, two numbers per word, trained by repeated nudges
+    const tiny=(()=>{
+    // Seven words to embed and eight neighbors. Every row stands for ten short sentences.
+    const words=['cold','hot','warm','cool','flu','cough','fever'];
+    const contexts=['soup','tea','bath','night','caught','nurse','pills','bed'];
+    const rows={hot:[3,3,3,1,0,0,0,0],warm:[2,2,3,3,0,0,0,0],cool:[2,3,2,3,0,0,0,0],
+      flu:[0,0,0,0,4,2,2,2],cough:[0,0,0,0,2,3,4,1],fever:[0,0,0,0,2,3,3,2]};
+    // The ten sentences that mention cold. The slider swaps them one at a time, first to last.
+    const asTemperature=['soup','night','tea','bath','night','soup','tea','bath','night','tea'];
+    const asIllness=['caught','pills','bed','nurse','caught','pills','caught','nurse','bed','pills'];
+    const coldUses=n=>asTemperature.map((c,i)=>i<n?asIllness[i]:c);
+    const counts=n=>words.map(w=>w==='cold'?contexts.map(c=>coldUses(n).filter(x=>x===c).length):rows[w].slice());
+    const rand=seed=>()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+    const dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0),len=a=>Math.sqrt(dot(a,a)),cos=(a,b)=>dot(a,b)/(len(a)*len(b)),sum=a=>a.reduce((x,y)=>x+y,0);
+    // The rest of the text: sentences on other subjects, sharing none of these words
+    const OTHER=210;
+    // Positive PMI: how many doublings above chance a pair appears together, and zero for pairs at or below chance
+    const target=N=>{const tot=sum(N.flat())+OTHER,r=N.map(sum),c=N[0].map((_,j)=>sum(N.map(x=>x[j])));return N.map((x,i)=>x.map((v,j)=>v?Math.max(0,Math.log2(v*tot/(r[i]*c[j]))):0))};
+    // Gradient descent on (word . neighbor - target)^2, two numbers per word, one nudge for every pair in each round
+    function train(M,rounds,seed,rate=.012,dim=2){
+      const r=rand(seed),mk=n=>Array.from({length:n},()=>Array.from({length:dim},()=>(r()-.5)*.8)),W=mk(M.length),C=mk(M[0].length);
+      for(let t=0;t<rounds;t++){
+        const E=M.map((m,i)=>m.map((v,j)=>v-dot(W[i],C[j])));
+        const dW=W.map((w,i)=>w.map((_,d)=>sum(C.map((c,j)=>E[i][j]*c[d])))),dC=C.map((c,j)=>c.map((_,d)=>sum(W.map((w,i)=>E[i][j]*w[d]))));
+        W.forEach((w,i)=>w.forEach((_,d)=>w[d]+=rate*dW[i][d]));C.forEach((c,j)=>c.forEach((_,d)=>c[d]+=rate*dC[j][d]));
+      }
+      return{W,C};
+    }
+    const ROUNDS=100,SEED=4;
+    const angle=v=>Math.atan2(v[1],v[0])*180/Math.PI;
+    const state=(n,rounds=ROUNDS,seed=SEED)=>{const N=counts(n),M=target(N),{W,C}=train(M,rounds,seed),at=w=>W[words.indexOf(w)],sim=(a,b)=>cos(at(a),at(b));
+      return{N,M,W,C,at,sim,hot:sim('cold','hot'),flu:sim('cold','flu')}};
+    const gapTo=s=>{const g=Math.abs(angle(state(0).at('cold'))-angle(state(0,ROUNDS,s).at('cold')))%360;return Math.round(Math.min(g,360-g))},turn=gapTo(1);
+    return{turn,words,contexts,counts,coldUses,target,OTHER,train,state,cos,dot,len,ROUNDS,SEED};
+  })();
+
+  // The simulator's text
+  const words=['cold','hot','chilly','cool','glacier','oven','truck'];
+  const contexts=['tea','bath','night','soup','ice','snow','frost','winter','flame','burn','steam','cook','road','wheel','fuel','driver'];
+  // Every word has 100 sentences. Each group's share is split over its four neighbors, a little differently for each word
+  const share=[.30,.27,.23,.20],spread=(n,k)=>[0,1,2,3].map(i=>n*share[(i+k)%4]);
+  // d is how many tenths of the cold and hot sentences use a neighbor that fits only one of the two
+  const counts=d=>{const row=(shared,ice,heat,road,k)=>[...spread(shared,k),...spread(ice,k),...spread(heat,k),...spread(road,k)];
+    return[row(100-10*d,10*d,0,0,0),row(100-10*d,0,10*d,0,1),row(50,50,0,0,2),row(80,20,0,0,3),row(0,100,0,0,1),row(0,0,100,0,2),row(0,0,0,100,0)]};
+  const OTHER=2100;
+  const sims=(d,dim=6)=>{const W=embed(target(counts(d),OTHER),dim);return words.slice(1).map((w,i)=>[w,cos(W[0],W[i+1])])};
+  // The challenge: chilly and cool above the cutoff, hot and glacier below it, all at least .10 clear
+  const judge=(d,cut)=>{const s=Object.fromEntries(sims(d)),want=['chilly','cool'],avoid=['hot','glacier'],low=want.reduce((a,b)=>s[a]<s[b]?a:b),high=avoid.reduce((a,b)=>s[a]>s[b]?a:b),gap=s[low]-s[high];
+    return{s,low,high,gap,sorted:gap>0,right:s[low]>=cut&&s[high]<cut,won:s[low]-cut>=.1&&cut-s[high]>=.1}};
+  return{tiny,sum,dot,len,cos,target,eig,embed,words,contexts,counts,sims,judge,OTHER};
+})();
+
+</script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const pct=v=>Math.round(v*100)+'%';
+const T=(x,y,s,o={})=>`<text x="${x}" y="${y}" fill="${o.f||'var(--ink)'}" font-size="${o.z||14}" text-anchor="${o.a||'start'}" font-weight="${o.w?600:400}" dominant-baseline="central">${esc(s)}</text>`;
+const R=(x,y,w,h,f,s='none',rx=8)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${f}" stroke="${s}"/>`;
+const svg=(w,h,label,body)=>`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(label)}">${body}</svg>`;
+const bar=(label,v,color='var(--sky)')=>`<div class="bar"><div><span>${esc(label)}</span><b>${pct(v)}</b></div><div class="tr"><span style="width:${Math.max(0,Math.min(100,v*100))}%;background:${color}"></span></div></div>`;
+const safe=(name,f)=>{try{f()}catch(e){console.error('widget '+name,e)}};
+/* steps: [{t:title,c:caption,...}]; render(step,i) returns HTML */
+function stepper(id,steps,render){const r=$(id);let i=0;r.classList.add('stp');
+  r.innerHTML='<p class="st" aria-live="polite"></p><p class="sc"></p><div class="stage"></div><div class="nav"><button class="pv">Back</button><span class="dots" aria-hidden="true"></span><button class="nx">Next</button></div>';
+  const q=s=>r.querySelector(s),draw=()=>{const s=steps[i];q('.st').textContent=`${i+1}. ${s.t}`;q('.sc').textContent=s.c;q('.stage').innerHTML=render(s,i);q('.dots').textContent=steps.map((_,k)=>k===i?'\u25CF':'\u25CB').join('');q('.nx').textContent=i===steps.length-1?'Start again':'Next';q('.pv').disabled=!i};
+  q('.nx').onclick=()=>{i=(i+1)%steps.length;draw()};q('.pv').onclick=()=>{i=Math.max(0,i-1);draw()};draw()}
+function toggle(id,labels,cb,on=0){const r=$(id);r.innerHTML=labels.map((l,k)=>`<button aria-pressed="${k===on}">${esc(l)}</button>`).join('');
+  [...r.children].forEach((b,k)=>b.onclick=()=>{[...r.children].forEach(x=>x.setAttribute('aria-pressed',x===b));cb(k)})}
+/* one question: options is [[text, why it is right or wrong],...], right is an index */
+function ask(box,options,right,after=()=>{}){box.innerHTML='<div class="opts">'+options.map(o=>`<button>${esc(o[0])}</button>`).join('')+'</div><p class="why" aria-live="polite" hidden></p>';
+  const b=[...box.querySelectorAll('button')],w=box.querySelector('.why');
+  b.forEach((x,k)=>x.onclick=()=>{b.forEach((y,j)=>{y.disabled=true;if(j===right)y.classList.add('right')});if(k!==right)x.classList.add('wrong');w.hidden=false;w.innerHTML=`<strong class="${k===right?'yes':'no'}">${k===right?'Correct.':'Not quite.'}</strong> ${esc(options[k][1])}`+(k===right?'':` ${esc(options[right][1])}`);after(k===right)})}
+/* quiz: [[question, options, right],...] */
+function quiz(id,qs){const r=$(id);r.innerHTML='<h4>Check your understanding</h4>'+qs.map((q,i)=>`<div class="qq"><p>${i+1}. ${esc(q[0])}</p><div class="qa"></div></div>`).join('')+'<p class="why" aria-live="polite"></p>';
+  let ok=0,n=0;r.querySelectorAll('.qa').forEach((b,i)=>ask(b,qs[i][1],qs[i][2],g=>{n++;ok+=g;r.lastChild.textContent=`${ok} of ${n} correct${n===qs.length?', all questions done':''}.`}))}
+const tiny=model.tiny,f2=v=>(Math.abs(v)<.005?0:v).toFixed(2).replace('-','\u2212');
+const line=(label,v,text,color)=>`<div class="bar"><div><span>${esc(label)}</span><b>${text}</b></div><div class="tr"><span style="width:${Math.max(0,Math.min(100,v*100))}%;background:${color}"></span></div></div>`;
+/* arrows for the two-number model, with labels kept off each other and off the arrows */
+function arrows(s,label,show=tiny.words){
+  const X=128,Y=200,K=80,W=360,H=246,tips=tiny.words.map(w=>({name:w,x:X+s.at(w)[0]*K,y:Y-s.at(w)[1]*K}));
+  const L=tips.filter(t=>show.includes(t.name)).map(t=>{const w=t.name.length*7.4+4,l=Math.hypot(t.x-X,t.y-Y)||1;return{...t,w,cx:t.x+(t.x-X)/l*(8+w/2),cy:t.y+(t.y-Y)/l*14}});
+  for(let k=0;k<200;k++){let hit=false;
+    for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const a=L[i],b=L[j],ox=(a.w+b.w)/2-Math.abs(a.cx-b.cx),oy=17-Math.abs(a.cy-b.cy);
+      if(ox>0&&oy>0){hit=true;if(ox<oy*1.6){const m=(a.cx<=b.cx?-1:1)*ox/2;a.cx+=m;b.cx-=m}else{const m=(a.cy<=b.cy?-1:1)*oy/2;a.cy+=m;b.cy-=m}}}
+    for(const a of L)for(const t of tips)for(const q of [1,.95,.9,.85,.8,.75,.7]){const px=X+(t.x-X)*q,py=Y+(t.y-Y)*q;
+      if(Math.abs(px-a.cx)<a.w/2+3&&Math.abs(py-a.cy)<11){const l=Math.hypot(a.x-X,a.y-Y)||1;a.cx+=(a.x-X)/l*2;a.cy+=(a.y-Y)/l*2;hit=true}}
+    for(const a of L){a.cx=Math.max(a.w/2+2,Math.min(W-a.w/2-2,a.cx));a.cy=Math.max(10,Math.min(H-10,a.cy))}
+    if(!hit)break}
+  const one=(t,c,w)=>{const a=Math.atan2(t.y-Y,t.x-X),p=d=>`${(t.x-9*Math.cos(a+d)).toFixed(1)},${(t.y-9*Math.sin(a+d)).toFixed(1)}`;return`<line x1="${X}" y1="${Y}" x2="${t.x.toFixed(1)}" y2="${t.y.toFixed(1)}" stroke="${c}" stroke-width="${w}"/><polygon points="${t.x.toFixed(1)},${t.y.toFixed(1)} ${p(.4)} ${p(-.4)}" fill="${c}"/>`};
+  return svg(W,H,label,`<path d="M8 ${Y}H352M${X} 8V${H-8}" stroke="rgba(255,255,255,.16)"/>`+T(352,Y+14,'first number',{a:'end',z:12,f:'var(--mut)'})+T(X+7,13,'second number',{z:12,f:'var(--mut)'})
+    +one(tips[0],'var(--pink)',5)+tips.slice(1).map(t=>one(t,'var(--sky)',1.6)).join('')+L.map(l=>T(l.cx,l.cy,l.name,{a:'middle',z:14,w:l.name==='cold',f:l.name==='cold'?'var(--pink)':'var(--sky)'})).join(''))}
+
+safe('hero',()=>{
+  const box=$('hero'),frames=Array.from({length:101},(_,r)=>tiny.state(0,r)),draw=r=>{box.innerHTML=arrows(frames[r],'Seven word arrows settling into a group with cold and hot and a group with flu',['cold','hot','flu'])};
+  draw(100);if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  let t0=null,shown=100,on=false;const tick=t=>{if(!on)return;t0??=t;const r=Math.min(100,Math.floor((t-t0)%9000/50));if(r!==shown)draw(shown=r);requestAnimationFrame(tick)};
+  const see=new IntersectionObserver(e=>{const v=e[0].isIntersecting;if(v&&!on){on=true;requestAnimationFrame(tick)}else if(!v)on=false});see.observe(box)});
+
+safe('guess',()=>ask($('guess'),[
+  ['Purchase, which means the same thing','Purchase comes second, with a similarity of 0.70.'],
+  ['Acquire, a more formal way to say it','Acquire is a synonym too, and it scores only 0.55.'],
+  ['Sell, which means the opposite','Sell scores 0.84, higher than either synonym. The rest of this lesson explains why.'],
+  ['Shop, the place where it happens','Shop is related to buying, and it scores 0.47.']],2));
+
+safe('steps',()=>{
+  const s0=tiny.state(0),N=s0.N,ex=[['Pour the ','cold',' ','tea','.'],['Pour the ','hot',' ','tea','.'],['It was a ','cold',' ','night','.'],['It was a ','hot',' ','night','.'],['She ','caught',' the ','flu','.']];
+  const grid=()=>{const cw=38,x0=48;return svg(356,118,'How often cold, hot and flu appear beside eight other words',tiny.contexts.map((c,j)=>T(x0+cw*(j+.5),10,c,{a:'middle',z:11.5,f:'var(--mut)'})).join('')+['cold','hot','flu'].map((w,i)=>{const y=22+i*32,c=w==='cold'?'255,92,138':'143,211,255';return T(2,y+14,w,{z:14,w:w==='cold',f:`rgb(${c})`})+N[tiny.words.indexOf(w)].map((v,j)=>R(x0+cw*j+1,y,cw-3,28,v?`rgba(${c},${(.12+.13*v).toFixed(2)})`:'var(--code)','none',5)+(v?T(x0+cw*(j+.5),y+14.5,v,{a:'middle',z:14}):'')).join('')}).join(''))};
+  stepper('steps',[
+    {t:'Read the text',c:'The program looks at which words appear near each other. Notice that cold and hot fit into the same sentences.',v:'text'},
+    {t:'Count the neighbors',c:'Each row counts, over ten sentences, how often a word appears beside each neighbor. The rows for cold and hot look alike, and the row for flu does not.',v:'grid'},
+    {t:'Compare with chance',c:'A raw count can mislead, because common words appear beside everything. If words were scattered at random, cold and tea would meet 0.39 times in this text. They meet 3 times, so the pair earns a high score.',v:'chance'},
+    {t:'Start from random numbers',c:'Every word receives two random numbers. The arrows point anywhere, and they carry no meaning yet.',v:0},
+    {t:'Nudge',c:'Each round compares the arrows with the scores and moves every arrow a little to reduce the error. Partway through, the words have started to move together.',v:25},
+    {t:'Settle',c:'After 100 rounds the arrows fit the scores and stop moving. Cold lies on top of hot, and the illness words have formed a group of their own.',v:100},
+    {t:'Compare the arrows',c:'The angle between two arrows gives their similarity. Cold and hot are as similar as two words can be here, although one is the opposite of the other.',v:'cos'}
+  ],s=>s.v==='text'?'<div style="font-size:19px;line-height:2">'+ex.map(e=>'<div>'+e.map(p=>p==='cold'?'<b style="color:var(--pink)">cold</b>':p==='hot'||p==='flu'?`<b style="color:var(--sky)">${p}</b>`:['tea','night','caught'].includes(p)?`<span style="border-bottom:2px solid var(--mut)">${p}</span>`:esc(p)).join('')+'</div>').join('')+'</div>'
+    :s.v==='grid'?grid()
+    :s.v==='chance'?line('Expected by chance',.393/3,'0.39','#6b7280')+line('Seen in the text',1,'3','var(--pink)')
+    :s.v==='cos'?line('cold and hot',s0.hot,f2(s0.hot),'var(--pink)')+line('cold and flu',s0.flu,f2(s0.flu),'var(--pink)')
+    :arrows(tiny.state(0,s.v),'Seven word arrows after '+s.v+' rounds'))});
+
+const tone=w=>w==='hot'?'var(--amb)':w==='chilly'||w==='cool'?'var(--sky)':'#6b7280';
+safe('sim',()=>{
+  const own=$('own'),dims=$('dims');
+  const draw=()=>{const d=+own.value,k=+dims.value,r=model.sims(d,k),s=Object.fromEntries(r),sorted=r.slice().sort((a,b)=>b[1]-a[1]);
+    $('ownv').textContent=d*10+'%';$('dimsv').textContent=k;
+    const row=(y,w,c,o)=>T(2,y+13,w,{z:14,w:1,f:c})+Array.from({length:10},(_,i)=>R(48+31*i,y,28,26,i<10-d?'#3a414c':o,'none',5)).join('');
+    $('strip').innerHTML=svg(360,92,`${100-d*10} percent of the sentences for cold and hot are shared kinds`,row(0,'cold','var(--pink)','var(--pink)')+row(32,'hot','var(--amb)','var(--amb)')+R(48,72,12,12,'#3a414c','none',3)+T(65,78,'suits both',{z:12,f:'var(--mut)'})+R(140,72,12,12,'var(--pink)','none',3)+R(155,72,12,12,'var(--amb)','none',3)+T(172,78,'suits only that word',{z:12,f:'var(--mut)'}));
+    $('rank').innerHTML=sorted.map(([w,v])=>line(w,v,f2(v),tone(w))).join('');
+    $('simnow').textContent=k===1?'One number can only record that a word belongs to the same broad subject, so the related words all score the same.'
+      :k<4&&s.glacier>.8?`With ${k} numbers per word, chilly, cool and glacier have nearly merged. The text tells them apart, and the list is too short to record it.`
+      :s.hot>s.chilly?'Hot ranks above chilly, although chilly is close to cold in meaning and hot is its opposite. The search sees only how words are used.'
+      :s.glacier>s.cool?'Cold now appears mostly beside snow and frost, so glacier ranks above cool. Its link to tea and baths has faded.'
+      :'Chilly and cool rank above hot. The text now contains enough sentences that fit only one of the two opposites.'};
+  own.oninput=dims.oninput=draw;draw()});
+
+safe('goal',()=>{
+  const own=$('gown'),cut=$('cut');
+  const draw=()=>{const d=+own.value,c=+cut.value,j=model.judge(d,c),W=360,x=v=>92+Math.max(0,v)*250,rows=['chilly','cool','hot','glacier'];
+    $('gownv').textContent=d*10+'%';$('cutv').textContent=c.toFixed(2);
+    $('gpic').innerHTML=svg(W,176,`Similarity to cold compared with a cutoff of ${c.toFixed(2)}`,rows.map((w,i)=>{const y=8+i*36;return T(2,y+13,w,{z:14})+R(92,y,250,26,'var(--code)','none',5)+R(92,y,Math.max(1,x(j.s[w])-92),26,tone(w),'none',5)+T(60,y+13,i<2?'\u2713':'\u2715',{z:14,f:i<2?'var(--sky)':'var(--amb)'})}).join('')
+      +R(x(c-.1),4,50,142,'rgba(255,92,138,.22)','none',0)+`<line x1="${x(c)}" y1="2" x2="${x(c)}" y2="150" stroke="var(--pink)" stroke-width="2.5"/>`+T(Math.max(130,Math.min(310,x(c))),163,'cutoff '+c.toFixed(2),{a:'middle',z:13,f:'var(--pink)'}));
+    $('hint').innerHTML=j.won?'<strong class="yes">Solved.</strong> The text had to change before any cutoff could work, and changing it too far would have lost cool.'
+      :esc(!j.sorted?(j.high==='hot'?`Hot scores higher than ${j.low}, so no cutoff can keep one and drop the other. Change the text first.`:`Glacier now scores higher than ${j.low}. Cold has lost too many of its everyday sentences, so bring some back.`)
+      :j.gap<.2?`The order is right, but only ${f2(j.gap)} separates ${j.low} from ${j.high}. A cutoff needs more room than that, so keep adjusting the text.`
+      :j.s[j.low]<c?`The text is good. The cutoff is now dropping ${j.low}, so lower it.`
+      :j.s[j.high]>=c?`The text is good. The cutoff still lets ${j.high} through, so raise it.`
+      :`The right words come back, but ${j.s[j.low]-c<.1?j.low:j.high} is inside the pink band around the cutoff. Move the cutoff a little ${j.s[j.low]-c<.1?'lower':'higher'}.`)};
+  own.oninput=cut.oninput=draw;draw()});
+
+safe('real',()=>{$('real').innerHTML=[['buy and sell',.84],['buy and purchase',.70],['cold and hot',.66],['cold and flu',.35],['hot and flu',.12],['two random words, on average',.10]].map(([l,v],i)=>line(l,v,v.toFixed(2),i===5?'#6b7280':'var(--sky)')).join('')});
+safe('neg',()=>{$('neg').innerHTML=line('Best embedding model tested',.111,'11.1%','var(--sky)')+line('Guessing',.25,'25%','#6b7280')+line('Best cross-encoder tested',.506,'50.6%','var(--sky)')});
+safe('turn',()=>{$('turn').textContent=tiny.turn});
+safe('quiz',()=>quiz('quiz',[
+  ['A help center has one page on turning an alarm on and one on turning it off. A search for how to turn it on returns the wrong page first. What is the best first step?',[
+    ['Raise the cutoff until the wrong page disappears','The wrong page ranks first, so a higher cutoff would remove the right page before it.'],
+    ['Add a step that reads the question and each top page together','The two pages use nearly the same words, so their embeddings are close. A step that reads both texts can notice the difference between on and off.'],
+    ['Store each embedding with more decimal places','Extra precision keeps the same ranking, because the two pages really are close.']],1],
+  ['In a large text, two words have opposite meanings and always appear in the same kinds of sentence. What will their similarity be?',[
+    ['High','The model sees only the surroundings, and the surroundings match.'],
+    ['Close to zero','A value near zero means that the two words have unrelated surroundings.'],
+    ['Strongly negative, because they are opposites','Nothing in the counts marks the pair as opposites, so nothing pushes them in opposite directions.']],0],
+  ['You switch to a better embedding model for new documents and leave the old embeddings in place. What happens?',[
+    ['Searches improve gradually as new documents arrive','The old documents never become comparable with the new ones, however many arrive.'],
+    ['Only the new documents need a higher cutoff','A cutoff assumes that scores share a scale, and scores across two models do not.'],
+    ['Scores between old and new embeddings carry no meaning','Each model builds its own map, so positions on one map say nothing about positions on the other. Everything has to be embedded again.']],2],
+  ['In the simulator, chilly, cool and glacier nearly merge at three numbers per word and separate at six. What does this show?',[
+    ['Longer lists always give better search','Once the list can hold every distinction in the text, more numbers add nothing.'],
+    ['A short list can lose distinctions that the text contains','The text stayed the same while the list grew, so the missing room was the cause.'],
+    ['Six numbers are enough for real language','The simulator has only four kinds of neighbor. Real text has far more, and typical word embeddings hold hundreds of numbers.']],1]]));
+
+}
+</script>
+<script src="../topics.js"></script>
+<script src="../assets/site.js" data-root="../"></script>
+<script src="../assets/guide.js" data-guide="what-embeddings-measure"></script>
+</body>
+</html>
