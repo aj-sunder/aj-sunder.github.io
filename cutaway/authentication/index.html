@@ -1,0 +1,1523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How authentication works | Cutaway</title>
+<meta name="claude:search" content="An interactive textbook on how web sign-in works: passwords and password hashing, one-time codes (HOTP, TOTP, SMS), multi-factor authentication and phishing, passkeys and WebAuthn, OAuth 2.0 with PKCE, single sign-on with OpenID Connect and SAML, and sessions. Readers compute a real TOTP code, run real passkey signatures and ID token checks in the browser, and work through challenges on password cracking time, code windows, account recovery and verification checks.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#000;--pnl:#111317;--pnl2:#1b1f25;--ink:#f2f4f7;--mut:#a7afba;--sky:#8fd3ff;--pink:#ff5c8a;--amb:#ffd66b;--ln:rgba(255,255,255,.14);--code:#0b0c0f}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;background:#000}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 "Hanken Grotesk",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+h1,h2,h3,h4{line-height:1.12;margin:1.6em 0 .5em;font-weight:600}
+h1{font-size:clamp(38px,6vw,60px);font-weight:300;margin:0}h2{font-size:clamp(27px,4vw,38px);font-weight:300}h3{font-size:22px}h4{font-size:18px;color:var(--sky)}
+p,li{max-width:70ch}a{color:var(--sky)}strong{color:#fff;font-weight:600}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.88em;background:var(--pnl2);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+button{font:inherit;font-size:15px;color:var(--ink);background:var(--pnl2);border:1px solid var(--ln);border-radius:8px;min-height:44px;padding:0 16px;cursor:pointer}
+button:not(:disabled):hover{border-color:var(--sky)}button:disabled{cursor:default}button[aria-pressed=true]{background:var(--sky);color:#000;border-color:var(--sky)}
+:is(button,input,summary,a):focus-visible{outline:2px solid var(--pink);outline-offset:2px}
+input[type=range]{width:100%;accent-color:var(--pink);min-height:44px;margin:0}
+.hero{padding:clamp(28px,5vw,64px) max(5vw,16px) 24px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(20px,4vw,56px);align-items:center;max-width:1240px;margin:0 auto}
+.kick{color:var(--sky);font-size:16px;margin:0 0 12px}.lede{font-size:19px;color:var(--mut);margin:18px 0 0}
+@media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr)}}
+main{max-width:1240px;margin:0 auto;padding:0 max(5vw,16px) 48px}
+main>section{border-top:1px solid var(--ln);margin-top:40px;padding-top:8px}
+svg{width:100%;height:auto;display:block}
+.fig,.pred,.try,.key,.quiz,.goal,.src{border:1px solid var(--ln);border-radius:14px;padding:16px clamp(14px,2.5vw,24px);margin:24px 0;max-width:920px}
+.fig{background:var(--pnl)}.fig svg{max-width:560px}:is(.fig,.pred,.try,.key,.quiz,.goal)>:last-child{margin-bottom:0}.fc{color:var(--mut);font-size:14px;margin:12px 0 0}
+.pred{background:rgba(255,214,107,.08);border-color:rgba(255,214,107,.35)}.pred b,.goal h4{color:var(--amb)}.pred b{display:block;font-size:14px}
+.goal{background:rgba(255,214,107,.08);border-color:rgba(255,214,107,.35)}
+.try{background:rgba(143,211,255,.07);border-color:rgba(143,211,255,.3)}.key{background:var(--pnl2)}
+:is(.try,.key,.quiz,.goal) h4{margin:0 0 6px}.key ul{margin:0;padding-left:20px}
+.opts{display:grid;gap:8px}.opts button{text-align:left;padding:10px 14px;line-height:1.45}
+.opts .right{border-color:var(--sky);background:rgba(143,211,255,.15)}.opts .wrong{border-color:var(--pink);background:rgba(255,92,138,.12)}
+.why{color:var(--mut);font-size:15px;margin:10px 0 0}.yes{color:var(--sky)}.no{color:var(--pink)}
+.quiz h4{color:var(--pink)}.qq{padding:14px 0;border-top:1px solid var(--ln)}.qq p{margin:0 0 10px}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:8px 24px;margin:0 0 14px}.ctl label{font-size:14px;color:var(--mut);display:block}.ctl b{color:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:12px 0}.stat{background:var(--pnl2);border-radius:10px;padding:10px 14px}.stat span{display:block;font-size:13px;color:var(--mut)}.stat b{font-size:24px}
+.bar{margin:10px 0}.bar div:first-child{display:flex;justify-content:space-between;gap:12px;font-size:14px;color:var(--mut)}.bar b{color:var(--ink);flex:none}.bar .tr{background:var(--code);border-radius:6px;height:20px;overflow:hidden}.bar .tr span{height:20px;display:block;transition:width .2s}
+.stp .nav{display:flex;align-items:center;gap:10px;margin-top:14px}.stp .dots{flex:1;text-align:center;color:var(--mut);letter-spacing:3px;font-size:13px}.stp .st{font-weight:600;margin:0 0 2px}.stp .sc{color:var(--mut);margin:0 0 14px;min-height:5.1em}
+.tw{overflow-x:auto;max-width:920px;margin:20px 0}table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--ln);vertical-align:top}th{color:var(--sky)}
+.src summary{cursor:pointer;min-height:44px;padding:8px 0;color:var(--sky);font-weight:600}.src li{margin:8px 0;font-size:15px}
+footer{border-top:1px solid var(--ln);padding:24px max(5vw,16px) 48px;max-width:1240px;margin:0 auto;color:var(--mut);font-size:15px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/guide.css">
+</head>
+<body>
+<nav class="fgbar" aria-label="Site"><a class="fgname" href="../index.html"><svg viewBox="7 3 86 100" aria-hidden="true" class="mk"><path d="M50.0 5.0 91.6 29.0 79.5 36.0 50.0 18.9 20.5 36.0 8.4 29.0Z" fill="#f2f4f7"/><path d="M8.4 29.0 20.5 36.0 20.5 70.0 50.0 87.1 50.0 101.0 8.4 77.0Z" fill="#c3cad3"/><path d="M91.6 29.0 79.5 36.0 79.5 70.0 50.0 87.1 50.0 101.0 91.6 77.0Z" fill="#8b95a1"/><path d="M50.0 53.0 79.5 70.0 50.0 87.1 20.5 70.0Z" fill="#ffd66b"/><path d="M50.0 18.9 79.5 36.0 79.5 70.0 50.0 53.0Z" fill="#ff5c8a"/><path d="M50.0 18.9 20.5 36.0 20.5 70.0 50.0 53.0Z" fill="#8fd3ff"/></svg>Cutaway</a><a href="../lessons.html">All lessons</a></nav>
+<style>
+html{scroll-padding-top:60px}
+nav.toc{position:sticky;top:0;z-index:5;background:rgba(0,0,0,.94);border-block:1px solid var(--ln);display:flex;gap:4px;padding:8px max(5vw,16px);overflow-x:auto}
+nav.toc a{flex:none;text-decoration:none;color:var(--mut);font-size:14px;padding:8px 10px;border-radius:6px}
+nav.toc a:hover{color:var(--ink);background:var(--pnl)}
+@media(max-width:900px){nav.toc{position:static}}
+.contents{max-width:1240px;margin:0 auto;padding:24px max(5vw,16px) 8px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:16px}
+.part{background:var(--pnl);border-radius:14px;padding:18px 20px}
+.part h3{margin:0 0 4px;font-size:19px;color:var(--sky)}.part p{margin:0 0 10px;color:var(--mut);font-size:15px;line-height:1.5}
+.part ol{margin:0;padding-left:24px;color:var(--mut);font-size:15px}.part li{margin:4px 0}.part a{color:var(--ink);text-decoration:none}.part a:hover{color:var(--sky)}
+.how{max-width:1240px;margin:0 auto;padding:8px max(5vw,16px) 0;color:var(--mut);font-size:16px}.how p{max-width:90ch}
+.cl{color:var(--pink);font-size:16px;margin:28px 0 0}
+main>section.ch>h2{margin-top:6px}
+h3{margin-top:1.9em}
+.pred>p{margin:4px 0 12px}
+.raw{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;line-height:1.6;white-space:pre-wrap;background:var(--code);border:1px solid var(--ln);border-radius:10px;padding:10px 12px;margin:4px 0 10px;overflow-wrap:anywhere}
+.raw .p{color:var(--pink)}.raw .s{color:var(--sky)}.raw .a{color:var(--amb)}.raw .m{color:var(--mut)}
+.lab{font-size:13px;color:var(--mut);margin:12px 0 2px}
+.chk{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr));gap:0 20px;margin:0 0 10px}
+.chk label{display:flex;gap:10px;align-items:center;min-height:44px;font-size:15px;line-height:1.35;cursor:pointer}
+.chk input{width:20px;height:20px;accent-color:var(--pink);flex:none;margin:0}
+.grp{font-size:13px;color:var(--mut);margin:10px 0 0}
+.ck{display:grid;grid-template-columns:58px minmax(0,1fr);gap:12px;padding:9px 0;border-top:1px solid var(--ln);font-size:15px;line-height:1.5}
+.ck>b{font-size:13px;font-weight:600;border-radius:6px;text-align:center;align-self:start;padding:2px 0;margin-top:1px}
+.ck.ok>b{background:rgba(143,211,255,.16);color:var(--sky)}.ck.bad>b{background:rgba(255,92,138,.16);color:var(--pink)}.ck.mid>b{background:rgba(255,214,107,.16);color:var(--amb)}.ck.sk>b{background:var(--pnl2);color:var(--mut)}
+.ck span{color:var(--mut)}.ck strong{display:block;font-weight:600}
+.cells{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media(max-width:700px){.cells{grid-template-columns:minmax(0,1fr)}}
+.cell{background:var(--pnl2);border-radius:10px;padding:12px 14px;border-top:4px solid var(--mut)}
+.cell h5{margin:0 0 6px;font-size:13px;color:var(--mut);font-weight:400}.cell p{margin:0 0 8px;font-size:15px;line-height:1.45}.cell i{font-style:normal;font-size:13px;font-weight:600}
+.cell.reusable{border-color:var(--pink)}.cell.reusable i{color:var(--pink)}.cell.partly{border-color:var(--amb)}.cell.partly i{color:var(--amb)}.cell.useless{border-color:var(--sky)}.cell.useless i{color:var(--sky)}
+.say{margin:14px 0 0;max-width:none}
+.big{font:600 32px/1.15 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.06em;overflow-wrap:anywhere}
+.stat b.sm{font-size:15px;font-weight:600;line-height:1.4;display:block;overflow-wrap:anywhere}
+.stat b span{display:inline;font-size:inherit;color:inherit}.stat b .yes{color:var(--sky)}.stat b .no{color:var(--pink)}.stat b .big{display:block;font:600 32px/1.15 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.06em;color:var(--ink)}
+.bar.sel div:first-child span{color:var(--ink);font-weight:600}.bar.sel .tr{outline:1px solid var(--mut)}
+.life{background:var(--code);border-radius:6px;height:22px;overflow:hidden;margin:6px 0 2px}.life span{display:block;height:22px;background:var(--pink);min-width:3px;transition:width .2s}
+.ask7{padding-left:24px}.ask7 li{margin:8px 0}
+.goal .why{margin-top:8px}
+pre{overflow-x:auto;background:var(--code);border:1px solid var(--ln);border-radius:10px;padding:12px 14px;font-size:13.5px;line-height:1.55;max-width:920px}pre code{background:none;padding:0}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:block;padding:10px 0;border-bottom:1px solid var(--ln)}.stack td{display:block;border:0;padding:2px 0}.stack td[data-l]::before{content:attr(data-l) ": ";color:var(--mut)}.stack td:first-child{font-weight:600;color:#fff}}
+.h-ch{animation:hch 8s linear infinite}.h-pf{animation:hpf 8s linear infinite}.h-se{animation:hse 8s linear infinite}.h-ok{animation:hok 8s linear infinite}
+@keyframes hch{0%,4%{transform:translate(0,0);opacity:0}8%{opacity:1}26%{transform:translate(-172px,0);opacity:1}30%,100%{transform:translate(-172px,0);opacity:0}}
+@keyframes hpf{0%,32%{transform:translate(0,0);opacity:0}36%{opacity:1}54%{transform:translate(172px,0);opacity:1}58%,100%{transform:translate(172px,0);opacity:0}}
+@keyframes hok{0%,56%{opacity:.25}62%,96%{opacity:1}100%{opacity:.25}}
+@keyframes hse{0%,64%{transform:translate(0,0);opacity:0}68%{opacity:1}86%{transform:translate(-172px,0);opacity:1}94%,100%{transform:translate(-172px,0);opacity:0}}
+</style>
+<header class="hero">
+<div>
+<p class="kick">Cutaway</p>
+<h1>How authentication works</h1>
+<p class="lede">This volume explains how a web application comes to believe that a request is from a particular person. It covers passwords, one-time codes, multi-factor sign-in, passkeys and WebAuthn, OAuth, single sign-on, and the session that follows a sign-in. For each mechanism it describes what is proved, what each party stores and how the mechanism fails, so that you can read an implementation guide knowing which decisions matter. Each chapter includes a question to answer before you read, interactive figures and a quiz.</p>
+</div>
+<svg viewBox="0 0 360 250" role="img" aria-labelledby="auhero">
+<title id="auhero">A site asks a user's device for proof, the device returns it, the site checks it against what it stored at enrollment, and a session travels back</title>
+<rect x="8" y="50" width="112" height="150" rx="12" fill="var(--pnl)" stroke="var(--ln)"/>
+<text x="64" y="74" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">Your device</text>
+<circle cx="50" cy="118" r="13" fill="none" stroke="var(--pink)" stroke-width="5"/>
+<path d="M63 118H92M80 118v11M90 118v9" stroke="var(--pink)" stroke-width="5" fill="none" stroke-linecap="round"/>
+<text x="64" y="160" text-anchor="middle" fill="var(--mut)" font-size="13.5">holds a secret</text>
+<rect x="240" y="50" width="112" height="150" rx="12" fill="var(--pnl)" stroke="var(--ln)"/>
+<text x="296" y="74" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">The site</text>
+<g class="h-ok"><rect x="262" y="98" width="68" height="40" rx="7" fill="var(--pnl2)" stroke="var(--sky)" stroke-width="2"/><path d="M282 118l9 9 16-18" fill="none" stroke="var(--sky)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g>
+<text x="296" y="160" text-anchor="middle" fill="var(--mut)" font-size="13.5">holds a way</text>
+<text x="296" y="178" text-anchor="middle" fill="var(--mut)" font-size="13.5">to check it</text>
+<path d="M124 125H236" stroke="var(--ln)" stroke-width="2" stroke-dasharray="5 6"/>
+<g class="h-ch"><rect x="208" y="89" width="28" height="18" rx="4" fill="var(--sky)"/></g>
+<g class="h-pf"><rect x="124" y="116" width="28" height="18" rx="4" fill="var(--pink)"/></g>
+<g class="h-se"><rect x="208" y="143" width="28" height="18" rx="4" fill="var(--amb)"/></g>
+<rect x="84" y="218" width="12" height="12" rx="3" fill="var(--sky)"/><text x="102" y="225" fill="var(--mut)" font-size="13.5" dominant-baseline="central">request</text>
+<rect x="162" y="218" width="12" height="12" rx="3" fill="var(--pink)"/><text x="180" y="225" fill="var(--mut)" font-size="13.5" dominant-baseline="central">proof</text>
+<rect x="224" y="218" width="12" height="12" rx="3" fill="var(--amb)"/><text x="242" y="225" fill="var(--mut)" font-size="13.5" dominant-baseline="central">session</text>
+<text x="180" y="26" text-anchor="middle" fill="var(--mut)" font-size="13.5">The shape of a sign-in</text>
+</svg>
+</header>
+
+<nav class="toc" aria-label="Chapters">
+<a href="#au1">1 Sign-in</a><a href="#au2">2 Passwords</a><a href="#au3">3 One-time codes</a><a href="#au4">4 Multi-factor</a><a href="#au5">5 Passkeys</a><a href="#au6">6 OAuth</a><a href="#au7">7 Single sign-on</a><a href="#au8">8 Sessions</a><a href="#au9">9 Review</a><a href="#auref">Sources</a>
+</nav>
+<section class="contents" aria-label="Table of contents">
+<div class="part"><h3>Part I. Shared secrets</h3><p>Mechanisms in which the user and the site both hold the secret, or the user reads a value and types it.</p><ol><li><a href="#au1">What a sign-in proves</a></li><li><a href="#au2">Passwords</a></li><li><a href="#au3">One-time codes</a></li><li><a href="#au4">Multi-factor authentication and phishing</a></li></ol></div>
+<div class="part"><h3>Part II. Keys</h3><p>A mechanism in which only the user's device holds a secret, and software checks which site is asking.</p><ol start="5"><li><a href="#au5">Passkeys and WebAuthn</a></li></ol></div>
+<div class="part"><h3>Part III. Signing in through another service</h3><p>How an application relies on a statement from a provider in place of checking credentials itself.</p><ol start="6"><li><a href="#au6">OAuth 2.0 and delegated access</a></li><li><a href="#au7">Single sign-on with OIDC and SAML</a></li></ol></div>
+<div class="part"><h3>Part IV. After the sign-in</h3><p>The session that every mechanism ends in, and a comparison of all of them.</p><ol start="8"><li><a href="#au8">Sessions after sign-in</a></li><li><a href="#au9">Comparing the mechanisms</a></li></ol></div>
+</section>
+<div class="how"><p>This volume is a textbook. It contains no library calls or configuration steps, and its purpose is to explain how each mechanism works well enough that, when you do read an implementation guide, you can tell which settings carry the security and which mistakes to look for. The chapters build on each other, and Chapters 5 to 8 assume the vocabulary of Chapters 1 to 4. The volume <a href="../how-the-web-works/">How the web works</a> covers the HTTP, cookie and cryptography background.</p></div>
+
+<main>
+
+<section class="ch" id="au1">
+<p class="cl">Chapter 1</p>
+<h2>What a sign-in proves</h2>
+<div class="pred"><b>Before you read</b><p>You sign in to a site with a password. The page is served over HTTPS, and the site stores passwords only as salted hashes. During a sign-in, who can read your password?</p><div id="au1q"></div></div>
+<p><strong>Authentication</strong> is the step in which a system decides that the party it is talking to controls a particular account. The system cannot see a person. It can only check that the other end of the connection is able to do something that, by an earlier arrangement, only the owner of the account should be able to do. Every mechanism in this volume is a different arrangement of that kind, and they differ mainly in what an attacker has to obtain in order to do the same thing.</p>
+
+<h3>1.1 Three stages</h3>
+<p>Every mechanism has the same three stages. In <strong>enrollment</strong>, the user and the site set up the arrangement. The user chooses a password, scans a code into an app or creates a key pair, and the site records something that will let it check later. In the <strong>proof</strong>, the user's side produces evidence and the site compares it with what it recorded. The site's role in this stage is called the <strong>verifier</strong>, and whatever the user uses to produce the evidence is called an <strong>authenticator</strong>, a term that covers a memorized password as well as a phone or a hardware key. In the third stage the site issues a <strong>session</strong>, usually in the form of a cookie, so that the proof does not have to be repeated with every request. Chapter 8 explains why the session deserves as much attention as the proof.</p>
+
+<h3>1.2 Three places to look</h3>
+<p>To understand any mechanism, ask what exists in three places. The first is the user's side, where the question is what the user holds. The second is the network, where the question is what is sent during the proof. The third is the site, where the question is what the verifier stores. For each place, ask whether a copy taken by an attacker would be enough to sign in. The figure below answers those questions for five mechanisms. Select each one in turn and compare the colors before reading further.</p>
+<div class="fig">
+<div class="row" id="aumapt"></div>
+<div id="aumap"></div>
+<p class="fc">Pink marks a value that works as a credential if it is copied. Amber marks a value that works only briefly, or only together with something else. Blue marks a value that is of no use to a thief.</p>
+</div>
+<p>The answer to the opening question follows from the first column of the password view. HTTPS protects the password while it travels, and the server has to receive it in readable form in order to hash it and compare. The password is therefore readable by whichever server the user sends it to, including one run by an attacker.</p>
+
+<h3>1.3 The attacks that follow</h3>
+<p>The attacks on sign-in follow from those three places. An attacker can try candidate secrets against the live site, which is <strong>online guessing</strong>. An attacker who has copied the site's database can test guesses on their own hardware at any speed, which is <strong>offline guessing</strong>. A password that a person uses on several sites can be taken from the weakest of them and tried on the others, which is called <strong>credential stuffing</strong>. A fake site can ask the user for the proof and pass it to the real one, which is <strong>phishing</strong>. And once a session exists, its cookie can be copied from the user's device. The table lists what each attack takes and where the volume deals with it.</p>
+<div class="tw"><table class="stack"><thead><tr><th>Attack</th><th>What the attacker obtains</th><th>Where it comes from</th><th>Chapter</th></tr></thead><tbody>
+<tr><td>Online guessing</td><td data-l="Obtains">A correct guess</td><td data-l="From">The sign-in page</td><td data-l="Chapter">2, 3</td></tr>
+<tr><td>Offline guessing</td><td data-l="Obtains">Whatever the verifier stored</td><td data-l="From">A copy of the site's database</td><td data-l="Chapter">2, 3, 5</td></tr>
+<tr><td>Credential stuffing</td><td data-l="Obtains">A password the user also chose elsewhere</td><td data-l="From">Another site's breach</td><td data-l="Chapter">2, 4</td></tr>
+<tr><td>Phishing</td><td data-l="Obtains">Whatever the user can be led to type or approve</td><td data-l="From">The user, through a fake page</td><td data-l="Chapter">4, 5</td></tr>
+<tr><td>Session theft</td><td data-l="Obtains">The session cookie</td><td data-l="From">The user's browser or device</td><td data-l="Chapter">8</td></tr>
+</tbody></table></div>
+
+<h3>1.4 Factors</h3>
+<p>Evidence is conventionally sorted into three kinds, called <strong>factors</strong>. A knowledge factor is something the user knows, such as a password. A possession factor is something the user has, such as a phone or a hardware key. An inherence factor is something the user is, such as a fingerprint. The sorting is useful because the kinds fail in different ways. A password can be guessed or told to someone, a phone can be stolen, and a fingerprint cannot be changed after it has been copied. Chapter 4 uses this to explain when asking for two kinds of evidence helps and when it does not.</p>
+
+<h3>1.5 Authentication and authorization</h3>
+<p>Authentication establishes which account a request belongs to. <strong>Authorization</strong> is the separate decision about what that account may do. The two are often confused because they happen close together and because one well-known protocol, OAuth, deals with the second while being widely used as if it dealt with the first. Chapter 6 takes that confusion apart.</p>
+
+<div class="try"><h4>Try it yourself</h4><p>Choose a site that you use and write down, for its sign-in, what you hold, what crosses the network and what you think the site stores. Then open its account settings, find the options for recovering access, and answer the same three questions for each of them. Keep the list, because Chapter 4 returns to it.</p></div>
+<div class="key"><h4>Key ideas</h4><ul>
+<li>A sign-in proves control of an authenticator, and the site treats that as evidence of who is present.</li>
+<li>Any mechanism can be understood by asking what the user holds, what crosses the network and what the site stores, and whether a copy of each would be enough to sign in.</li>
+<li>After the proof the site issues a session, and from then on the session is what each request presents.</li>
+</ul></div>
+<div class="quiz" id="au1quiz"></div>
+</section>
+
+<section class="ch" id="au2">
+<p class="cl">Chapter 2</p>
+<h2>Passwords</h2>
+<div class="pred"><b>Before you read</b><p>A site stores each password with a random salt and a hash function tuned to take a quarter of a second per attempt. Its database is stolen by an attacker whose hardware is a thousand times faster than the site's server. One user chose a password from the ten thousand most common. About how long does the attacker need, on average, to find it?</p><div id="au2q"></div></div>
+<p>A <strong>password</strong> is a secret that the user and the site both know in some form. It is the oldest mechanism in this volume, and most of the others were designed to cover one of its weaknesses. This chapter explains how a site checks a password without keeping it, what an attacker does with a stolen database, and which of the familiar rules about passwords have turned out to help.</p>
+
+<h3>2.1 Checking a password without storing it</h3>
+<p>A site must be able to check a password at every sign-in, and it must assume that its database will one day be copied by someone who should not have it. Both needs are met by storing the output of a one-way function in place of the password. At enrollment the site generates a random value called a <strong>salt</strong>, feeds the salt and the password into a <strong>password hashing function</strong>, and stores the salt and the result. At sign-in it reads the salt back, repeats the calculation on the password that was submitted and compares the two results. Step through one enrollment and one sign-in below.</p>
+<div class="fig" id="au2steps"></div>
+
+<h3>2.2 The salt and the work factor</h3>
+<p>The salt exists because of what an attacker would otherwise do with a stolen table. Without salts, the attacker hashes each candidate password once and compares the result with every row at the same time, and can prepare a table of hashes long before the theft. With a different salt in every row, each guess has to be computed separately for each user. The salt is stored in the open beside the hash. It does not need to be secret. It needs to be unique to the row and impossible to predict in advance.</p>
+<p>The hash function is made slow because the attacker's only remaining method is to guess, and the cost of each guess is set by the site. General-purpose hash functions such as SHA-256 are designed to be fast, which is the wrong property here. Password hashing functions take a <strong>work factor</strong> that sets how much computation a single evaluation needs, and in the newer designs how much memory. <strong>Argon2id</strong> and <strong>scrypt</strong> are memory-hard, which narrows the advantage of specialized hardware, while <strong>bcrypt</strong> and <strong>PBKDF2</strong> cost computation only. The figure below runs PBKDF2 in your browser, so that you can see what a work factor means in time.</p>
+<div class="fig">
+<div class="ctl"><div><label for="au2it">Iterations: <b id="au2itv"></b></label><input id="au2it" type="range" min="0" max="9" step="1" value="7"></div></div>
+<div class="row"><button id="au2run">Hash a password</button></div>
+<div class="stats" id="au2rs"></div>
+<div id="au2ro"></div>
+<p class="fc">This figure runs PBKDF2 with HMAC-SHA-256 through your browser's built-in cryptography, using a new random salt each time. The OWASP guidance listed at the end of the volume asks for at least 600,000 iterations of this function. The time is measured on this device and would differ on a server.</p>
+</div>
+
+<h3>2.3 What a stolen database is worth</h3>
+<p>With the database in hand, the attacker works offline. No lockout applies, and speed is limited only by hardware. The attacker tries candidates in order of likelihood, beginning with lists of passwords seen in earlier breaches. The simulator below estimates how long one user's password survives. The time per guess is whatever the site's work factor costs on the site's own server, divided by the attacker's advantage in hardware. Change only the work factor at first, and watch the top bar.</p>
+<div class="fig">
+<div class="ctl">
+<div><label for="au2h">One hash on the site's server: <b id="au2hv"></b></label><input id="au2h" type="range" min="0" max="11" step="1" value="9"></div>
+<div><label for="au2a">Attacker's hardware advantage: <b id="au2av"></b></label><input id="au2a" type="range" min="0" max="5" step="1" value="3"></div>
+</div>
+<p class="lab">The user's password</p>
+<div class="row" id="au2pt"></div>
+<div class="stats" id="au2ss"></div>
+<div id="au2bars"></div>
+<p class="say" id="au2say"></p>
+<p class="fc">Times are calculated as half the number of candidates multiplied by the attacker's time per guess. The hardware advantage and the size of the common-password list are chosen for illustration. Bars use a logarithmic scale from one millisecond to tens of billions of years.</p>
+</div>
+<div class="goal"><h4>Challenge</h4><p>Keep hashing at or below 500 milliseconds, so that sign-in stays quick, and give the attacker an advantage of at least 10,000 times. Find a password in the list that survives for more than 100 years on average. Then select the common password and look for any setting that does the same for it.</p><p class="why" id="au2goal" aria-live="polite"></p></div>
+<p>The pattern in the bars is the main result of this chapter. The work factor moves every bar by the same proportion, so that doubling it doubles every time. The size of the set that the password was drawn from moves a bar by many orders of magnitude, because each added random character multiplies the number of candidates. A site controls the first of these and can only influence the second. For a password near the front of every guessing list, no work factor is large enough, which is the answer to the opening question.</p>
+
+<h3>2.4 Guessing against the live site</h3>
+<p>An attacker without the database has to submit guesses through the sign-in page, where the site sees every attempt. The defence is to limit attempts. NIST's guidelines require a verifier to allow no more than 100 consecutive failed attempts on an account before disabling the authenticator, and they suggest delays that grow with each failure. A limit per account is not sufficient, because credential stuffing spreads its attempts thinly. It makes one attempt against each of a very large number of accounts, using pairs of names and passwords taken from breaches at other sites. Each attempt looks like an ordinary sign-in, and a fraction of them succeed because people reuse passwords. The usual answers are rate limits that follow the source of the requests, a check of every new password against lists of breached ones, and a second factor.</p>
+
+<h3>2.5 Which password rules help</h3>
+<p>For many years sites required a mixture of character types and a new password every few months. The current guidance from NIST reverses both rules. A verifier shall not impose composition rules and shall not require periodic changes, and shall force a change only when there is evidence that the password has been compromised. The reasoning matches the simulator, in which length does far more than variety. The guidance sets a minimum of fifteen characters where the password is the only factor and eight where it is one of several, and asks sites to accept at least sixty-four. It also requires every new password to be compared with a blocklist of breached and common passwords. That check removes the top bar of the simulator at the moment such a password would be created.</p>
+<p>A <strong>pepper</strong> is a further secret that the site mixes in, for example by applying a keyed hash to the result, and that it keeps outside the database in a secrets store or a hardware module. An attacker who copies only the database then cannot test any guess at all. A pepper is used together with salting and slow hashing, since the pepper itself may be stolen.</p>
+<div class="tw"><table class="stack"><thead><tr><th>Attack</th><th>What limits it</th></tr></thead><tbody>
+<tr><td>Offline guessing after a database theft</td><td>A salt for each user, a slow and memory-hard hash, a pepper stored elsewhere, and long passwords</td></tr>
+<tr><td>Online guessing at one account</td><td>A limit on failed attempts and delays that grow</td></tr>
+<tr><td>Credential stuffing across many accounts</td><td>A blocklist of breached passwords, rate limits by source, and a second factor</td></tr>
+<tr><td>Phishing</td><td>Nothing within the password mechanism, which is the subject of Chapters 4 and 5</td></tr>
+</tbody></table></div>
+
+<div class="try"><h4>Try it yourself</h4><p>If you maintain a system that has accounts, look at one stored password record in a development database. A well-formed record names its algorithm and parameters ahead of the salt and the hash, as in <code>$argon2id$v=19$m=19456,t=2,p=1$…</code>, where the three parameters are the memory in kibibytes, the number of passes and the degree of parallelism. Find out which function your system uses, what its parameters are, and whether records created years ago carry weaker parameters than new ones. Then read how the sign-in code upgrades an old record when its owner next signs in.</p></div>
+<div class="key"><h4>Key ideas</h4><ul>
+<li>The site stores a salt and a slow hash, never the password, and repeats the calculation at each sign-in.</li>
+<li>A work factor multiplies the attacker's cost by a fixed amount, while each extra random character multiplies the number of candidates, so a common password falls quickly under any setting.</li>
+<li>Hashing protects against theft of the database only. Reuse across sites and phishing need other defences.</li>
+</ul></div>
+<div class="quiz" id="au2quiz"></div>
+</section>
+
+<section class="ch" id="au3">
+<p class="cl">Chapter 3</p>
+<h2>One-time codes</h2>
+<div class="pred"><b>Before you read</b><p>A site protects accounts with a password and a six-digit code from an authenticator app. It stores passwords with Argon2id. Its database is stolen. Which of the stored values can the thief put to use first?</p><div id="au3q"></div></div>
+<p>A <strong>one-time code</strong> is a short number that is valid for a single sign-in or for a short period. It answers one weakness of the password, which is that a captured password keeps working. This chapter covers two families of codes. The first is calculated by an authenticator app or a hardware token, and the second is sent by the site in a text message or an email. The two look alike to the user and work in different ways.</p>
+
+<h3>3.1 Codes calculated from a shared seed</h3>
+<p>In the calculated family, the site generates a random <strong>seed</strong> at enrollment and passes it to the user's authenticator, usually by displaying a QR code that the app scans. From then on both sides hold the same seed and never send it again. To produce a code, each side combines the seed with a number that both can work out independently, called the moving factor, and shortens the result to six or eight digits. In <strong>HOTP</strong> the moving factor is a counter that goes up by one with each code. In <strong>TOTP</strong>, the kind used by authenticator apps that show a code which changes every thirty seconds, the moving factor is the current time divided into steps. The steps below calculate a real code for the test seed printed in the standard, at a moment 59 seconds after the start of Unix time, so that you can compare each value with the published one.</p>
+<div class="fig" id="au3steps"></div>
+
+<h3>3.2 What the server accepts</h3>
+<p>The phone and the server compute the same code only if they agree on the time step. Phone clocks drift, and typing a code takes several seconds, so servers also accept the codes for a few steps on each side of the current one. That allowance is the <strong>window</strong>. A wider window turns away fewer genuine users. It also means that more codes are valid at any moment, which matters because six digits allow only a million possibilities. The simulator shows both effects. The code at the top is live and uses the same test seed.</p>
+<div class="fig">
+<div class="stats" id="au3live"></div>
+<div class="ctl">
+<div><label for="au3d">Error in the phone's clock: <b id="au3dv"></b></label><input id="au3d" type="range" min="-90" max="90" step="5" value="0"></div>
+<div><label for="au3n">Failed attempts allowed before lockout: <b id="au3nv"></b></label><input id="au3n" type="range" min="1" max="100" step="1" value="100"></div>
+</div>
+<p class="lab">Steps accepted on each side of the current one</p>
+<div class="row" id="au3w"></div>
+<p class="lab">Digits in a code</p>
+<div class="row" id="au3g"></div>
+<div class="stats" id="au3ss"></div>
+<p class="say" id="au3say"></p>
+<p class="fc">The share of genuine sign-ins accepted is calculated for a phone whose clock error stays constant, with the code submitted the instant it is read. The attacker's chance is calculated for random guesses against the codes valid at one moment.</p>
+</div>
+<div class="goal"><h4>Challenge</h4><p>A user's phone runs 40 seconds slow. Configure the server so that this phone is always accepted, while an attacker who guesses until lockout has at most one chance in 10,000.</p><p class="why" id="au3goal" aria-live="polite"></p></div>
+<p>Two further rules complete the verifier. A code that has been accepted must not be accepted again, even within its window, because otherwise anyone who saw it could use it during the same minute. And failed attempts must be limited, because the attacker's chance is close to the number of valid codes multiplied by the number of tries and divided by the number of possible codes. The standard for HOTP states the bound in that form.</p>
+
+<h3>3.3 The seed on the server</h3>
+<p>A password verifier can store a one-way hash, because the user sends the password and the server only needs to compare. A code verifier has to calculate the expected code itself, so it needs the seed in a form that it can read. Seeds can be encrypted in the database under a key kept somewhere else, and the standard recommends this, but the system as a whole must be able to recover every seed. An attacker who obtains the seeds together with that key, or reads them from a running server, can produce valid codes for every user for as long as the seeds remain in use. That is the answer to the opening question, and it is the general weakness of a <strong>shared secret</strong>, meaning a secret known to both sides. Chapter 5 describes an arrangement in which the server holds nothing secret.</p>
+
+<h3>3.4 Codes and links that the site sends</h3>
+<p>The second family shares nothing in advance. The site generates a random code, sends it to a phone number by text message or voice call, and compares what the user types back. The thing being tested is the user's ability to receive messages at that number. A number is assigned by a mobile carrier and can be moved to another SIM, either by its owner or by someone who persuades the carrier that they are the owner. NIST's guidelines classify codes sent over the telephone network as restricted. A site that uses them must offer every user an alternative, and is advised to look for signs such as a recent change of SIM before it sends a code.</p>
+<p>A code or link sent by email works in the same way, with the mailbox in place of the phone number. The same guidelines do not accept email as a second factor, although they allow it for confirming an address and for recovery. Sign-in by emailed link, sometimes called a magic link, makes the mailbox the whole credential, and its strength is whatever protects the mailbox. The same is true of every site that offers to reset a password by email, a point that Chapter 4 returns to.</p>
+<div class="tw"><table class="stack"><thead><tr><th>Kind of code</th><th>What both sides hold</th><th>What an attacker needs</th></tr></thead><tbody>
+<tr><td>HOTP</td><td data-l="Both hold">A seed and a counter</td><td data-l="Attacker needs">The seed, or a code that has not yet been used</td></tr>
+<tr><td>TOTP</td><td data-l="Both hold">A seed and the time</td><td data-l="Attacker needs">The seed, or a current code within its window</td></tr>
+<tr><td>Texted code</td><td data-l="Both hold">Nothing lasting</td><td data-l="Attacker needs">Control of the phone number, or the code while it is valid</td></tr>
+<tr><td>Emailed link or code</td><td data-l="Both hold">Nothing lasting</td><td data-l="Attacker needs">Access to the mailbox</td></tr>
+</tbody></table></div>
+<p>All of these have one limit in common, which the next chapter examines. The user reads a short value and types it into a page, and nothing in the value says which site it is meant for.</p>
+
+<div class="try"><h4>Try it yourself</h4><p>The next time you enroll an authenticator app, read the QR code with an ordinary QR reader before you scan it with the app. It usually contains an address that begins with <code>otpauth://totp/</code> and carries the seed in base32, and often the number of digits and the length of the time step as well. Anyone who photographs that QR code holds the second factor, which is why an enrollment page should be shown once and its contents never sent by email.</p></div>
+<div class="key"><h4>Key ideas</h4><ul>
+<li>TOTP computes a keyed hash of the current thirty-second step under a seed that both sides hold, and shortens it to six digits.</li>
+<li>The window trades tolerance of clock error against the number of codes valid at once, and the limit on attempts is what keeps six digits safe.</li>
+<li>The server must hold each seed in readable form, and a texted code proves control of a phone number, so each has a weakness that a password hash does not.</li>
+</ul></div>
+<div class="quiz" id="au3quiz"></div>
+</section>
+
+<section class="ch" id="au4">
+<p class="cl">Chapter 4</p>
+<h2>Multi-factor authentication and phishing</h2>
+<div class="pred"><b>Before you read</b><p>An account needs a password and a code from an authenticator app. A message leads the user to a convincing copy of the sign-in page, and the user types both. The code stops working within a minute. What can the operator of the fake page do with what was typed?</p><div id="au4q"></div></div>
+<p><strong>Multi-factor authentication</strong>, or MFA, asks for evidence of more than one kind, so that an attacker has to defeat two different things. It is a standard recommendation for strengthening password sign-in, and it does stop attacks that rely on a guessed or reused password. It does not stop every attack, and the reason is the subject of this chapter.</p>
+
+<h3>4.1 What a second factor adds</h3>
+<p>The value of a second factor depends on its being independent of the first. A password and a code from a phone fail in different ways. The password can be guessed or reused from another site, and the code requires the phone or its seed. An attacker who buys a list of reused passwords has nothing that helps with the codes, so credential stuffing fails. Two pieces of evidence of the same kind add much less. A password followed by a question about a first pet is two things that the user knows, and both can be typed into the same fake page.</p>
+<p>Biometrics need a careful reading in this scheme. A fingerprint or a face is compared on the user's own device, and a successful match activates a key or a seed that the device holds. The site receives the output of that key and never the fingerprint. NIST's guidelines accordingly allow a biometric only together with a physical authenticator, and never as a factor by itself.</p>
+
+<h3>4.2 The relay</h3>
+<p>Step through what happens when the user in the opening question meets a fake page that forwards everything it receives. Then switch the figure to a passkey and step through it again.</p>
+<div class="fig">
+<div class="row" id="au4t"></div>
+<div id="au4steps"></div>
+</div>
+
+<h3>4.3 Phishing resistance</h3>
+<p>The defect that the relay exploits can be stated precisely. A password, a calculated code and a texted code are all values that the user reads or remembers and then types, and each value is the same whichever page receives it. NIST's guidelines use the term <strong>phishing resistance</strong> for the ability of a mechanism to avoid disclosing its secrets to an impostor without depending on the user's vigilance. They state that a mechanism in which the user enters the authenticator's output by hand cannot be considered phishing resistant. The mechanisms that qualify bind the proof cryptographically to the verifier. Some bind it to the site's name, as WebAuthn does, and others bind it to the encrypted connection, as client certificates do.</p>
+<p>Push approvals deserve a separate note. In this design the site sends a prompt to an app on the user's phone, and the user taps to approve. Nothing is typed, and the relay works all the same, because the prompt is triggered by the attacker's sign-in and the user, having just entered a password on the fake page, expects a prompt. An attacker who knows a password can also send prompts again and again until the user approves one to make them stop. Asking the user to copy a number from the sign-in screen into the app defeats that repetition, since the user never sees the attacker's screen. It does not defeat a relay, in which the fake page displays the number.</p>
+
+<h3>4.4 The weakest way in</h3>
+<p>An account can be entered in more than one way. Besides the ordinary sign-in there is a path for the user who has forgotten a password or lost a phone, and that path is also a way of proving identity, usually a weaker one. An attacker uses whichever way is easiest. The figure lets you configure an account's ways of signing in and of recovering access, and shows which of five attacks then succeed.</p>
+<div class="fig">
+<p class="grp">Ways to sign in</p>
+<div class="chk" id="au4in"></div>
+<p class="grp">Ways to recover access</p>
+<div class="chk" id="au4rec"></div>
+<div id="au4out"></div>
+<p class="fc">The model treats each attack separately and gives each attacker a fixed set of things they obtain, chosen to match the descriptions in this chapter. Real attackers combine methods.</p>
+</div>
+<div class="goal"><h4>Challenge</h4><p>Give the user at least one way to sign in and at least one way to recover, and leave all five attacks blocked.</p><p class="why" id="au4goal" aria-live="polite"></p></div>
+<p>The exercise has a single solution in this model, which is a passkey for sign-in and a second passkey for recovery. Any option in which the user reads and types a value falls to the fake page, and any option that leans on a phone number or a mailbox inherits the security of the carrier or the mail provider. Real systems cannot always reach that solution, because users lose devices and need a way back. The guidance from NIST is to encourage every user to keep at least two authenticators, so that recovery is needed less often, to base recovery on codes that the user saved in advance, on codes sent to an address registered earlier, on trusted contacts or on repeating the original identity check, and to notify the user whenever recovery is used.</p>
+<div class="tw"><table class="stack"><thead><tr><th>Second factor</th><th>Stops a reused password</th><th>Stops a real-time relay</th><th>Depends on</th></tr></thead><tbody>
+<tr><td>Texted code</td><td data-l="Reused password">Yes</td><td data-l="Relay">No</td><td data-l="Depends on">The carrier's handling of the number</td></tr>
+<tr><td>Authenticator app code</td><td data-l="Reused password">Yes</td><td data-l="Relay">No</td><td data-l="Depends on">The seed on the phone and on the server</td></tr>
+<tr><td>Push approval</td><td data-l="Reused password">Mostly</td><td data-l="Relay">No</td><td data-l="Depends on">The user refusing prompts they did not cause</td></tr>
+<tr><td>Passkey or hardware key</td><td data-l="Reused password">Yes</td><td data-l="Relay">Yes</td><td data-l="Depends on">The browser and the device</td></tr>
+</tbody></table></div>
+
+<div class="try"><h4>Try it yourself</h4><p>Return to the list you made in Chapter 1. For your most important account, find every recovery option that is switched on, and ask which of the five attacks in the figure each one admits. An account with a strong sign-in may still accept a code texted to a phone number that was added years ago.</p></div>
+<div class="key"><h4>Key ideas</h4><ul>
+<li>A second factor helps to the extent that it fails differently from the first, and it reliably stops reused and guessed passwords.</li>
+<li>Any value that a user reads and types can be relayed by a fake site while it is valid, so codes and approvals do not stop real-time phishing.</li>
+<li>An account is as strong as its weakest path, counting recovery as well as sign-in.</li>
+</ul></div>
+<div class="quiz" id="au4quiz"></div>
+</section>
+
+<section class="ch" id="au5">
+<p class="cl">Chapter 5</p>
+<h2>Passkeys and WebAuthn</h2>
+<div class="pred"><b>Before you read</b><p>A site lets its users sign in with passkeys. What does its database hold for each user?</p><div id="au5q"></div></div>
+<p>A <strong>passkey</strong> replaces the shared secret with a pair of keys. The user's device keeps a <strong>private key</strong> and the site keeps the matching <strong>public key</strong>. The device proves itself by signing a value that the site has just made up, and the site checks the signature with the public key. The browser interface for this is <strong>WebAuthn</strong>, a W3C standard, and the credentials it creates are what products call passkeys. The chapter on <a href="../how-the-web-works/#w5">cryptography basics</a> in the web volume introduces key pairs and signatures. This chapter relies on one property of them, which is that a signature can be made only with the private key and can be checked with the public key alone.</p>
+
+<h3>5.1 Registration</h3>
+<p>At registration the site sends the browser a random <strong>challenge</strong>, its own identifier and details of the user. The site's identifier is called the <strong>relying party ID</strong> and is a domain name, such as shop.example. The browser checks that the page is entitled to use that name, which it is only when the name is the page's own domain or a parent of it. The browser then asks an <strong>authenticator</strong> to create a credential. The authenticator may be part of the device, protected by its screen lock, or a separate hardware key. It generates a new key pair for this site and this account, stores the private key together with the relying party ID, and returns the public key and a credential identifier. The site stores those two values against the user's account. Every site receives a different key pair, so public keys cannot be used to link one person's accounts across sites.</p>
+
+<h3>5.2 Signing in</h3>
+<p>The sign-in repeats the pattern with the stored key. Follow the six steps, and notice at each one which party supplies the name of the site.</p>
+<div class="fig" id="au5steps"></div>
+
+<h3>5.3 A working example</h3>
+<p>The figure below performs these steps with real keys. It generates a key pair in your browser, plays the parts of the authenticator, the browser and the site, and runs the site's checks on the result. Run the ordinary sign-in first, and then each of the three attacks.</p>
+<div class="fig">
+<div class="stats" id="au5reg"></div>
+<p class="lab">What happens next</p>
+<div class="row" id="au5sc"></div>
+<div id="au5out"></div>
+<p class="fc">The keys and signatures are real. They use the P-256 curve and are produced by your browser's cryptography library. The authenticator, the page addresses and the site are simulated, and nothing leaves this page. A real response carries the same fields in a binary encoding.</p>
+</div>
+<p>Each attack fails at a different point. The fake site never obtains a signature, because the browser will not let its page use the real site's name and the authenticator holds no key under the fake name. The replayed response carries a valid signature over an old challenge. The thief with the database can assemble a correctly formed response for the current challenge and cannot sign it, because the database contains only the public key.</p>
+
+<h3>5.4 What the site must check</h3>
+<p>The standard lists the checks that a site performs on each response. Checking the signature is necessary and is far from enough, because a valid signature shows only that the passkey signed something at some time. Each of the three attacks below is stopped by exactly one of the checks.</p>
+<div class="fig">
+<p class="grp">Checks the site performs</p>
+<div class="chk" id="au5ck"></div>
+<div id="au5att"></div>
+<p class="fc">The passkey in this figure reports a counter of zero. The second attack is possible because any page on a subdomain of shop.example may ask for a signature under that name.</p>
+</div>
+<div class="goal"><h4>Challenge</h4><p>Find the check that stops each attack. Switch off a single check, see which attack gets in, and switch it back on. The challenge is complete when all three attacks have been matched with a check.</p><p class="why" id="au5goal" aria-live="polite"></p></div>
+
+<h3>5.5 Details that affect design</h3>
+<p><strong>User presence and user verification.</strong> The authenticator data carries two flags about the person. The user-present flag says that someone touched or confirmed the authenticator. The user-verified flag says that the authenticator checked a fingerprint, a face or a PIN. A site that wants one passkey to count as two factors, possession of the device together with something known or inherent, requires the user-verified flag. The fingerprint or PIN stays on the device in either case.</p>
+<p><strong>Discoverable credentials.</strong> If the site sends no list of credential identifiers, the authenticator offers the passkeys that it holds for that site and returns an identifier for the user with the response, so the user does not have to type a name first. Browsers can also offer these passkeys from the autofill menu of an ordinary sign-in form.</p>
+<p><strong>Synced and device-bound passkeys.</strong> A passkey may be bound to one device, or copied to the user's other devices by a provider's sync service. Two flags in the authenticator data report this. Backup eligibility says that the credential is allowed to be copied, and backup state says whether it currently is. A synced passkey survives the loss of a phone, which removes the most common reason for account recovery. Its security then includes the user's account at the sync provider, which has a sign-in and a recovery process of its own. NIST's guidelines set requirements for synced authenticators and, at their highest assurance level, require a key that cannot be exported.</p>
+<p><strong>The signature counter.</strong> The authenticator data includes a counter that an authenticator can increase with each signature. The site stores the last value it saw. If either the stored or the new value is not zero, the new one must be greater, and a value that fails to rise may indicate that the authenticator has been copied. An authenticator may not implement a counter, in which case it always reports zero and the check carries no information. The standard treats a counter that fails to rise as a signal for the site to weigh, and leaves the response to the site.</p>
+<p><strong>Attestation.</strong> At registration an authenticator can include a statement about what kind of device it is, signed in a way that traces back to its maker. A site that must accept only certain hardware can check that statement, and a site without that need can decline to request it.</p>
+
+<h3>5.6 What passkeys leave unsolved</h3>
+<p>A passkey moves the difficult problems to enrollment and recovery. The first passkey has to be registered by a user who has already been authenticated some other way, and a user who loses every device needs a way back, which returns to the weakest-way-in question of Chapter 4. A site that adds passkeys and keeps a password with a texted code as a fallback has the phishing resistance of the fallback. A passkey also protects the sign-in only. The session that follows it is the subject of Chapter 8.</p>
+
+<div class="try"><h4>Try it yourself</h4><p>The developer tools of some browsers include a virtual authenticator for testing WebAuthn. Enable it, register a passkey on a site that supports them, and inspect the response to a sign-in. Decode <code>clientDataJSON</code> from base64url and find the type, challenge and origin fields. Then find the first 37 bytes of the authenticator data and read the flags byte that follows the 32-byte hash. Bit 0 is user present, bit 2 is user verified, and bits 3 and 4 report backup eligibility and backup state.</p></div>
+<div class="key"><h4>Key ideas</h4><ul>
+<li>The site stores a public key, so a stolen database contains nothing that can sign in.</li>
+<li>The signature covers a fresh challenge, the page's origin as reported by the browser and the site's name, which is what defeats replay and relay.</li>
+<li>The site must check the challenge, the origin, the name hash and the signature on every response, and must treat enrollment and recovery as part of the mechanism.</li>
+</ul></div>
+<div class="quiz" id="au5quiz"></div>
+</section>
+
+<section class="ch" id="au6">
+<p class="cl">Chapter 6</p>
+<h2>OAuth 2.0 and delegated access</h2>
+<div class="pred"><b>Before you read</b><p>A photo-printing site asks for permission to read your photos at a storage service. You approve, and the storage service gives the printing site an access token. Does holding that token prove to the printing site who you are?</p><div id="au6q"></div></div>
+<p><strong>OAuth 2.0</strong> lets a user give an application limited access to data held by another service without handing over a password. It is a protocol for authorization, meaning permission to do something. It belongs in a volume on authentication for two reasons. Sign-in through another provider is built on top of it, and a common mistake is to treat OAuth itself as a sign-in.</p>
+
+<h3>6.1 Four roles</h3>
+<p>OAuth names four parties. The <strong>resource owner</strong> is the user who owns the data. The <strong>resource server</strong> is the API that holds it. The <strong>client</strong> is the application that wants access. The <strong>authorization server</strong> authenticates the user, asks for consent and issues tokens. In the opening question the storage service runs both the authorization server and the resource server. The client receives an <strong>access token</strong>, a credential that represents a particular scope of access for a limited time. The client attaches the token to its API requests and usually cannot read what is inside it. It may also receive a <strong>refresh token</strong>, which it sends only to the authorization server in order to obtain new access tokens.</p>
+<p>Clients come in two types. A <strong>confidential client</strong> runs on a server and can keep a secret of its own, which it uses to authenticate itself to the authorization server. A <strong>public client</strong>, such as a mobile app or an application that runs entirely in the browser, cannot keep a secret, because its code and its storage are in the user's hands.</p>
+
+<h3>6.2 The authorization code flow</h3>
+<p>The flow recommended for every kind of client sends the user's browser to the authorization server and back, and then has the client collect the tokens over a direct connection. The value that travels through the browser is a short-lived <strong>authorization code</strong>, so the tokens never appear in an address bar. An extension called <strong>PKCE</strong>, pronounced pixie, ties the code to the client that started the flow. Step through the flow below, which uses the example values printed in the PKCE standard.</p>
+<div class="fig" id="au6steps"></div>
+
+<h3>6.3 Three attacks on the redirect</h3>
+<p>Because the code travels through the browser, the flow has three well-known weak points. The figure pairs each with its defence. All three defences start switched off.</p>
+<div class="fig">
+<p class="grp">Defences in use</p>
+<div class="chk" id="au6def"></div>
+<div id="au6out"></div>
+<p class="fc">The outcomes follow the recommendations of RFC 9700, the current statement of security practice for OAuth 2.0. The stolen-code attack is shown against a public client.</p>
+</div>
+<p>The third attack shows why PKCE does not remove the need for strict handling of redirect addresses. PKCE protects a flow that the genuine application started. In the redirect attack the attacker writes the authorization request, including a challenge of their own choosing, and needs only a server that will deliver the code to an address they control. Current guidance therefore requires authorization servers to compare redirect addresses by exact string matching.</p>
+
+<h3>6.4 Tokens after the flow</h3>
+<p>An access token is usually a <strong>bearer token</strong>, which means that whoever presents it is served. The defences are a short lifetime, a narrow scope and an audience restriction, under which the token names the API it is for and every other API refuses it. Tokens can also be <strong>sender-constrained</strong>. With the mechanism called DPoP, the client holds a key pair, the token is tied to the public key, and each request carries a fresh proof signed with the private key, so a copied token is of no use without the key.</p>
+<p>Refresh tokens live longer and need more care. For public clients, current guidance requires them to be either sender-constrained or <strong>rotated</strong>. With rotation, each use returns a new refresh token and retires the old one. If a retired token is presented later, the server cannot tell whether the thief or the genuine client sent it, so it revokes the active token and the user has to authorize again.</p>
+<div class="tw"><table class="stack"><thead><tr><th>Flow</th><th>Intended for</th><th>Current guidance</th></tr></thead><tbody>
+<tr><td>Authorization code with PKCE</td><td data-l="For">Web, mobile and browser-based applications acting for a user</td><td data-l="Guidance">Recommended</td></tr>
+<tr><td>Client credentials</td><td data-l="For">A service acting as itself, with no user involved</td><td data-l="Guidance">Suitable for that case</td></tr>
+<tr><td>Implicit</td><td data-l="For">Browser-based applications, in the original design</td><td data-l="Guidance">Should not be used, because the token is returned in the redirect</td></tr>
+<tr><td>Resource owner password credentials</td><td data-l="For">Applications that collect the user's password themselves</td><td data-l="Guidance">Must not be used</td></tr>
+</tbody></table></div>
+
+<h3>6.5 Why an access token is not a sign-in</h3>
+<p>Return to the opening question. An application that receives an access token knows that somebody approved something. It does not know who, because the token is addressed to the API and carries no statement about the user that the application can verify. Suppose the application calls an API to fetch a profile and signs in whoever the profile names. Then any other application that has ever received a token for that user at the same provider can present that token and be signed in as the user. Avoiding this requires a statement about the user that is signed by the provider and addressed to one specific application. That statement is the ID token of OpenID Connect, which the next chapter describes.</p>
+
+<div class="try"><h4>Try it yourself</h4><p>Open the Network tab of your browser's developer tools, switch on the option that preserves the log across page loads, and sign in to a site through a button for another provider. In the first request to the provider, find <code>client_id</code>, <code>redirect_uri</code>, <code>scope</code>, <code>state</code> and <code>code_challenge</code>. In the redirect back to the site, find <code>code</code> and <code>state</code>. If the site exchanges the code on its server, that exchange will not appear in your browser at all, which is the design working as intended.</p></div>
+<div class="key"><h4>Key ideas</h4><ul>
+<li>OAuth grants an application limited access to an API on a user's behalf. An access token is a permission addressed to the API and says nothing that the application can verify about who the user is.</li>
+<li>The authorization code flow keeps tokens out of the address bar. PKCE, the state value and exact matching of redirect addresses each close a different gap in the redirect.</li>
+<li>A bearer token works for whoever holds it, so it is kept short-lived, narrow in scope and restricted to one audience, or tied to a key.</li>
+</ul></div>
+<div class="quiz" id="au6quiz"></div>
+</section>
+
+<section class="ch" id="au7">
+<p class="cl">Chapter 7</p>
+<h2>Single sign-on with OIDC and SAML</h2>
+<div class="pred"><b>Before you read</b><p>An application lets people sign in through several identity providers. When a sign-in arrives, it finds the local account by the email address in the provider's statement. What can go wrong?</p><div id="au7q"></div></div>
+<p><strong>Single sign-on</strong>, or SSO, lets a user authenticate once to an <strong>identity provider</strong> and then enter many applications without authenticating to each. The application gives up the task of checking credentials and takes on a different one, which is to check a signed statement from the provider. Two protocols carry that statement on the web. <strong>OpenID Connect</strong>, abbreviated OIDC, is built on OAuth and uses JSON. <strong>SAML</strong> is older and uses XML.</p>
+
+<h3>7.1 The shape of a federated sign-in</h3>
+<p>Both protocols follow the same pattern. The application is configured in advance with the provider's address and public keys, and the provider is configured with the application's identifier and return address. That advance configuration is the trust between them. OpenID Connect calls the application the relying party, and SAML calls it the service provider. At sign-in the application sends the browser to the provider with a request. The provider authenticates the user, or recognizes a session that it already has, and sends the browser back with a signed statement. The application validates the statement and starts a session of its own.</p>
+<div class="fig" id="au7steps"></div>
+
+<h3>7.2 The ID token</h3>
+<p>OpenID Connect adds one thing to the OAuth flow of Chapter 6. Alongside the access token, the application receives an <strong>ID token</strong>, a statement about the authentication that is signed by the provider and addressed to the application. Its format is a <strong>JSON Web Token</strong>, which consists of three sections encoded in base64url and separated by dots. The header names the signing algorithm and key, the payload holds a set of named values called <strong>claims</strong>, and the signature covers the first two sections. The figure signs a real token in your browser and runs the application's checks on it. Try each scenario.</p>
+<div class="fig">
+<div class="row" id="au7sc"></div>
+<div id="au7out"></div>
+<p class="fc">The token is signed with the ES256 algorithm, using a key pair generated in your browser. The provider and the application are simulated.</p>
+</div>
+<div class="tw"><table class="stack"><thead><tr><th>Claim</th><th>Meaning</th><th>What the application does with it</th></tr></thead><tbody>
+<tr><td><code>iss</code></td><td data-l="Meaning">The provider that issued the token</td><td data-l="Application">Requires it to match exactly the provider it is configured to trust</td></tr>
+<tr><td><code>sub</code></td><td data-l="Meaning">The user's identifier at that provider, which is never reassigned</td><td data-l="Application">Uses it, together with <code>iss</code>, as the key for the local account</td></tr>
+<tr><td><code>aud</code></td><td data-l="Meaning">The application that the token is for</td><td data-l="Application">Requires it to contain its own client identifier</td></tr>
+<tr><td><code>exp</code>, <code>iat</code></td><td data-l="Meaning">When the token expires and when it was issued</td><td data-l="Application">Refuses the token once the expiry time has passed</td></tr>
+<tr><td><code>nonce</code></td><td data-l="Meaning">A random value copied from the request</td><td data-l="Application">Requires it to equal the value stored for this browser</td></tr>
+</tbody></table></div>
+<p>The audience check supplies what the bare access token of Chapter 6 lacked. A token issued to another application names that application in <code>aud</code> and is refused here. The nonce ties the token to one browser session, so that a token captured somewhere else cannot be inserted into a new session.</p>
+
+<h3>7.3 SAML</h3>
+<p>SAML carries the same information in an XML document called an <strong>assertion</strong>, placed inside a Response. In the usual web flow the provider returns a page containing a form, and the browser submits that form automatically to the application's <strong>assertion consumer service</strong> address. The assertion names its issuer and its subject. It restricts its audience to one service provider, states the address it must be delivered to, gives a time after which it must not be accepted, and repeats the ID of the request that it answers. The service provider must verify the signature, the recipient address, the expiry time and the request ID. It must also remember the IDs of the assertions it has accepted for as long as they remain valid, so that a captured assertion cannot be submitted a second time.</p>
+<p>SAML also allows the provider to send a Response that no request asked for. This is called an IdP-initiated sign-in. It occurs, for example, when a user selects an application from a portal run by the provider. Such a Response carries no request ID, so the application has one fewer way of knowing that the browser presenting it is the browser it was made for.</p>
+<p>XML signatures bring a hazard of their own. A signature covers one particular element of the document, and the code that verifies the signature and the code that later reads the user's identity may not look at the same element. In an <strong>XML signature wrapping</strong> attack, the attacker takes a genuinely signed assertion, moves it to a place where the verifier still finds it, and inserts a forged assertion where the application's logic will read. A study presented at the USENIX Security Symposium in 2012 found weaknesses of this kind in 11 of the 14 SAML frameworks that it examined. The conclusion for an application developer is to use a maintained library, and to read the identity only from the element whose signature was verified.</p>
+<div class="tw"><table class="stack"><thead><tr><th></th><th>OpenID Connect</th><th>SAML 2.0</th></tr></thead><tbody>
+<tr><td>The statement</td><td data-l="OpenID Connect">An ID token, which is a signed JSON Web Token</td><td data-l="SAML">An assertion, which is a signed XML document</td></tr>
+<tr><td>How it reaches the application</td><td data-l="OpenID Connect">Fetched directly in exchange for a code</td><td data-l="SAML">Posted by the browser in a form</td></tr>
+<tr><td>Tied to the request by</td><td data-l="OpenID Connect">The nonce, and PKCE on the code</td><td data-l="SAML">The request ID, which is absent when the provider starts the flow</td></tr>
+<tr><td>Addressed to the application by</td><td data-l="OpenID Connect">The audience claim</td><td data-l="SAML">The audience restriction and the recipient address</td></tr>
+</tbody></table></div>
+
+<h3>7.4 What single sign-on changes</h3>
+<p>SSO concentrates both risk and control in one place. The identity provider becomes the one sign-in worth attacking, and also the one place where a strong mechanism such as a passkey can be required for every application at once. Three consequences follow for the design of an application.</p>
+<p>The first is the matching of accounts, which the opening question raised. The local account must be keyed on the issuer and the subject together. The OpenID Connect standard states that these two claims together are the only identifier an application can rely on as stable and unique, and that email addresses and usernames must not be used for that purpose. An address can be reassigned by a provider or changed by a user, and an application that trusts several providers is trusting each of them not to assert an address that belongs to an account from another.</p>
+<p>The second consequence is that the application's session outlives the event that created it. Disabling a user at the provider prevents new sign-ins. It has no effect on sessions that applications have already issued, until those sessions expire or the application is told to end them.</p>
+<p>The third is that an application offering both SSO and a local password has two ways in, and the weakest-way-in rule of Chapter 4 applies to them.</p>
+
+<div class="try"><h4>Try it yourself</h4><p>Sign in to an application through an identity provider while the Network tab is recording. For OpenID Connect, find the request to the provider and note the <code>nonce</code>. If the ID token is visible in the browser, copy it, split it at the dots and decode the first two sections from base64url to read the header and the claims. For SAML, find the POST to the application, copy the <code>SAMLResponse</code> field and decode it from base64 to read the XML, then look for the audience, the recipient and the expiry time. Treat anything you copy as a live credential until it has expired.</p></div>
+<div class="key"><h4>Key ideas</h4><ul>
+<li>In single sign-on the application validates a signed statement from an identity provider in place of checking credentials itself.</li>
+<li>The statement must be checked for its signature, issuer, audience and expiry, and for a value that ties it to the request this browser made.</li>
+<li>Local accounts are matched on the issuer and the subject together, and the application's session continues after the provider's part is over.</li>
+</ul></div>
+<div class="quiz" id="au7quiz"></div>
+</section>
+
+<section class="ch" id="au8">
+<p class="cl">Chapter 8</p>
+<h2>Sessions after sign-in</h2>
+<div class="pred"><b>Before you read</b><p>A user signs in with a passkey, the strongest mechanism in this volume. Malware on the laptop then copies the site's session cookie out of the browser. What does the attacker need in addition to the cookie?</p><div id="au8q"></div></div>
+<p>Every mechanism so far ends in the same way. The site creates a <strong>session</strong> and gives the browser a value to present with each later request, usually in a cookie. From that moment the cookie is the credential. The chapters on <a href="../how-the-web-works/#w8">cookies</a> and <a href="../how-the-web-works/#w9">sessions</a> in the web volume describe how these are built. This chapter looks at the session as the last stage of authentication, and at what its design gives an attacker.</p>
+
+<h3>8.1 Bearer sessions</h3>
+<p>A session value is a <strong>bearer</strong> credential, which means that the site serves whoever presents it. It has to be long and random so that it cannot be guessed, it has to be created at the moment of sign-in, and it has to be kept away from scripts and from unencrypted connections. NIST's guidelines require session cookies to be sent only over HTTPS, and recommend that they be marked HttpOnly, restricted with SameSite and scoped to a single host. Those measures protect the cookie in transit and from script injected into the page. They do not protect it from software running on the user's own computer, which can read the browser's storage directly.</p>
+
+<h3>8.2 How long a copied session lasts</h3>
+<p>Sessions end in three ways. An <strong>inactivity timeout</strong> ends a session that has been quiet for a set period. An <strong>overall timeout</strong> ends it a set period after the sign-in, whatever the activity. And the user can sign out. The simulator shows how long an attacker keeps access after copying a cookie just after sign-in, on the assumption that the attacker's script sends a request every minute. Move the inactivity slider first.</p>
+<div class="fig">
+<div class="ctl">
+<div><label for="au8i">Inactivity timeout: <b id="au8iv"></b></label><input id="au8i" type="range" min="0" max="6" step="1" value="2"></div>
+<div><label for="au8o">Overall timeout: <b id="au8ov"></b></label><input id="au8o" type="range" min="0" max="10" step="1" value="5"></div>
+</div>
+<p class="lab">How the site represents a session</p>
+<div class="row" id="au8k"></div>
+<div class="chk" id="au8c"></div>
+<div class="stats" id="au8ss"></div>
+<div id="au8bar"></div>
+<p class="say" id="au8say"></p>
+<p class="fc">The theft just after sign-in, the request every minute and the sign-out ten minutes later are chosen for illustration.</p>
+</div>
+<p>The inactivity timeout changes nothing in this scenario, because the attacker's requests count as activity. It protects an unattended computer, which is a different threat. What limits a copied session is the overall timeout, an explicit end to the session on the server, or a requirement to authenticate again before sensitive actions. Signing out helps only when the site keeps a record of the session that it can delete. A self-contained signed token, of the kind described in the web volume, is valid until its expiry time wherever it is presented, and deleting the browser's copy does nothing to a copy held somewhere else.</p>
+
+<h3>8.3 Reducing what a copied session is worth</h3>
+<p>The first measure is <strong>reauthentication</strong> for sensitive actions, sometimes called step-up. Before the user changes a password or an email address, adds an authenticator, exports data or makes a payment, the site asks for a fresh proof. An attacker who holds only the cookie can then read what the session can read, and cannot take over the account by adding a credential of their own.</p>
+<p>The second measure removes the bearer property. The browser holds a private key in protected storage, the site ties the session to the matching public key, and at intervals the site asks the browser to prove that it still holds the key. A copied cookie stops working when the next proof falls due, because the key cannot be copied along with it. NIST's guidelines recognize these device-bound session credentials, and DPoP, described in Chapter 6, applies the same idea to OAuth tokens.</p>
+<p>Single sign-on adds a complication. There are at least two sessions, one at the identity provider and one at each application, and each has its own lifetime. Signing out of an application leaves the provider's session in place, so the next visit signs the user straight back in. Signing out at the provider does not reach the applications unless a logout protocol connects them. NIST's guidance for this case is that the application remains responsible for deciding when its own session must end or be renewed.</p>
+<div class="tw"><table class="stack"><thead><tr><th>Threat to the session</th><th>What limits it</th></tr></thead><tbody>
+<tr><td>The cookie is read by script in the page</td><td>The HttpOnly attribute</td></tr>
+<tr><td>The cookie is sent over an unencrypted connection</td><td>The Secure attribute, and HTTPS on every page</td></tr>
+<tr><td>The cookie is attached to a request forged by another site</td><td>The SameSite attribute, and a token checked on requests that change state</td></tr>
+<tr><td>The cookie is copied from the device</td><td>The overall timeout, ending the session on the server, reauthentication for sensitive actions, and device-bound sessions</td></tr>
+<tr><td>A signed-in computer is left unattended</td><td>The inactivity timeout</td></tr>
+</tbody></table></div>
+
+<div class="try"><h4>Try it yourself</h4><p>Sign in to a site in one browser, open the developer tools and copy the value of its session cookie. In a different browser, create a cookie with the same name and value for the same site, and load the page. On a site that uses plain bearer sessions, you will be signed in with no prompt of any kind. Then sign out in the first browser and reload the second, to see whether the site ended the session on its server. Do this only with an account of your own.</p></div>
+<div class="key"><h4>Key ideas</h4><ul>
+<li>After sign-in the session cookie is the credential, and a copy of it works however strong the sign-in was.</li>
+<li>An inactivity timeout does not limit an attacker who keeps the session active. The overall timeout, ending the session on the server and reauthentication do.</li>
+<li>Tying the session to a key held by the device removes the bearer property.</li>
+</ul></div>
+<div class="quiz" id="au8quiz"></div>
+</section>
+
+<section class="ch" id="au9">
+<p class="cl">Chapter 9</p>
+<h2>Comparing the mechanisms</h2>
+<p>This chapter sets the mechanisms side by side, gives a list of questions that apply to any sign-in design, and ends with a review quiz that draws on the whole volume.</p>
+
+<h3>9.1 Mechanisms against attacks</h3>
+<p>The figure shows how five ways of signing in stand against five attacks. Before you select a mechanism, predict its verdict for each attack from what the earlier chapters said about it.</p>
+<div class="fig">
+<div class="row" id="au9t"></div>
+<div id="au9out"></div>
+<p class="fc">The verdicts are judgments drawn from the mechanisms as this volume describes them, and a particular product may do better or worse. Fails means that the attack succeeds.</p>
+</div>
+<p>Two of the attacks repay a second look. The verdict for a fake site that relays in real time is the same for every mechanism except the passkey, because every other mechanism hands the user a value to type or a prompt to approve. The verdict for a copied session cookie is the same for all five, because the session takes the same form whatever the sign-in was.</p>
+
+<h3>9.2 Questions for any sign-in design</h3>
+<p>The questions below collect the method of the volume. They apply to a mechanism that this volume does not cover as well as to the ones it does.</p>
+<ol class="ask7">
+<li>What does the user hold, what crosses the network and what does the site store, and which of those would be enough to sign in if it were copied?</li>
+<li>Is the proof bound to the site's name by software, or does the mechanism depend on the user noticing the address?</li>
+<li>What does the site's database give to an attacker who copies it?</li>
+<li>What limits guessing, both against the live site and offline?</li>
+<li>What are all the ways into the account, including recovery, fallback methods and support staff, and which of them is the weakest?</li>
+<li>If sign-in is delegated to a provider, which checks does the application make on the statement it receives, and which identifier does it key accounts on?</li>
+<li>How long does a session last, how can it be ended, and which actions require a fresh proof?</li>
+</ol>
+
+<h3>9.3 Where each mechanism is specified</h3>
+<div class="tw"><table class="stack"><thead><tr><th>Topic</th><th>Specification</th></tr></thead><tbody>
+<tr><td>Requirements for passwords, authenticators, recovery and sessions</td><td>NIST SP 800-63B, Digital Identity Guidelines: Authentication and Authenticator Management</td></tr>
+<tr><td>One-time codes</td><td>RFC 4226 for HOTP and RFC 6238 for TOTP</td></tr>
+<tr><td>Passkeys</td><td>W3C Web Authentication</td></tr>
+<tr><td>OAuth 2.0</td><td>RFC 6749 for the framework, RFC 7636 for PKCE and RFC 9700 for security practice</td></tr>
+<tr><td>OpenID Connect</td><td>OpenID Connect Core 1.0</td></tr>
+<tr><td>SAML</td><td>OASIS SAML 2.0, of which the Profiles document defines web browser single sign-on</td></tr>
+</tbody></table></div>
+
+<div class="key"><h4>Key ideas</h4><ul>
+<li>Mechanisms built on shared secrets or typed values can be relayed, and mechanisms in which software binds the proof to the site's name cannot.</li>
+<li>The strength of an account is set by its weakest path and by the lifetime of its sessions as much as by its strongest sign-in.</li>
+<li>Delegating sign-in moves the work from checking credentials to checking a signed statement, and each check that is skipped corresponds to a known attack.</li>
+</ul></div>
+<div class="quiz" id="au9quiz"></div>
+</section>
+
+<section class="ch" id="auref">
+<p class="cl">Reference</p>
+<h2>Sources and assumptions</h2>
+<p>Every requirement attributed to a standard in this volume was read in the document listed here. Numbers produced by the figures are calculated by a small model, and its assumptions are listed after the sources.</p>
+<details class="src" open><summary>Sources</summary><ul>
+<li><a href="https://pages.nist.gov/800-63-4/sp800-63b/authenticators">NIST SP 800-63B-4, Authenticators and verifiers</a> (July 2025). Password length, composition and change rules, blocklists, salted hashing and keyed hashing, the limit of 100 failed attempts, restricted status of codes sent over the telephone network, exclusion of email, the definition of phishing resistance, and the rule on biometrics.</li>
+<li><a href="https://pages.nist.gov/800-63-4/sp800-63b/session">NIST SP 800-63B-4, Session management</a>. Cookie requirements, the two timeouts, device-bound session credentials, and responsibility for sessions in federation.</li>
+<li><a href="https://pages.nist.gov/800-63-4/sp800-63b/events">NIST SP 800-63B-4, Authenticator event management</a>. Account recovery methods, notification, and the advice to keep two authenticators.</li>
+<li><a href="https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html">OWASP Password Storage Cheat Sheet</a>. Recommended functions and parameters, including Argon2id with 19 MiB of memory, two passes and one thread, and 600,000 iterations for PBKDF2 with HMAC-SHA-256.</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc4226">RFC 4226, HOTP</a>. The truncation method, the test values, the bound on guessing and the storage of seeds.</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc6238">RFC 6238, TOTP</a>. The time step, the acceptance window, the rule against accepting a code twice and the test values.</li>
+<li><a href="https://www.w3.org/TR/webauthn-3/">W3C Web Authentication, Level 3</a>. The relying party ID rule, client data, authenticator data and its flags, the signature counter, and the steps for verifying an assertion.</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc6749.txt">RFC 6749, The OAuth 2.0 Authorization Framework</a>. Roles, tokens, client types and the authorization code grant.</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc7636">RFC 7636, Proof Key for Code Exchange</a>. The verifier, the challenge and the example values used in Chapter 6.</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc9700.html">RFC 9700, Best Current Practice for OAuth 2.0 Security</a>. PKCE, exact matching of redirect addresses, the implicit and password grants, audience restriction, and refresh token rotation.</li>
+<li><a href="https://www.rfc-editor.org/info/rfc9449">RFC 9449, OAuth 2.0 Demonstrating Proof of Possession</a>. Sender-constrained tokens.</li>
+<li><a href="https://openid.net/specs/openid-connect-core-1_0.html">OpenID Connect Core 1.0</a>. ID token claims, the validation steps, and the stability of the issuer and subject claims.</li>
+<li><a href="https://docs.oasis-open.org/security/saml/v2.0/saml-profiles-2.0-os.pdf">OASIS, Profiles for SAML 2.0</a>. The web browser single sign-on profile, the checks a service provider must make, and unsolicited responses.</li>
+<li><a href="https://www.usenix.org/conference/usenixsecurity12/technical-sessions/presentation/somorovsky">Somorovsky, Mayer, Schwenk, Kampmann and Jensen, On Breaking SAML: Be Whoever You Want to Be</a>, USENIX Security 2012. XML signature wrapping in 11 of 14 frameworks.</li>
+</ul></details>
+<details class="src" open><summary>Assumptions and limits of the figures</summary><ul>
+<li><strong>Password guessing times (Chapter 2)</strong> are calculated. The average number of guesses is taken as half the candidates, and the attacker's time per guess is the site's hashing time divided by a hardware advantage. The advantage, the fast-hash time of 0.001 milliseconds and the size of the common-password list are chosen for illustration. The four stronger passwords are assumed to be chosen at random, which passwords invented by people are not. Memory-hard functions reduce the advantage that the model treats as a free setting.</li>
+<li><strong>The PBKDF2 timing (Chapter 2)</strong> is measured on your device at the moment you run it.</li>
+<li><strong>The one-time code figures (Chapter 3)</strong> use the test seed from RFC 4226. The acceptance share assumes a constant clock error and no delay between reading and submitting a code. The attacker's chance assumes independent random guesses against a fixed number of valid codes.</li>
+<li><strong>The weakest-way-in figure (Chapter 4)</strong> assigns each attack a fixed set of things obtained and tests each attack alone.</li>
+<li><strong>The passkey figures (Chapter 5)</strong> use real ECDSA signatures on the P-256 curve. The client data is simplified, signatures are in the raw form that browsers' cryptography libraries return, which differs from the encoding WebAuthn uses, and the test of whether a page may use a relying party ID omits the public suffix list that real browsers consult.</li>
+<li><strong>The OAuth figure (Chapter 6)</strong> reduces the attacks and defences of RFC 9700 to three of each.</li>
+<li><strong>The ID token figure (Chapter 7)</strong> signs a real token and applies five of the validation steps in the standard.</li>
+<li><strong>The session figure (Chapter 8)</strong> assumes theft immediately after sign-in and an attacker who never pauses.</li>
+<li><strong>The review table (Chapter 9)</strong> states judgments drawn from the descriptions in this volume.</li>
+</ul></details>
+</section>
+</main>
+<footer>Cutaway. How authentication works.</footer>
+
+<script>
+// Every figure, readout and check on the page is computed here. Nothing in this file touches the page.
+const model = (() => {
+  const M = {};
+
+  // ---------- bytes and encodings ----------
+  const utf8 = s => Array.from(new TextEncoder().encode(s));
+  const hex = b => b.map(x => (x & 255).toString(16).padStart(2, '0')).join('');
+  const A64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+  const b64u = b => {
+    let o = '';
+    for (let i = 0; i < b.length; i += 3) {
+      const n = (b[i] << 16) | ((b[i + 1] || 0) << 8) | (b[i + 2] || 0);
+      o += A64[n >> 18 & 63] + A64[n >> 12 & 63] + (i + 1 < b.length ? A64[n >> 6 & 63] : '') + (i + 2 < b.length ? A64[n & 63] : '');
+    }
+    return o;
+  };
+  const A32 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+  const b32 = b => {
+    let bits = '', o = '';
+    b.forEach(x => { bits += x.toString(2).padStart(8, '0'); });
+    for (let i = 0; i < bits.length; i += 5) o += A32[parseInt(bits.slice(i, i + 5).padEnd(5, '0'), 2)];
+    return o;
+  };
+  Object.assign(M, { utf8, hex, b64u, b32 });
+
+  // ---------- SHA-1, SHA-256 and HMAC ----------
+  const rol = (x, n) => (x << n) | (x >>> (32 - n));
+  const ror = (x, n) => (x >>> n) | (x << (32 - n));
+  const word = x => [x >>> 24 & 255, x >>> 16 & 255, x >>> 8 & 255, x & 255];
+  const padded = msg => {
+    const b = msg.slice(), bits = msg.length * 8;
+    b.push(0x80);
+    while (b.length % 64 !== 56) b.push(0);
+    return b.concat(word(Math.floor(bits / 2 ** 32)), word(bits >>> 0));
+  };
+  const get = (b, i) => (b[i] << 24) | (b[i + 1] << 16) | (b[i + 2] << 8) | b[i + 3];
+  function sha1(msg) {
+    let h = [0x67452301, 0xEFCDAB89, 0x98BADCFE, 0x10325476, 0xC3D2E1F0];
+    const b = padded(msg), K = [0x5A827999, 0x6ED9EBA1, 0x8F1BBCDC, 0xCA62C1D6];
+    for (let i = 0; i < b.length; i += 64) {
+      const w = [];
+      for (let t = 0; t < 80; t++) w[t] = t < 16 ? get(b, i + 4 * t) : rol(w[t - 3] ^ w[t - 8] ^ w[t - 14] ^ w[t - 16], 1);
+      let [a, c, d, e, f] = h;
+      for (let t = 0; t < 80; t++) {
+        const g = t < 20 ? (c & d) | (~c & e) : t < 40 ? c ^ d ^ e : t < 60 ? (c & d) | (c & e) | (d & e) : c ^ d ^ e;
+        const x = (rol(a, 5) + g + f + K[Math.floor(t / 20)] + w[t]) | 0;
+        f = e; e = d; d = rol(c, 30); c = a; a = x;
+      }
+      h = [h[0] + a | 0, h[1] + c | 0, h[2] + d | 0, h[3] + e | 0, h[4] + f | 0];
+    }
+    return h.flatMap(word);
+  }
+  const primes = n => { const p = []; for (let c = 2; p.length < n; c++) if (p.every(x => c % x)) p.push(c); return p; };
+  const frac = x => Math.floor((x - Math.floor(x)) * 2 ** 32) >>> 0;
+  const K256 = primes(64).map(p => frac(Math.cbrt(p))), H256 = primes(8).map(p => frac(Math.sqrt(p)));
+  function sha256(msg) {
+    let h = H256.slice();
+    const b = padded(msg);
+    for (let i = 0; i < b.length; i += 64) {
+      const w = [];
+      for (let t = 0; t < 64; t++) {
+        if (t < 16) w[t] = get(b, i + 4 * t);
+        else {
+          const s0 = ror(w[t - 15], 7) ^ ror(w[t - 15], 18) ^ (w[t - 15] >>> 3), s1 = ror(w[t - 2], 17) ^ ror(w[t - 2], 19) ^ (w[t - 2] >>> 10);
+          w[t] = (w[t - 16] + s0 + w[t - 7] + s1) | 0;
+        }
+      }
+      let [a, c, d, e, f, g, j, k] = h;
+      for (let t = 0; t < 64; t++) {
+        const S1 = ror(f, 6) ^ ror(f, 11) ^ ror(f, 25), ch = (f & g) ^ (~f & j), t1 = (k + S1 + ch + K256[t] + w[t]) | 0;
+        const S0 = ror(a, 2) ^ ror(a, 13) ^ ror(a, 22), mj = (a & c) ^ (a & d) ^ (c & d), t2 = (S0 + mj) | 0;
+        k = j; j = g; g = f; f = (e + t1) | 0; e = d; d = c; c = a; a = (t1 + t2) | 0;
+      }
+      h = [h[0] + a | 0, h[1] + c | 0, h[2] + d | 0, h[3] + e | 0, h[4] + f | 0, h[5] + g | 0, h[6] + j | 0, h[7] + k | 0];
+    }
+    return h.flatMap(word);
+  }
+  const hmac = (hash, key, msg) => {
+    let k = key.length > 64 ? hash(key) : key.slice();
+    while (k.length < 64) k.push(0);
+    return hash(k.map(x => x ^ 0x5c).concat(hash(k.map(x => x ^ 0x36).concat(msg))));
+  };
+  Object.assign(M, { sha1, sha256, hmac });
+
+  // ---------- one-time codes (RFC 4226 and RFC 6238) ----------
+  M.hotp = (key, counter, digits = 6) => {
+    const c = [];
+    let n = counter;
+    for (let i = 0; i < 8; i++) { c.unshift(n % 256); n = Math.floor(n / 256); }
+    const mac = hmac(sha1, key, c), offset = mac[19] & 15;
+    const bin = (mac[offset] & 127) * 2 ** 24 + (mac[offset + 1] << 16) + (mac[offset + 2] << 8) + mac[offset + 3];
+    return { counter, counterBytes: c, mac, offset, bin, code: String(bin % 10 ** digits).padStart(digits, '0') };
+  };
+  M.totp = (key, unix, digits = 6, step = 30) => M.hotp(key, Math.floor(unix / step), digits);
+  // The server accepts a code when the phone's time step is within `window` steps of its own.
+  M.totpAccepts = (serverUnix, phoneUnix, window, step = 30) => Math.abs(Math.floor(phoneUnix / step) - Math.floor(serverUnix / step)) <= window;
+  // Share of moments within a time step at which a phone that is `drift` seconds off is accepted.
+  M.acceptRate = (drift, window, step = 30) => {
+    let ok = 0;
+    const base = 1e6 * step;
+    for (let r = 0; r < step; r++) if (M.totpAccepts(base + r, base + r + drift, window, step)) ok++;
+    return ok / step;
+  };
+  M.validCodes = window => 2 * window + 1;
+  // Chance that at least one of `attempts` guesses matches one of the currently valid codes.
+  M.guessChance = (digits, window, attempts) => 1 - (1 - M.validCodes(window) / 10 ** digits) ** attempts;
+  M.demoSeed = utf8('12345678901234567890'); // the test secret printed in RFC 4226 and RFC 6238
+
+  // ---------- PKCE (RFC 7636) ----------
+  M.pkce = verifier => b64u(sha256(utf8(verifier)));
+  M.pkceExample = { verifier: 'dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk' };
+  M.pkceExample.challenge = M.pkce(M.pkceExample.verifier);
+
+  // ---------- guessing passwords from a stolen database ----------
+  M.passwords = [
+    { id: 'common', name: 'One of the 10,000 most common passwords', space: 1e4 },
+    { id: 'lower8', name: '8 random lowercase letters', space: 26 ** 8 },
+    { id: 'words4', name: '4 random words from a list of 7,776', space: 7776 ** 4 },
+    { id: 'mixed8', name: '8 random characters from the 94 on a keyboard', space: 94 ** 8 },
+    { id: 'lower15', name: '15 random lowercase letters', space: 26 ** 15 }
+  ];
+  // Average time to find one password: half the candidates, at the server's cost per guess divided by the attacker's hardware advantage.
+  M.crackSeconds = (space, hashMs, advantage) => (space / 2) * (hashMs / 1000) / advantage;
+  const YEAR = 365.25 * 86400;
+  const n3 = v => v >= 100 ? Math.round(v).toLocaleString('en-US') : v >= 10 ? String(Math.round(v)) : String(Math.round(v * 10) / 10);
+  M.human = s => {
+    if (s < 0.001) return 'under a millisecond';
+    if (s < 1) return n3(s * 1000) + ' milliseconds';
+    if (s < 120) return n3(s) + ' seconds';
+    if (s < 7200) return n3(s / 60) + ' minutes';
+    if (s < 172800) return n3(s / 3600) + ' hours';
+    if (s < 2 * YEAR) return n3(s / 86400) + ' days';
+    const y = s / YEAR;
+    if (y < 1e6) return n3(y) + ' years';
+    if (y < 1e9) return n3(y / 1e6) + ' million years';
+    if (y < 1e12) return n3(y / 1e9) + ' billion years';
+    return 'more than a trillion years';
+  };
+  M.YEAR = YEAR;
+
+  // ---------- chapter 1: what exists in three places ----------
+  const LABEL = { reusable: 'A copy is enough to sign in', partly: 'A copy helps briefly, or needs more', useless: 'A copy is of no use' };
+  M.mapLabel = LABEL;
+  M.map = [
+    { id: 'pw', name: 'Password',
+      hold: ['The password, memorized or kept in a password manager.', 'reusable'],
+      wire: ['The password itself. TLS protects it on the way, and the server that receives it can read it.', 'reusable'],
+      store: ['A salted, slow hash of the password.', 'partly', 'A copy must be guessed against first'],
+      say: 'The same secret appears in all three places in some form. Anyone who obtains it at any point, including a fake site that receives it, can sign in until the user changes it.' },
+    { id: 'totp', name: 'App code',
+      hold: ['A seed stored in an authenticator app, from which codes are calculated.', 'reusable'],
+      wire: ['A six-digit code that stays valid for about a minute.', 'partly'],
+      store: ['The same seed, encrypted at best, because the server has to calculate the same codes.', 'reusable'],
+      say: 'The code that crosses the network expires quickly, which prevents later reuse. The seed does not expire, and both sides keep a readable copy of it.' },
+    { id: 'sms', name: 'Texted code',
+      hold: ['A phone number, through whichever SIM currently receives its messages.', 'partly', 'Control of the number is what counts'],
+      wire: ['A random code, sent to the phone by the carrier and typed back into the site.', 'partly'],
+      store: ['The phone number, and each code until it expires.', 'partly'],
+      say: 'Nothing lasting is shared with the site. The proof is that the user can read messages sent to a number, so whoever controls the number controls the proof.' },
+    { id: 'passkey', name: 'Passkey',
+      hold: ['A private key inside the device or a hardware key. The user cannot read it out or type it.', 'reusable', 'A copy would be enough, so the device guards it'],
+      wire: ['A signature over a fresh challenge and the name of the site.', 'useless'],
+      store: ['The matching public key.', 'useless'],
+      say: 'Only the user’s side holds a secret. What crosses the network is good for one challenge at one site, and what the site stores can check signatures and cannot make them.' },
+    { id: 'sso', name: 'Single sign-on',
+      hold: ['A session at an identity provider, obtained by one of the other mechanisms.', 'reusable'],
+      wire: ['A signed statement from the provider, addressed to this application and valid for minutes.', 'partly'],
+      store: ['The provider’s public key, and the user’s identifier at the provider.', 'useless'],
+      say: 'The application holds no secret for the user. It relies on the provider’s signature, so the sign-in is as strong as whatever the provider used.' }
+  ];
+
+  // ---------- the weakest way into an account ----------
+  M.paths = [
+    { id: 'pw', kind: 'in', name: 'Password only', needs: ['password'] },
+    { id: 'pwsms', kind: 'in', name: 'Password and a texted code', needs: ['password', 'sms'] },
+    { id: 'pwtotp', kind: 'in', name: 'Password and an authenticator app code', needs: ['password', 'totp'] },
+    { id: 'passkey', kind: 'in', name: 'Passkey', needs: ['passkey'] },
+    { id: 'email', kind: 'rec', name: 'Reset link sent by email', needs: ['mailbox'] },
+    { id: 'smsreset', kind: 'rec', name: 'Reset code sent by text', needs: ['sms'] },
+    { id: 'questions', kind: 'rec', name: 'Personal questions asked by the help desk', needs: ['answers'] },
+    { id: 'codes', kind: 'rec', name: 'Printed recovery codes', needs: ['codes'] },
+    { id: 'passkey2', kind: 'rec', name: 'A second passkey on another device', needs: ['passkey'] }
+  ];
+  M.attacks = [
+    { id: 'stuffing', name: 'Credential stuffing', gets: ['password'], how: 'The user chose the same password on another site, and that site lost its database.' },
+    { id: 'phish', name: 'Real-time phishing', gets: ['password', 'sms', 'totp', 'codes', 'answers'], how: 'A fake page asks for whatever the user can read and type, and passes it to the real site at once.' },
+    { id: 'sim', name: 'Phone number takeover', gets: ['sms'], how: 'The mobile carrier is persuaded to move the number to a SIM the attacker holds.' },
+    { id: 'mailbox', name: 'Mailbox takeover', gets: ['mailbox'], how: 'The attacker already reads the user’s email.' },
+    { id: 'research', name: 'Research on the user', gets: ['answers'], how: 'Answers to personal questions are collected from public records and social media.' }
+  ];
+  // An attack works when some enabled path needs only things that the attack obtains.
+  M.evaluate = on => M.attacks.map(a => {
+    const via = M.paths.filter(p => on.includes(p.id) && p.needs.every(n => a.gets.includes(n)));
+    return { ...a, works: via.length > 0, via };
+  });
+
+  // ---------- WebAuthn assertion checks (Web Authentication Level 3, section 7.2) ----------
+  const WA = M.wa = {};
+  WA.flags = { UP: 1, UV: 4, BE: 8, BS: 16 };
+  WA.authData = (rpId, flags, count) => sha256(utf8(rpId)).concat([flags], word(count >>> 0));
+  WA.parse = b => ({ rpIdHash: b.slice(0, 32), flags: b[32], up: !!(b[32] & 1), uv: !!(b[32] & 4), be: !!(b[32] & 8), bs: !!(b[32] & 16), count: get(b, 33) >>> 0 });
+  WA.host = origin => origin.replace(/^https?:\/\//, '').replace(/[:/].*$/, '');
+  // Simplified: the real rule also consults the public suffix list, so that "example" alone or "com" can never be an RP ID.
+  WA.rpIdOk = (origin, rpId) => { const h = WA.host(origin); return /^https:\/\//.test(origin) && rpId.includes('.') && (h === rpId || h.endsWith('.' + rpId)); };
+  WA.checkNames = { type: 'Type', challenge: 'Challenge', origin: 'Origin', rpid: 'Site name hash', presence: 'User presence', signature: 'Signature', counter: 'Counter' };
+  // expect: {challenge, origins, rpId}; stored: {count}; sigOk: result of verifying the signature with the stored public key.
+  WA.verify = ({ clientData, authData, sigOk, expect, stored, skip = [] }) => {
+    const a = WA.parse(authData), counted = a.count !== 0 || stored.count !== 0;
+    const raw = [
+      ['type', clientData.type === 'webauthn.get', 'The response is marked as a sign-in.'],
+      ['challenge', clientData.challenge === expect.challenge, clientData.challenge === expect.challenge ? 'It equals the value this server issued a moment ago.' : 'It differs from the value this server just issued, so the response was made for another sign-in.'],
+      ['origin', expect.origins.includes(clientData.origin), expect.origins.includes(clientData.origin) ? 'The browser reports ' + clientData.origin + ', which is on the list.' : 'The browser reports ' + clientData.origin + ', which is not a page this server sends users to.'],
+      ['rpid', hex(a.rpIdHash) === hex(sha256(utf8(expect.rpId))), 'The first 32 bytes equal SHA-256 of "' + expect.rpId + '".'],
+      ['presence', a.up, 'The user-present flag is set.'],
+      ['signature', !!sigOk, sigOk ? 'It verifies under the public key stored for this user.' : 'It does not verify under the public key stored for this user.'],
+      ['counter', counted ? a.count > stored.count : true, counted ? (a.count > stored.count ? 'It rose from ' + stored.count + ' to ' + a.count + '.' : 'It did not rise above ' + stored.count + ', which can mean a copied authenticator.') : 'This authenticator always reports zero, so the counter gives no signal.']
+    ];
+    const checks = raw.map(([id, ok, detail]) => ({ id, name: WA.checkNames[id], ok, skipped: skip.includes(id), detail }));
+    return { checks, accepted: checks.every(c => c.ok || c.skipped) };
+  };
+  WA.site = { rpId: 'shop.example', origin: 'https://shop.example', fake: 'https://shop-login.example', sibling: 'https://forum.shop.example' };
+  // Three ways to present a response that the user did not just make for this sign-in.
+  WA.attacks = [
+    { id: 'replay', name: 'A response captured earlier is sent again', build: e => ({ clientData: { type: 'webauthn.get', challenge: 'yesterdays-challenge', origin: WA.site.origin }, sigOk: true }) },
+    { id: 'sibling', name: 'A page on another subdomain obtains a fresh signature', build: e => ({ clientData: { type: 'webauthn.get', challenge: e.challenge, origin: WA.site.sibling }, sigOk: true }) },
+    { id: 'forged', name: 'A thief with the database signs with a key of their own', build: e => ({ clientData: { type: 'webauthn.get', challenge: e.challenge, origin: WA.site.origin }, sigOk: false }) }
+  ];
+  WA.getsIn = (attackId, checksOn) => {
+    const expect = { challenge: 'todays-challenge', origins: [WA.site.origin], rpId: WA.site.rpId };
+    const a = WA.attacks.find(x => x.id === attackId).build(expect);
+    const all = Object.keys(WA.checkNames);
+    return WA.verify({ ...a, authData: WA.authData(WA.site.rpId, WA.flags.UP | WA.flags.UV, 0), expect, stored: { count: 0 }, skip: all.filter(c => !checksOn.includes(c)) }).accepted;
+  };
+
+  // ---------- OAuth authorization code flow: three attacks and three defences (RFC 9700) ----------
+  M.oauth = {
+    defences: [
+      { id: 'pkce', name: 'PKCE' },
+      { id: 'state', name: 'state value' },
+      { id: 'exact', name: 'Exact redirect address' }
+    ],
+    attacks: [
+      { id: 'stolen', name: 'A stolen code is redeemed', stoppedBy: ['pkce'],
+        yes: 'The token request fails. The code was tied to a challenge, and only the application that began the flow holds the matching verifier.',
+        no: 'The attacker sends the code to the token endpoint and receives tokens. A public client has no secret of its own to prove that it is the application the code was issued to.' },
+      { id: 'inject', name: 'The attacker’s code is planted in the victim’s browser', stoppedBy: ['pkce', 'state'],
+        yes: 'The application rejects the response. The code does not belong to a flow that this browser started.',
+        no: 'The application accepts a code from a flow it never started, and the victim’s session is now attached to the attacker’s account.' },
+      { id: 'redirect', name: 'The code is delivered to the attacker’s page', stoppedBy: ['exact'],
+        yes: 'The authorization server refuses the request, because the redirect address is not character for character the one that was registered.',
+        no: 'The server accepts an address that only resembles the registered one and sends the code there. PKCE does not help, because the attacker wrote this request and chose the challenge.' }
+    ]
+  };
+  M.oauth.run = on => M.oauth.attacks.map(a => { const stopped = a.stoppedBy.some(d => on.includes(d)); return { ...a, stopped, why: stopped ? a.yes : a.no }; });
+
+  // ---------- ID token checks (OpenID Connect Core, section 3.1.3.7) ----------
+  const ID = M.idt = {};
+  ID.expect = { iss: 'https://id.example', aud: 'notes-app', nonce: 'n-5fd1c0a7' };
+  ID.claims = now => ({ iss: 'https://id.example', sub: 'u-83f2a1', aud: 'notes-app', exp: now + 300, iat: now, nonce: 'n-5fd1c0a7', email: 'sam@example.org' });
+  ID.scenarios = [
+    { id: 'valid', name: 'A valid token', edit: c => c },
+    { id: 'expired', name: 'Used after it expired', edit: c => ({ ...c, iat: c.iat - 900, exp: c.exp - 900 }) },
+    { id: 'aud', name: 'Issued to another application', edit: c => ({ ...c, aud: 'photo-app' }) },
+    { id: 'iss', name: 'From an unknown issuer', edit: c => ({ ...c, iss: 'https://id.example.net' }), ownKey: true },
+    { id: 'nonce', name: 'Replayed into another session', edit: c => ({ ...c, nonce: 'n-0a1b2c3d' }) },
+    { id: 'edited', name: 'Altered after signing', edit: c => c, tamper: c => ({ ...c, sub: 'u-000001', email: 'admin@example.org' }) }
+  ];
+  ID.verify = ({ claims, sigOk, expect, now }) => {
+    const checks = [
+      { id: 'signature', name: 'Signature', ok: !!sigOk, detail: sigOk ? 'It verifies under a key published by the expected issuer.' : 'It does not verify under any key published by the expected issuer.' },
+      { id: 'iss', name: 'Issuer', ok: claims.iss === expect.iss, detail: 'iss is ' + claims.iss + ', and this application trusts ' + expect.iss + '.' },
+      { id: 'aud', name: 'Audience', ok: claims.aud === expect.aud, detail: 'aud is ' + claims.aud + ', and this application is ' + expect.aud + '.' },
+      { id: 'exp', name: 'Expiry', ok: now < claims.exp, detail: now < claims.exp ? 'It expires in ' + (claims.exp - now) + ' seconds.' : 'It expired ' + (now - claims.exp) + ' seconds ago.' },
+      { id: 'nonce', name: 'Nonce', ok: claims.nonce === expect.nonce, detail: claims.nonce === expect.nonce ? 'It equals the value this browser session sent with the request.' : 'It differs from the value this browser session sent, so the token answers some other request.' }
+    ];
+    return { checks, accepted: checks.every(c => c.ok) };
+  };
+
+  // ---------- a copied session cookie ----------
+  // The attacker copies the cookie just after sign-in and keeps sending requests. Times in hours.
+  M.session = ({ overallH, idleMin, kind, signsOut, stepUp }) => {
+    const signOutAfterH = 10 / 60;
+    const endedBySignOut = signsOut && kind === 'record';
+    const hours = endedBySignOut ? signOutAfterH : overallH;
+    return {
+      hours,
+      endedBySignOut,
+      pauseEndsItAfterMin: Math.min(idleMin, hours * 60),
+      canDoSensitive: !stepUp
+    };
+  };
+
+  // ---------- review: mechanisms against attacks ----------
+  M.review = {
+    attacks: [
+      { id: 'stuffing', name: 'A password reused from another site' },
+      { id: 'phish', name: 'A fake site that relays in real time' },
+      { id: 'db', name: 'Theft of the site’s database' },
+      { id: 'sim', name: 'Takeover of the phone number' },
+      { id: 'cookie', name: 'A copied session cookie' }
+    ],
+    mechs: [
+      { id: 'pw', name: 'Password', r: {
+        stuffing: ['fails', 'The reused password is the whole credential.'],
+        phish: ['fails', 'The user types the password into the fake page.'],
+        db: ['partly', 'A salted, slow hash protects strong passwords. Common ones are still found quickly.'],
+        sim: ['stops', 'The phone number plays no part, provided that recovery does not use it either.'],
+        cookie: ['fails', 'The cookie stands in for the sign-in.'] } },
+      { id: 'pwsms', name: 'Password and texted code', r: {
+        stuffing: ['stops', 'The attacker has the password and lacks the code.'],
+        phish: ['fails', 'The fake page asks for the code as well and uses it within seconds.'],
+        db: ['stops', 'A cracked password is still one factor short.'],
+        sim: ['partly', 'The number yields the codes. The attacker also needs the password, unless a reset by text is offered.'],
+        cookie: ['fails', 'The cookie stands in for the sign-in.'] } },
+      { id: 'pwtotp', name: 'Password and app code', r: {
+        stuffing: ['stops', 'The attacker has the password and lacks the seed.'],
+        phish: ['fails', 'A six-digit code is valid for long enough to be relayed.'],
+        db: ['partly', 'Seeds are stored in a form the server can read, so they can be used at once. The password must still be cracked.'],
+        sim: ['stops', 'The seed lives in the app and does not follow the phone number.'],
+        cookie: ['fails', 'The cookie stands in for the sign-in.'] } },
+      { id: 'push', name: 'Password and push approval', r: {
+        stuffing: ['partly', 'The attacker’s attempt sends a prompt, and a tired or confused user may approve it.'],
+        phish: ['fails', 'The user approves the prompt caused by the attacker’s relay, believing it is their own.'],
+        db: ['stops', 'Approval needs the enrolled phone.'],
+        sim: ['stops', 'The prompt goes to the enrolled app and not to the number.'],
+        cookie: ['fails', 'The cookie stands in for the sign-in.'] } },
+      { id: 'passkey', name: 'Passkey', r: {
+        stuffing: ['stops', 'There is no password to reuse.'],
+        phish: ['stops', 'The browser states the page’s real address, and the passkey exists only for the real site.'],
+        db: ['stops', 'The database holds public keys, which verify signatures and cannot make them.'],
+        sim: ['stops', 'The phone number plays no part, provided that recovery does not use it either.'],
+        cookie: ['fails', 'The cookie stands in for the sign-in, however strong that sign-in was.'] } }
+    ]
+  };
+
+  return M;
+})();
+
+</script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const pct=v=>Math.round(v*100)+'%';
+const T=(x,y,s,o={})=>`<text x="${x}" y="${y}" fill="${o.f||'var(--ink)'}" font-size="${o.z||14}" text-anchor="${o.a||'start'}" font-weight="${o.w?600:400}" dominant-baseline="central">${esc(s)}</text>`;
+const R=(x,y,w,h,f,s='none',rx=8)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${f}" stroke="${s}"/>`;
+const svg=(w,h,label,body)=>`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(label)}">${body}</svg>`;
+const bar=(label,v,color='var(--sky)')=>`<div class="bar"><div><span>${esc(label)}</span><b>${pct(v)}</b></div><div class="tr"><span style="width:${Math.max(0,Math.min(100,v*100))}%;background:${color}"></span></div></div>`;
+const safe=(name,f)=>{try{f()}catch(e){console.error('widget '+name,e)}};
+/* steps: [{t:title,c:caption,...}]; render(step,i) returns HTML */
+function stepper(id,steps,render){const r=$(id);let i=0;r.classList.add('stp');
+  r.innerHTML='<p class="st" aria-live="polite"></p><p class="sc"></p><div class="stage"></div><div class="nav"><button class="pv">Back</button><span class="dots" aria-hidden="true"></span><button class="nx">Next</button></div>';
+  const q=s=>r.querySelector(s),draw=()=>{const s=steps[i];q('.st').textContent=`${i+1}. ${s.t}`;q('.sc').textContent=s.c;q('.stage').innerHTML=render(s,i);q('.dots').textContent=steps.map((_,k)=>k===i?'\u25CF':'\u25CB').join('');q('.nx').textContent=i===steps.length-1?'Start again':'Next';q('.pv').disabled=!i};
+  q('.nx').onclick=()=>{i=(i+1)%steps.length;draw()};q('.pv').onclick=()=>{i=Math.max(0,i-1);draw()};draw()}
+function toggle(id,labels,cb,on=0){const r=$(id);r.innerHTML=labels.map((l,k)=>`<button aria-pressed="${k===on}">${esc(l)}</button>`).join('');
+  [...r.children].forEach((b,k)=>b.onclick=()=>{[...r.children].forEach(x=>x.setAttribute('aria-pressed',x===b));cb(k)})}
+/* one question: options is [[text, why it is right or wrong],...], right is an index */
+function ask(box,options,right,after=()=>{}){box.innerHTML='<div class="opts">'+options.map(o=>`<button>${esc(o[0])}</button>`).join('')+'</div><p class="why" aria-live="polite" hidden></p>';
+  const b=[...box.querySelectorAll('button')],w=box.querySelector('.why');
+  b.forEach((x,k)=>x.onclick=()=>{b.forEach((y,j)=>{y.disabled=true;if(j===right)y.classList.add('right')});if(k!==right)x.classList.add('wrong');w.hidden=false;w.innerHTML=`<strong class="${k===right?'yes':'no'}">${k===right?'Correct.':'Not quite.'}</strong> ${esc(options[k][1])}`+(k===right?'':` ${esc(options[right][1])}`);after(k===right)})}
+/* quiz: [[question, options, right],...] */
+function quiz(id,qs){const r=$(id);r.innerHTML='<h4>Check your understanding</h4>'+qs.map((q,i)=>`<div class="qq"><p>${i+1}. ${esc(q[0])}</p><div class="qa"></div></div>`).join('')+'<p class="why" aria-live="polite"></p>';
+  let ok=0,n=0;r.querySelectorAll('.qa').forEach((b,i)=>ask(b,qs[i][1],qs[i][2],g=>{n++;ok+=g;r.lastChild.textContent=`${ok} of ${n} correct${n===qs.length?', all questions done':''}.`}))}
+/* ---------- shared pieces ---------- */
+const subtle = (globalThis.crypto || {}).subtle;
+const EC = { name: 'ECDSA', namedCurve: 'P-256' }, SIG = { name: 'ECDSA', hash: 'SHA-256' };
+const newKey = () => subtle.generateKey(EC, false, ['sign', 'verify']);
+const sign = async (key, bytes) => Array.from(new Uint8Array(await subtle.sign(SIG, key.privateKey, new Uint8Array(bytes))));
+const verify = (key, sig, bytes) => subtle.verify(SIG, key.publicKey, new Uint8Array(sig), new Uint8Array(bytes));
+const rand = n => Array.from(crypto.getRandomValues(new Uint8Array(n)));
+const num = v => Math.round(v).toLocaleString('en-US');
+const stat = (label, value, small) => `<div class="stat"><span>${esc(label)}</span><b${small ? ' class="sm"' : ''}>${value}</b></div>`;
+const ck = (cls, tag, name, detail) => `<div class="ck ${cls}"><b>${esc(tag)}</b><span><strong>${esc(name)}</strong>${esc(detail)}</span></div>`;
+const block = (label, html) => `<p class="lab">${esc(label)}</p><div class="raw">${html}</div>`;
+const boxes = (id, items, on, change) => {
+  const r = $(id);
+  r.innerHTML = items.map(p => `<label><input type="checkbox" value="${p.id}"${on.includes(p.id) ? ' checked' : ''}>${esc(p.name)}</label>`).join('');
+  r.onchange = () => change([...r.querySelectorAll('input')].filter(i => i.checked).map(i => i.value));
+};
+const NOCRYPTO = '<p class="why">This figure needs the browser’s cryptography library, which browsers provide only on pages loaded over HTTPS or from a local file.</p>';
+
+/* A sequence diagram. steps: [{t, c, m: [{f, t, l} or {at, l}]}]; messages of steps up to `upto` are drawn, the current step in pink. */
+function lanes(actors, steps, upto, label) {
+  const W = 360, n = actors.length, bw = 108, x = i => bw / 2 + 4 + i * (W - bw - 8) / (n - 1);
+  const rows = steps.flatMap((s, k) => (s.m || []).map(m => ({ ...m, k })));
+  const rh = 46, top = 50, H = top + rows.length * rh + 4;
+  let o = '';
+  actors.forEach((a, i) => { o += `<line x1="${x(i)}" y1="34" x2="${x(i)}" y2="${H - 2}" stroke="var(--ln)" stroke-width="1.5"/>` + R(x(i) - bw / 2, 4, bw, 30, 'var(--pnl2)', 'var(--ln)', 7) + T(x(i), 19, a, { a: 'middle', z: 13.5, w: 1 }); });
+  rows.forEach((m, r) => {
+    if (m.k > upto) return;
+    const y = top + r * rh, cur = m.k === upto, col = cur ? 'var(--pink)' : 'var(--mut)', ink = cur ? 'var(--ink)' : 'var(--mut)';
+    if (m.at != null) {
+      const w = Math.min(W - 8, m.l.length * 7.2 + 22), x0 = Math.max(4, Math.min(W - 4 - w, x(m.at) - w / 2));
+      o += R(x0, y + 5, w, 30, cur ? '#3a1622' : 'var(--pnl2)', col, 6) + T(x0 + w / 2, y + 20, m.l, { a: 'middle', z: 13.5, f: ink });
+    } else {
+      const a = x(m.f), b = x(m.t), d = b > a ? 1 : -1, half = m.l.length * 3.65 + 4, cx = Math.max(half + 2, Math.min(W - half - 2, (a + b) / 2));
+      o += R(cx - half, y, half * 2, 20, 'var(--pnl)', 'none', 3) + T(cx, y + 10, m.l, { a: 'middle', z: 13.5, f: ink })
+        + `<line x1="${a}" y1="${y + 30}" x2="${b - d * 9}" y2="${y + 30}" stroke="${col}" stroke-width="${cur ? 3 : 2}"/><path d="M${b} ${y + 30}l${-d * 11} -6v12z" fill="${col}"/>`;
+    }
+  });
+  return svg(W, H, `${label}, step ${upto + 1} of ${steps.length}`, o);
+}
+const seqFig = (id, actors, steps, label) => stepper(id, steps, (s, i) => lanes(actors, steps, i, label));
+
+/* ---------- Chapter 1 ---------- */
+safe('au1', () => {
+  ask($('au1q'), [
+    ['Nobody but you. HTTPS encrypts it, and the site only ever has the hash.', 'HTTPS protects the password on the way. The hash is computed by the server after the password has arrived.'],
+    ['The site’s server, each time you sign in.', 'HTTPS delivers the password to the server in readable form, and the server computes the hash from it. Whichever server you send it to can read it, which is why a convincing fake site can collect passwords.'],
+    ['Only your browser, which hashes the password before sending it.', 'In an ordinary sign-in form the browser sends the password as typed.']
+  ], 1);
+  const cell = (h, v) => `<div class="cell ${v[1]}"><h5>${h}</h5><p>${esc(v[0])}</p><i>${esc(v[2] || model.mapLabel[v[1]])}</i></div>`;
+  const draw = k => { const m = model.map[k]; $('aumap').innerHTML = `<div class="cells">${cell('The user holds', m.hold)}${cell('Crosses the network', m.wire)}${cell('The site stores', m.store)}</div><p class="say">${esc(m.say)}</p>`; };
+  toggle('aumapt', model.map.map(m => m.name), draw);
+  draw(0);
+  quiz('au1quiz', [
+    ['A site serves its sign-in page over HTTPS and stores only salted hashes. Someone with access to the memory of its web server wants a user’s password. When is the password present there in readable form?', [
+      ['Never, because the site only ever handles the hash.', 'The hash is computed by the server from the password, so the password has to arrive first.'],
+      ['During each sign-in, from the moment the request arrives until the hash has been computed.', 'TLS ends at the server, which then holds the password in memory while it hashes and compares.'],
+      ['Only once, when the account is created.', 'The server needs the submitted password at every sign-in, so that it can repeat the calculation.']], 1],
+    ['Which stored value is of no use to someone who copies a site’s database?', [
+      ['The seed for a user’s authenticator app.', 'A seed lets its holder calculate valid codes.'],
+      ['A list of recovery codes kept in readable form.', 'Each code can be used directly.'],
+      ['The public key for a user’s passkey.', 'A public key can check signatures and cannot produce them.']], 2],
+    ['A banking app asks for a fingerprint when it opens. In the usual design, what does the bank’s server receive?', [
+      ['The output of a key that the phone released after matching the fingerprint itself.', 'The comparison happens on the device, and the server sees only what the activated key produces.'],
+      ['An image of the fingerprint, to compare with one on file.', 'Biometric data normally stays on the device.'],
+      ['A hash of the fingerprint.', 'A fingerprint reading differs slightly each time, so a hash of it would not match, and the reading is not sent in any case.']], 0]
+  ]);
+});
+
+/* ---------- Chapter 2 ---------- */
+safe('au2', () => {
+  ask($('au2q'), [
+    ['About a second.', 'Five thousand guesses on average, each costing a quarter of a second divided by a thousand, comes to a little over one second.'],
+    ['About two weeks.', 'That would need several billion guesses. A password from the most common ten thousand is found within the first ten thousand.'],
+    ['Decades.', 'Decades are possible for a password drawn from a very large set, which this one is not.']
+  ], 0);
+  seqFig('au2steps', ['Browser', 'Server', 'Database'], [
+    { t: 'The user chooses a password', c: 'The browser sends the password to the server inside the TLS connection. The server can read it, as the question in Chapter 1 showed.', m: [{ f: 0, t: 1, l: 'name, new password' }] },
+    { t: 'The server makes a salt and computes the hash', c: 'The salt is random and different for every user. The hash function is deliberately expensive, so this step takes a noticeable fraction of a second.', m: [{ at: 1, l: 'hash = H(salt, password)' }] },
+    { t: 'Only the salt and the hash are stored', c: 'The server discards the password. It stores the parameters of the hash function beside the result, so that they can be raised later without breaking old records.', m: [{ f: 1, t: 2, l: 'salt, hash, parameters' }] },
+    { t: 'Later, the user signs in', c: 'The password travels to the server again. This is the only way the server can check it.', m: [{ f: 0, t: 1, l: 'name, password' }] },
+    { t: 'The server repeats the calculation', c: 'It reads the user’s salt, runs the same function on the submitted password and compares the result with the stored hash. The comparison is written so that its duration does not reveal how many characters matched.', m: [{ f: 2, t: 1, l: 'salt, hash, parameters' }, { at: 1, l: 'H(salt, password) = hash?' }] },
+    { t: 'The server issues a session', c: 'If the two results are equal the server creates a session and returns its cookie. If they differ it returns the same error that it would for an unknown name, so that the reply does not reveal which accounts exist.', m: [{ f: 1, t: 0, l: 'session cookie' }] }
+  ], 'A password being enrolled and later checked');
+
+  // a real slow hash
+  const IT = [1000, 3000, 10000, 30000, 100000, 200000, 300000, 600000, 800000, 1000000], it = $('au2it'), run = $('au2run');
+  const lab = () => { $('au2itv').textContent = num(IT[+it.value]); };
+  it.oninput = lab; lab();
+  $('au2rs').innerHTML = stat('Time for one hash', 'not run yet', 1) + stat('Guesses per second on this device', 'not run yet', 1);
+  if (!subtle) { $('au2ro').innerHTML = NOCRYPTO; run.disabled = true; }
+  run.onclick = async () => {
+    run.disabled = true; run.textContent = 'Hashing';
+    try {
+      const n = IT[+it.value], salt = crypto.getRandomValues(new Uint8Array(16));
+      const key = await subtle.importKey('raw', new TextEncoder().encode('tulip-harbor-quartz'), 'PBKDF2', false, ['deriveBits']);
+      const t0 = performance.now(), bits = await subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: n }, key, 256), ms = Math.max(0.1, performance.now() - t0);
+      $('au2rs').innerHTML = stat('Time for one hash', (ms < 10 ? ms.toFixed(1) : num(ms)) + ' ms') + stat('Guesses per second on this device', ms > 1000 ? (1000 / ms).toFixed(2) : num(1000 / ms));
+      $('au2ro').innerHTML = block('What the site would store for the password tulip-harbor-quartz', `algorithm   PBKDF2-HMAC-SHA-256, ${num(n)} iterations\nsalt        <span class="s">${model.hex(Array.from(salt))}</span>\nhash        <span class="p">${model.hex(Array.from(new Uint8Array(bits)))}</span>`);
+    } finally { run.disabled = false; run.textContent = 'Hash a password'; }
+  };
+
+  // what a stolen database is worth
+  const HM = [0.001, 0.01, 0.1, 1, 5, 10, 25, 50, 100, 250, 500, 1000], AD = [1, 10, 100, 1000, 10000, 100000], P = model.passwords;
+  const SHORT = ['Common', '8 lowercase', '4 words', '8 mixed', '15 lowercase'];
+  const big = v => { const u = ['', ' thousand', ' million', ' billion', ' trillion', ' quadrillion', ' quintillion', ' sextillion']; let i = 0; while (v >= 1000 && i < u.length - 1) { v /= 1000; i++; } return (v >= 100 || i === 0 ? num(v) : String(Math.round(v * 10) / 10)) + u[i]; };
+  const small = s => s >= 1 ? num(s) + ' seconds' : s >= 1e-3 ? +(s * 1e3).toPrecision(3) + ' milliseconds' : s >= 1e-6 ? +(s * 1e6).toPrecision(3) + ' microseconds' : +(s * 1e9).toPrecision(3) + ' nanoseconds';
+  let sel = 0;
+  const h = $('au2h'), a = $('au2a');
+  const draw = () => {
+    const hm = HM[+h.value], ad = AD[+a.value], p = P[sel], secs = model.crackSeconds(p.space, hm, ad);
+    $('au2hv').textContent = hm + ' ms' + (hm <= 0.001 ? ' (a plain fast hash)' : '');
+    $('au2av').textContent = num(ad) + (ad === 1 ? ' time' : ' times');
+    $('au2ss').innerHTML = stat('Average time to find it', model.human(secs), 1) + stat('Average guesses needed', big(p.space / 2), 1) + stat('Attacker’s time per guess', small(hm / 1000 / ad), 1);
+    $('au2bars').innerHTML = P.map((q, k) => { const s = model.crackSeconds(q.space, hm, ad), w = Math.max(0.02, Math.min(1, (Math.log10(s) + 3) / 21)), c = s < 86400 ? 'var(--pink)' : s < 100 * model.YEAR ? 'var(--amb)' : 'var(--sky)';
+      return `<div class="bar${k === sel ? ' sel' : ''}"><div><span>${esc(q.name)}</span><b>${model.human(s)}</b></div><div class="tr"><span style="width:${w * 100}%;background:${c}"></span></div></div>`; }).join('');
+    $('au2say').textContent = `With ${hm} milliseconds per hash on the server and ${num(ad)} times the hardware, the attacker tests one guess every ${small(hm / 1000 / ad)}. The selected password, ${p.name.charAt(0).toLowerCase() + p.name.slice(1)}, lasts ${model.human(secs)} on average.`;
+    const g = $('au2goal'), years = secs / model.YEAR;
+    if (hm > 500) g.innerHTML = '<strong class="no">Not yet.</strong> Hashing now costs more than half a second of server time at every sign-in. Bring it down to 500 milliseconds or less.';
+    else if (ad < 10000) g.innerHTML = '<strong class="no">Not yet.</strong> Raise the attacker’s advantage to at least 10,000 times.';
+    else if (p.id === 'common') g.innerHTML = `<strong class="no">No setting reaches the goal for this password.</strong> Within the limits it lasts ${model.human(secs)}. Five thousand guesses on average is too few for any multiplier to matter, which is why new passwords are compared with a blocklist.`;
+    else if (years > 100) g.innerHTML = `<strong class="yes">Reached.</strong> This password lasts ${model.human(secs)} on average. Now select the common password and look for a setting that does the same.`;
+    else g.innerHTML = `<strong class="no">Not yet.</strong> This password lasts ${model.human(secs)}. The work factor is already near its limit, so the remaining choice is a password drawn from a larger set.`;
+  };
+  toggle('au2pt', SHORT, k => { sel = k; draw(); });
+  h.oninput = a.oninput = draw; draw();
+
+  quiz('au2quiz', [
+    ['Two users happen to choose the same password, and the site salts each record. What does someone reading the table see?', [
+      ['Two identical hashes, which reveals that the passwords match.', 'Different salts make the hashes differ even when the passwords are the same.'],
+      ['Two different hashes, with nothing to show that the passwords match.', 'Each record was computed with its own salt, so equal passwords produce unrelated results.'],
+      ['Two different hashes, and salts that reveal the length of each password.', 'A salt is random and carries no information about the password.']], 1],
+    ['A team raises its work factor so that each hash takes four times as long. What happens to the time an offline attacker needs to find a given password?', [
+      ['It is multiplied by four.', 'The attacker performs the same calculation for each guess, so the cost of every guess rises in the same proportion.'],
+      ['It is multiplied by far more than four, because the guesses compound.', 'The number of guesses needed stays the same, and only the cost of each one changes.'],
+      ['It stays the same, because the attacker has faster hardware.', 'Faster hardware divides the cost by a fixed amount, and the work factor still multiplies it.']], 0],
+    ['A site makes every user choose a new password every 90 days. According to current NIST guidance, when should a verifier force a change?', [
+      ['Every 90 days, as the site does.', 'The guidance says that periodic changes shall not be required.'],
+      ['Never, because a hashed password cannot be compromised.', 'Hashes can be guessed against and passwords can be phished, so a change is sometimes needed.'],
+      ['When there is evidence that the password has been compromised.', 'The guidance replaces scheduled changes with changes on evidence.']], 2]
+  ]);
+});
+
+/* ---------- Chapter 3 ---------- */
+safe('au3', () => {
+  ask($('au3q'), [
+    ['The password hashes, because six digits add little.', 'Each hash must still be guessed against, one password at a time.'],
+    ['The authenticator seeds.', 'The server has to calculate each user’s current code, so it keeps every seed in a form that it can read. The thief can generate valid codes at once.'],
+    ['Neither, because both are protected in the database.', 'Passwords can be stored as one-way hashes. Seeds cannot, because the server needs the original value.']
+  ], 1);
+  const seed = model.demoSeed, r = model.hotp(seed, 1), mac = r.mac.map(b => b.toString(16).padStart(2, '0'));
+  const macRow = hi => mac.map((b, i) => hi(b, i)).join(' ');
+  stepper('au3steps', [
+    { t: 'Both sides hold the seed', c: 'The seed is 20 bytes. Apps show and scan it in base32, the form on the second line. It was exchanged once, at enrollment.' },
+    { t: 'Turn the time into a counter', c: 'Unix time 59 falls in step 1. Every moment in the same thirty seconds gives the same counter, which is why a code stays valid for a while.' },
+    { t: 'Compute a keyed hash of the counter', c: 'HMAC-SHA-1 mixes the seed with the counter and produces 20 bytes. Without the seed this output cannot be predicted, and seeing many outputs does not reveal the seed.' },
+    { t: 'Pick four bytes', c: `The low four bits of the last byte give an offset of ${r.offset}. The four bytes that start there are taken as a number, and its top bit is cleared.` },
+    { t: 'Keep the last digits', c: 'The remainder after dividing by one million is the six-digit code. Keeping eight digits gives 94287082, the value printed in the TOTP standard for this moment.' }
+  ], (s, i) => [
+    `seed as text    <span class="p">12345678901234567890</span>\nseed in base32  ${model.b32(seed)}`,
+    `time            59 seconds\nstep            floor(59 / 30) = <span class="p">1</span>\ncounter bytes   ${r.counterBytes.map(b => b.toString(16).padStart(2, '0')).join(' ').replace(/01$/, '<span class="p">01</span>')}`,
+    `HMAC-SHA-1      ${macRow((b, k) => k === 19 ? b[0] + '<span class="p">' + b[1] + '</span>' : b)}`,
+    `HMAC-SHA-1      ${macRow((b, k) => k >= r.offset && k < r.offset + 4 ? '<span class="a">' + b + '</span>' : k === 19 ? b[0] + '<span class="p">' + b[1] + '</span>' : '<span class="m">' + b + '</span>')}\noffset          0x<span class="p">${r.offset.toString(16)}</span> = ${r.offset}\nfour bytes      <span class="a">${mac.slice(r.offset, r.offset + 4).join(' ')}</span>\ntop bit cleared 0x${r.bin.toString(16)} = ${num(r.bin)}`,
+    `number          ${num(r.bin).replace(/(\d{3},\d{3})$/, '<span class="p">$1</span>')}\nmod 1,000,000   <span class="p">${r.code}</span>\nsix-digit code  <span class="p">${r.code}</span>`
+  ].map(x => `<div class="raw">${x}</div>`)[i]);
+
+  let w = 1, digits = 6;
+  const d = $('au3d'), n = $('au3n'), sp = c => digits === 6 ? c.slice(0, 3) + ' ' + c.slice(3) : c.slice(0, 4) + ' ' + c.slice(4);
+  const draw = () => {
+    const now = Date.now() / 1000, drift = +d.value, tries = +n.value;
+    const phone = model.totp(seed, now + drift, digits).code, list = [];
+    for (let k = -w; k <= w; k++) list.push(model.totp(seed, now + 30 * k, digits).code);
+    const ok = model.totpAccepts(now, now + drift, w), rate = model.acceptRate(drift, w), chance = model.guessChance(digits, w, tries), codes = model.validCodes(w);
+    $('au3dv').textContent = drift === 0 ? 'none' : Math.abs(drift) + ' seconds ' + (drift < 0 ? 'slow' : 'fast');
+    $('au3nv').textContent = tries;
+    $('au3live').innerHTML = stat('The phone shows', `<span class="big">${sp(phone)}</span>`) + stat('The server would accept', list.map(c => c === phone ? `<span class="yes">${sp(c)}</span>` : sp(c)).join('<br>'), 1)
+      + stat('This code, right now', ok ? '<span class="yes">Accepted</span>' : '<span class="no">Refused</span>') + stat('Seconds left in this step', 30 - Math.floor(now % 30));
+    $('au3ss').innerHTML = stat('Genuine sign-ins accepted', pct(rate)) + stat('Codes valid at once', codes) + stat('Attacker’s chance before lockout', '1 in ' + num(1 / chance), 1);
+    $('au3say').textContent = `A phone whose clock is ${drift === 0 ? 'exactly right' : Math.abs(drift) + ' seconds ' + (drift < 0 ? 'slow' : 'fast')} is accepted ${rate === 1 ? 'every time' : rate === 0 ? 'at no time' : 'about ' + pct(rate) + ' of the time'}. An attacker who may fail ${tries} ${tries === 1 ? 'time' : 'times'} succeeds at about one account in ${num(1 / chance)}.`;
+    const g = $('au3goal');
+    if (Math.abs(drift) < 40) g.innerHTML = '<strong class="no">Not yet.</strong> Set the clock error to at least 40 seconds in either direction.';
+    else if (rate < 1) g.innerHTML = `<strong class="no">Not yet.</strong> This phone is refused about ${pct(1 - rate)} of the time. Accept more steps on each side.`;
+    else if (Math.round(1 / chance) < 10000) g.innerHTML = `<strong class="no">Not yet.</strong> The phone always gets in, and the attacker’s chance is 1 in ${num(1 / chance)}. With ${codes} codes valid at once, either allow fewer attempts or use longer codes.`;
+    else g.innerHTML = `<strong class="yes">Reached.</strong> The wider window that the slow clock needed made ${codes} codes valid at once, and that had to be paid for with a tighter limit on attempts or with longer codes.`;
+  };
+  toggle('au3w', ['None', '1 step', '2 steps', '3 steps'], k => { w = k; draw(); }, 1);
+  toggle('au3g', ['6 digits', '8 digits'], k => { digits = k ? 8 : 6; draw(); });
+  d.oninput = n.oninput = draw; draw(); setInterval(draw, 1000);
+
+  quiz('au3quiz', [
+    ['A phone’s clock runs 10 seconds fast, and a server accepts only the code for its own current time step. How often is the phone’s code accepted?', [
+      ['Always, because 10 seconds is less than one step.', 'The phone crosses into the next step 10 seconds before the server does, and during those 10 seconds the codes differ.'],
+      ['About two times in three.', 'For 20 of every 30 seconds the two are in the same step, and for the other 10 the phone is already in the next one.'],
+      ['Never, because the clocks disagree.', 'A code depends only on the step, so the two agree whenever they are in the same step.']], 1],
+    ['Why can a server not store an authenticator seed as a salted hash, as it does a password?', [
+      ['Because a seed is too short to hash safely.', 'Length is not the obstacle. A seed is 20 bytes or more.'],
+      ['Because the hash would change every thirty seconds.', 'The seed is constant. Only the time step changes.'],
+      ['Because the server must calculate the expected code, which requires the seed itself.', 'A hash would let the server recognize the seed if it were sent, and the seed is never sent.']], 2],
+    ['A site sends sign-in codes by text message. Which event gives an attacker those codes without touching the user’s phone?', [
+      ['The number is moved to a SIM that the attacker holds.', 'Texted codes follow the number, and the carrier decides which SIM the number belongs to.'],
+      ['The user sets a longer screen-lock PIN.', 'That protects the handset and has no effect on where messages are delivered.'],
+      ['The site shortens the lifetime of each code.', 'A shorter lifetime narrows the time available and does not change who receives the code.']], 0]
+  ]);
+});
+/* ---------- Chapter 4 ---------- */
+safe('au4', () => {
+  ask($('au4q'), [
+    ['Nothing useful, because the code will have expired before it can be used.', 'The fake page does not keep the code for later. It passes the code to the real site within a second.'],
+    ['Sign in once, straight away, and keep the session that results.', 'The password and the code are both valid at the moment they are typed, and the session issued in return may last for days.'],
+    ['Sign in whenever they like from now on.', 'They hold the password and one code, and they do not hold the seed. A later sign-in would need a new code, unless they use the first session to add an authenticator of their own.']
+  ], 1);
+  const A = ['User', 'Fake site', 'Real site'];
+  const typed = [
+    { t: 'A link leads to a fake page', c: 'The page looks like the real sign-in page and has a similar address. The user arrived from a message that seemed routine.', m: [{ f: 0, t: 1, l: 'opens the sign-in page' }] },
+    { t: 'The user types the password', c: 'The fake site submits it to the real site at once. The real site sees an ordinary sign-in from a device it has not seen before.', m: [{ f: 0, t: 1, l: 'password' }, { f: 1, t: 2, l: 'password' }] },
+    { t: 'The real site asks for a code', c: 'The fake site shows the same request to the user, who expects it.', m: [{ f: 2, t: 1, l: 'enter your code' }, { f: 1, t: 0, l: 'enter your code' }] },
+    { t: 'The user types the code', c: 'The code is valid for the current time step, and the relay takes less than a second.', m: [{ f: 0, t: 1, l: 'code 287 082' }, { f: 1, t: 2, l: 'code 287 082' }] },
+    { t: 'The real site issues a session', c: 'The session belongs to the attacker’s browser. The user is shown an error, or is forwarded to the real site, and may notice nothing.', m: [{ f: 2, t: 1, l: 'session cookie' }] },
+    { t: 'The attacker keeps access', c: 'The attacker holds a signed-in session and may add an authenticator of their own in the account settings. The second factor worked as designed. It showed that the user was present, and it had no way of showing which site the proof was meant for.', m: [{ at: 1, l: 'signed in as the user' }] }
+  ];
+  const keyed = [
+    { t: 'A link leads to a fake page', c: 'The page looks like the real sign-in page and is served from shop-login.example. The real site is shop.example.', m: [{ f: 0, t: 1, l: 'opens the sign-in page' }] },
+    { t: 'The fake page asks for a passkey signature', c: 'A page asks the browser for a signature by naming a site. This page names the real one, shop.example, since that is where the user’s passkey is registered.', m: [{ f: 1, t: 0, l: 'sign for shop.example' }] },
+    { t: 'The browser compares the name with the address', c: 'A page may name only its own domain or a parent of it. This page is at shop-login.example, so the browser refuses the request before any authenticator is involved.', m: [{ at: 0, l: 'browser: refused' }] },
+    { t: 'The fake page asks under its own name', c: 'The browser allows this request. The authenticator looks for a passkey registered for shop-login.example, finds none and has nothing to sign with.', m: [{ f: 1, t: 0, l: 'sign for shop-login.example' }, { at: 0, l: 'no passkey for that site' }] },
+    { t: 'Nothing reaches the real site', c: 'At no step was the user in a position to make the wrong choice. The comparison was made by software that knows the real address of the page.', m: [{ at: 2, l: 'no sign-in attempt' }] }
+  ];
+  const show = k => seqFig('au4steps', A, k ? keyed : typed, k ? 'A fake site failing to relay a passkey sign-in' : 'A fake site relaying a password and a code');
+  toggle('au4t', ['Password and code', 'Passkey'], show);
+  show(0);
+
+  let on = ['pwtotp', 'email'];
+  const ins = model.paths.filter(p => p.kind === 'in'), recs = model.paths.filter(p => p.kind === 'rec');
+  const draw = () => {
+    const res = model.evaluate(on), nIn = ins.filter(p => on.includes(p.id)).length, nRec = recs.filter(p => on.includes(p.id)).length;
+    $('au4out').innerHTML = res.map(a => ck(a.works ? 'bad' : 'ok', a.works ? 'Gets in' : 'Blocked', a.name, a.works ? `${a.how} It gets in through: ${a.via.map(p => p.name.charAt(0).toLowerCase() + p.name.slice(1)).join(', and through ')}.` : a.how + ' No enabled path can be completed with that alone.')).join('');
+    const g = $('au4goal'), first = res.find(a => a.works);
+    if (!nIn) g.innerHTML = '<strong class="no">Not yet.</strong> Enable at least one way to sign in.';
+    else if (!nRec) g.innerHTML = '<strong class="no">Not yet.</strong> Enable at least one way to recover access. A user with no way back is locked out by one lost phone.';
+    else if (first) g.innerHTML = `<strong class="no">Not yet.</strong> ${esc(first.name)} still gets in through “${esc(first.via[0].name)}”.` + (first.via[0].kind === 'rec' ? ' Recovery is a way into the account like any other.' : '');
+    else g.innerHTML = '<strong class="yes">Reached.</strong> Every enabled path now needs a key that the user cannot be led to type, and that no carrier, mail provider or help desk can hand over.';
+  };
+  const change = () => { on = [...document.querySelectorAll('#au4in input, #au4rec input')].filter(i => i.checked).map(i => i.value); draw(); };
+  boxes('au4in', ins, on, change); boxes('au4rec', recs, on, change); draw();
+
+  quiz('au4quiz', [
+    ['A company adds authenticator-app codes to every staff account. Which attack does this stop most reliably?', [
+      ['A fake sign-in page that forwards what staff type.', 'A relay forwards the code along with the password while the code is still valid.'],
+      ['Copying a session cookie from a signed-in laptop.', 'The cookie is issued after both factors have been checked, so it bypasses them.'],
+      ['Trying passwords that staff reused on other sites.', 'The attacker holds the password and has no way to produce the code.']], 2],
+    ['An account signs in with a passkey and offers password reset by a code texted to the user’s phone. An attacker takes over the phone number. What happens?', [
+      ['The attack fails, because signing in needs the passkey.', 'Recovery is a second way into the account, and it does not ask for the passkey.'],
+      ['The attack succeeds through the recovery path.', 'The texted code is all that recovery asks for, and it now goes to the attacker.'],
+      ['The attack succeeds only if the attacker also knows the old password.', 'A reset exists to replace a password that the user no longer has.']], 1],
+    ['Why does a password followed by a memorable date add little as a second factor?', [
+      ['Both are things the user knows and types, so the same fake page or the same guesswork obtains both.', 'Evidence of the same kind tends to fail in the same way.'],
+      ['Dates are shorter than passwords.', 'Length is a minor matter beside the fact that both are typed into the same page.'],
+      ['Sites are not permitted to store dates.', 'Nothing prevents a site from storing a date.']], 0]
+  ]);
+});
+
+/* ---------- Chapter 5 ---------- */
+safe('au5', () => {
+  ask($('au5q'), [
+    ['An encrypted copy of the user’s private key.', 'The private key is created on the user’s device and is never sent to the site in any form.'],
+    ['A public key and an identifier for the credential.', 'The site needs only enough to check a signature. Someone who copies these values cannot sign in with them.'],
+    ['A hash of the user’s fingerprint or PIN.', 'The fingerprint or PIN is checked by the device, and the site is told only that the check passed.']
+  ], 1);
+  seqFig('au5steps', ['Authenticator', 'Browser', 'Site'], [
+    { t: 'The site issues a challenge', c: 'The challenge is random and used once. It is what makes this sign-in different from every other. The site also states its relying party ID.', m: [{ f: 2, t: 1, l: 'challenge, name shop.example' }] },
+    { t: 'The browser checks the page against the name', c: 'The page’s address must be shop.example or a subdomain of it. The browser then writes the challenge and the page’s exact origin into a small record called the client data.', m: [{ at: 1, l: 'page is at shop.example' }] },
+    { t: 'The authenticator finds the passkey', c: 'It looks up the private key stored for shop.example and asks for a touch, a fingerprint, a face or a PIN. That check happens on the device, and its result is reported as a flag.', m: [{ f: 1, t: 0, l: 'name, hash of client data' }] },
+    { t: 'The authenticator signs', c: 'It signs the authenticator data, which begins with a hash of the site’s name, joined to the hash of the client data. One signature therefore covers the challenge, the page’s origin and the site’s name.', m: [{ f: 0, t: 1, l: 'authenticator data, signature' }] },
+    { t: 'The browser returns the response', c: 'The site receives the client data, the authenticator data and the signature. None of them is secret, and none can be reused for another challenge.', m: [{ f: 1, t: 2, l: 'client data, auth. data, signature' }] },
+    { t: 'The site verifies and issues a session', c: 'It checks that the challenge is the one it issued, that the origin is its own, that the name hash is right and that the signature verifies under the stored public key. Then it creates a session, as any sign-in does.', m: [{ f: 2, t: 1, l: 'session cookie' }] }
+  ], 'A passkey sign-in between an authenticator, a browser and a site');
+
+  // a working authenticator
+  const S = model.wa.site, F = model.wa.flags, out = $('au5out');
+  if (!subtle) { out.innerHTML = NOCRYPTO; }
+  else {
+    const st = { key: null, last: null };
+    let turn = 0;
+    const assertion = async (key, origin, challenge) => {
+      const clientData = { type: 'webauthn.get', challenge, origin, crossOrigin: false }, json = JSON.stringify(clientData);
+      const authData = model.wa.authData(S.rpId, F.UP | F.UV, 0), signed = authData.concat(model.sha256(model.utf8(json)));
+      return { clientData, authData, signed, sig: await sign(key, signed) };
+    };
+    const register = async () => {
+      st.key = await newKey();
+      const pub = (await subtle.exportKey('jwk', st.key.publicKey)).x;
+      $('au5reg').innerHTML = stat('The site stores', 'Public key ' + esc(pub.slice(0, 16)) + '…', 1) + stat('The authenticator keeps', 'A private key for shop.example, which this page is unable to read', 1);
+    };
+    const showResp = (r, note) => block('Client data, written by the browser', `{\n  "type": "${r.clientData.type}",\n  "challenge": "<span class="p">${esc(r.clientData.challenge)}</span>",\n  "origin": "<span class="a">${esc(r.clientData.origin)}</span>",\n  "crossOrigin": false\n}`)
+      + block('Authenticator data, 37 bytes', `name hash  <span class="s">${model.hex(r.authData.slice(0, 32)).slice(0, 24)}…</span>  SHA-256 of "shop.example"\nflags      0x05  user present, user verified\ncounter    0`)
+      + block('Signature over the authenticator data and the hash of the client data', `<span class="m">${esc(model.b64u(r.sig).slice(0, 44))}…</span>  ${note}`);
+    const go = async k => {
+      const me = ++turn;
+      if (!st.key) await register();
+      const challenge = model.b64u(rand(16)), expect = { challenge, origins: [S.origin], rpId: S.rpId };
+      let html = '';
+      if (k === 1) {
+        const allowed = model.wa.rpIdOk(S.fake, S.rpId);
+        html = block('The page that is asking', `origin  <span class="a">${S.fake}</span>\nasks for a signature under the name  ${S.rpId}`)
+          + ck(allowed ? 'ok' : 'bad', allowed ? 'Pass' : 'Fail', 'Browser', 'The page is not at shop.example or a subdomain of it, so the request is refused with a security error. No authenticator is contacted.')
+          + ck('bad', 'Fail', 'Authenticator', 'Asked instead under the page’s own name, shop-login.example, it finds no passkey and has nothing to sign with.')
+          + '<p class="why"><strong class="no">Nothing to relay.</strong> The fake site received no signature, so the real site never hears from it.</p>';
+      } else {
+        let r, note, issued = '';
+        if (k === 0) { r = await assertion(st.key, S.origin, challenge); st.last = r; note = 'made with the user’s private key'; }
+        if (k === 2) { if (!st.last) st.last = await assertion(st.key, S.origin, model.b64u(rand(16))); r = st.last; note = 'the genuine signature from the earlier sign-in'; issued = block('Challenge the site has just issued', `<span class="p">${esc(challenge)}</span>`); }
+        if (k === 3) { r = await assertion(await newKey(), S.origin, challenge); note = 'made with a key the thief generated'; }
+        const sigOk = await verify(st.key, r.sig, r.signed);
+        const v = model.wa.verify({ clientData: r.clientData, authData: r.authData, sigOk, expect, stored: { count: 0 } });
+        html = issued + showResp(r, note) + '<p class="lab">The site’s checks</p>' + v.checks.map(c => ck(c.ok ? 'ok' : 'bad', c.ok ? 'Pass' : 'Fail', c.name, c.detail)).join('')
+          + `<p class="why"><strong class="${v.accepted ? 'yes' : 'no'}">${v.accepted ? 'Signed in.' : 'Refused.'}</strong> ${['Every check passed, and the site creates a session.', '', 'The signature is genuine, and it was made for a different challenge.', 'The response is well formed, and the stored public key does not match the key that signed it.'][k]}</p>`;
+      }
+      if (me === turn) out.innerHTML = html;
+    };
+    toggle('au5sc', ['Sign in at the real site', 'A fake site asks', 'Replay an old response', 'Forge with the stolen database'], go);
+    go(0);
+  }
+
+  // which check stops which attack
+  const CH = [{ id: 'challenge', name: 'Challenge equals the one issued' }, { id: 'origin', name: 'Origin is this site’s own page' }, { id: 'signature', name: 'Signature verifies under the stored key' }, { id: 'counter', name: 'Counter has risen' }];
+  const always = ['type', 'rpid', 'presence'], found = {};
+  let onC = CH.map(c => c.id);
+  const drawC = () => {
+    const res = model.wa.attacks.map(a => ({ ...a, inn: model.wa.getsIn(a.id, always.concat(onC)) }));
+    const off = CH.filter(c => !onC.includes(c.id)), inn = res.filter(a => a.inn), g = $('au5goal');
+    if (off.length === 1 && inn.length === 1) found[inn[0].id] = off[0].name;
+    $('au5att').innerHTML = res.map(a => ck(a.inn ? 'bad' : 'ok', a.inn ? 'Gets in' : 'Blocked', a.name, found[a.id] ? `Stopped by the check: ${found[a.id].charAt(0).toLowerCase() + found[a.id].slice(1)}.` : 'Not yet matched with a check.')).join('');
+    const n = Object.keys(found).length;
+    if (n === 3) g.innerHTML = '<strong class="yes">Reached.</strong> The challenge check stops replay, the origin check stops a signature obtained by another page, and the signature check stops forgery. A site that skips any one of them is open to the matching attack.';
+    else if (off.length > 1) g.innerHTML = `<strong class="no">${n} of 3 matched.</strong> Switch off one check at a time, so that you can tell which one mattered.`;
+    else if (off.length === 1 && !inn.length) g.innerHTML = `<strong class="no">${n} of 3 matched.</strong> Switching off the counter check lets nothing through here, because this passkey always reports zero and the check has nothing to compare.`;
+    else g.innerHTML = `<strong class="no">${n} of 3 matched.</strong> ${off.length ? 'Switch the check back on and try another.' : 'All checks are on, and all three attacks are blocked.'}`;
+  };
+  boxes('au5ck', CH, onC, v => { onC = v; drawC(); }); drawC();
+
+  quiz('au5quiz', [
+    ['A page at a look-alike address shows a button labelled “Sign in with a passkey”. The user presses it. What happens?', [
+      ['The passkey signs, and the fake page forwards the signature to the real site.', 'The authenticator signs only for the site a passkey was registered with, and the browser tells it which site is asking.'],
+      ['The user is asked to type the passkey into the page.', 'A passkey is a private key held by the device, and there is nothing for the user to type.'],
+      ['Nothing is signed, because no passkey exists for that address.', 'The browser reports the page’s real address, and the authenticator has no key registered under it.']], 2],
+    ['A site verifies passkey signatures correctly but accepts any challenge value in the response. Which attack now works?', [
+      ['Sending again a response that was captured earlier.', 'The signature on an old response is still valid, and only the challenge check would reveal that it is old.'],
+      ['Forging a signature from the public key.', 'Skipping the challenge check does not make it possible to sign without the private key.'],
+      ['Using the passkey on a look-alike site.', 'That is prevented by the browser and the authenticator before the site is involved.']], 0],
+    ['A site wants a single passkey sign-in to count as two factors. Which flag in the authenticator data must it require?', [
+      ['User present.', 'This shows that someone touched the authenticator, which anyone holding it could do.'],
+      ['User verified.', 'This shows that the authenticator checked a fingerprint, a face or a PIN, which adds a second factor to possession.'],
+      ['Backup eligible.', 'This describes whether the credential may be copied between devices.']], 1],
+    ['A passkey has reported a counter of zero at every sign-in. What should the site conclude?', [
+      ['That the authenticator has been cloned.', 'A clone is suspected when a counter that has been rising fails to rise.'],
+      ['That the response should be refused.', 'The standard applies the counter rule only when the stored or the new value is not zero.'],
+      ['Nothing, because this authenticator does not implement a counter.', 'An authenticator without a counter always reports zero.']], 2]
+  ]);
+});
+/* ---------- Chapter 6 ---------- */
+safe('au6', () => {
+  ask($('au6q'), [
+    ['Yes, because only you could have approved the request.', 'Your approval produced a token for the storage API. The printing site cannot read it, and nothing in it is addressed to the printing site.'],
+    ['No. The token is a permission addressed to the storage service, and it says nothing verifiable about who approved it.', 'An application that treats it as proof of identity can be handed a token that was issued to a different application for the same user.'],
+    ['Yes, as long as the requested scope included your profile.', 'A profile scope lets the holder of the token read a profile, and leaves open which application the token was issued to.']
+  ], 1);
+  const px = model.pkceExample, cut = s => s.slice(0, 4) + '…' + s.slice(-4);
+  seqFig('au6steps', ['Browser', 'App', 'Auth server'], [
+    { t: 'The app prepares a verifier and a challenge', c: `The app invents a random string, the code verifier, and keeps it. Here it is ${cut(px.verifier)}. The challenge is the SHA-256 hash of the verifier in base64url, ${cut(px.challenge)}. The app also invents a random state value and remembers it for this browser.`, m: [{ at: 1, l: 'challenge = SHA-256(verifier)' }] },
+    { t: 'The app sends the browser to the authorization server', c: 'The redirect carries the client identifier, the redirect address, the scope requested, the state value and the challenge. The verifier stays with the app.', m: [{ f: 0, t: 2, l: 'client, redirect, scope, state, challenge' }] },
+    { t: 'The user signs in and consents', c: 'The authorization server authenticates the user by whatever mechanism it uses and asks whether this application may have the scope requested. The application sees none of this exchange.', m: [{ at: 2, l: 'sign-in and consent' }] },
+    { t: 'The server sends the browser back with a code', c: 'The server redirects only to an address registered for this client. It stores the challenge alongside the code.', m: [{ f: 2, t: 0, l: 'redirect with code and state' }] },
+    { t: 'The browser delivers the code to the app', c: 'The app checks that the state equals the one it stored for this browser. A response that it did not ask for is discarded.', m: [{ f: 0, t: 1, l: 'code, state' }] },
+    { t: 'The app exchanges the code for tokens', c: 'This is a direct request from the app. The server hashes the verifier and compares the result with the stored challenge. A code presented without the right verifier is refused, and a code is accepted only once.', m: [{ f: 1, t: 2, l: 'code, verifier' }, { f: 2, t: 1, l: 'access token' }] },
+    { t: 'The app calls the API', c: 'The app attaches the access token to its request. The API checks that the token is valid, unexpired, issued for this API and sufficient in scope. How the user signed in is of no concern to it.', m: [{ at: 1, l: 'API request with the access token' }] }
+  ], 'The OAuth authorization code flow with PKCE');
+
+  let on = [];
+  const draw = () => { $('au6out').innerHTML = model.oauth.run(on).map(a => ck(a.stopped ? 'ok' : 'bad', a.stopped ? 'Blocked' : 'Works', a.name, a.why)).join(''); };
+  boxes('au6def', model.oauth.defences.map(d => ({ id: d.id, name: { pkce: 'PKCE', state: 'A state value checked on return', exact: 'Redirect addresses matched exactly' }[d.id] })), on, v => { on = v; draw(); });
+  draw();
+
+  quiz('au6quiz', [
+    ['A mobile app uses the authorization code flow without PKCE. A second app on the same phone intercepts the redirect and obtains the code. What can the second app do?', [
+      ['Nothing, because a code is useless without the first app’s secret.', 'A mobile app is a public client and has no secret that the server could ask for.'],
+      ['Exchange the code for tokens at the token endpoint.', 'Without PKCE nothing ties the code to the app that started the flow.'],
+      ['Read the user’s password from the code.', 'The code is a random reference and contains no credentials.']], 1],
+    ['An authorization server accepts any redirect address that begins with the one a client registered. Which requirement does it break?', [
+      ['That redirect addresses are compared by exact string matching.', 'A prefix match lets an attacker supply an address that starts correctly and leads somewhere they control.'],
+      ['That clients use PKCE.', 'PKCE is a separate defence and does not protect a request that the attacker wrote.'],
+      ['That access tokens are short-lived.', 'The lifetime of a token has no bearing on where a code is delivered.']], 0],
+    ['An API receives a valid, unexpired access token that the same provider issued for a different API. What should it do?', [
+      ['Accept it, because the provider’s signature is valid.', 'A valid signature shows who issued the token and leaves open which API it was meant for.'],
+      ['Ask the user to confirm.', 'The API has no channel to the user, and the token already states its audience.'],
+      ['Refuse it, because the token names another audience.', 'Audience restriction stops a token obtained for one service from being used at another.']], 2]
+  ]);
+});
+
+/* ---------- Chapter 7 ---------- */
+safe('au7', () => {
+  ask($('au7q'), [
+    ['Nothing, as long as the provider’s signature is valid.', 'A valid signature shows that a trusted provider made the statement. Whether that provider is entitled to speak for that address is a separate question.'],
+    ['A different provider, or a different person at the same provider, may be able to present the same address.', 'An email address is not guaranteed to be unique, permanent or verified. The standard names the issuer and the subject together as the only stable identifier.'],
+    ['Matching will fail whenever the capitalization of the address differs.', 'That is a nuisance, and it can be handled by normalizing the address. The serious problem is that an address is not a stable identifier.']
+  ], 1);
+  seqFig('au7steps', ['Browser', 'Application', 'Provider'], [
+    { t: 'The user opens the application without a session', c: 'The application has no cookie for this browser, so it does not know who is asking.', m: [{ f: 0, t: 1, l: 'request for a page' }] },
+    { t: 'The application sends the browser to the provider', c: 'OpenID Connect sends an authorization request with the scope openid and a random nonce. SAML sends an authentication request with an ID. In both, the application remembers the random value for this browser.', m: [{ f: 0, t: 2, l: 'authentication request' }] },
+    { t: 'The provider authenticates the user', c: 'If the browser already has a session at the provider, no prompt appears, which is the single sign-on that users notice. Otherwise the provider runs whatever sign-in it requires. The application never sees the credentials.', m: [{ at: 2, l: 'sign-in, or an existing session' }] },
+    { t: 'The provider sends a signed statement back', c: 'In OpenID Connect the browser carries a code, and the application then fetches the ID token directly. In SAML the browser submits a form that contains the signed assertion.', m: [{ f: 2, t: 0, l: 'redirect, or a form to submit' }, { f: 0, t: 1, l: 'code, or signed assertion' }] },
+    { t: 'The application validates the statement', c: 'It checks the signature against the provider’s published key, that the statement is addressed to this application, that it has not expired, and that it answers the request this browser made.', m: [{ at: 1, l: 'signature, audience, expiry, request' }] },
+    { t: 'The application starts its own session', c: 'From here the application’s session is independent. Ending the session at the provider does not end this one unless the two have been deliberately connected.', m: [{ f: 1, t: 0, l: 'application session cookie' }] }
+  ], 'A federated sign-in between a browser, an application and an identity provider');
+
+  const out = $('au7out'), I = model.idt;
+  if (!subtle) out.innerHTML = NOCRYPTO;
+  else {
+    let keys = null, turn = 0;
+    const part = o => model.b64u(model.utf8(JSON.stringify(o)));
+    const pretty = (o, hot) => esc(JSON.stringify(o, null, 2)).replace(new RegExp('(&#34;(?:' + hot.join('|') + ')&#34;: )([^\\n,]+)', 'g'), '$1<span class="p">$2</span>');
+    const go = async k => {
+      const me = ++turn;
+      if (!keys) keys = { idp: await newKey(), other: await newKey() };
+      const sc = I.scenarios[k], now = Math.floor(Date.now() / 1000), header = { alg: 'ES256', typ: 'JWT', kid: 'key-1' };
+      const issued = sc.edit(I.claims(now)), sig = await sign(sc.ownKey ? keys.other : keys.idp, model.utf8(part(header) + '.' + part(issued)));
+      const claims = sc.tamper ? sc.tamper(issued) : issued, input = part(header) + '.' + part(claims);
+      const sigOk = await verify(keys.idp, sig, model.utf8(input));
+      const v = I.verify({ claims, sigOk, expect: I.expect, now }), bad = v.checks.filter(c => !c.ok && c.id !== 'signature').map(c => c.id);
+      const html = block('The token as it travels', `<span class="s">${part(header)}</span>.<span class="p">${part(claims)}</span>.<span class="a">${model.b64u(sig)}</span>`)
+        + block('Header, decoded', pretty(header, []))
+        + block('Claims, decoded', pretty(claims, sc.tamper ? ['sub', 'email'] : bad))
+        + '<p class="lab">The application’s checks</p>' + v.checks.map(c => ck(c.ok ? 'ok' : 'bad', c.ok ? 'Pass' : 'Fail', c.name, c.detail)).join('')
+        + `<p class="why"><strong class="${v.accepted ? 'yes' : 'no'}">${v.accepted ? 'Signed in.' : 'Refused.'}</strong> ${{
+          valid: 'The application finds or creates the account keyed on this issuer and subject.',
+          expired: 'A token is accepted for a few minutes after it is issued, which limits the use of one that leaks.',
+          aud: 'The signature is genuine, and the token was issued to a different application. Without this check, any application at the provider could sign in to this one as its own users.',
+          iss: 'The token carries a valid signature from a provider that this application has no agreement with. An application that fetched keys from wherever a token pointed would accept it, which is why the issuer is compared with the configured value.',
+          nonce: 'The token is genuine and current, and it answers a request made by some other browser session.',
+          edited: 'Someone changed the subject and the email address after the provider signed. The signature covers every character of the header and the claims, so it no longer verifies.' }[sc.id]}</p>`;
+      if (me === turn) out.innerHTML = html;
+    };
+    toggle('au7sc', I.scenarios.map(s => s.name), go);
+    go(0);
+  }
+
+  quiz('au7quiz', [
+    ['An application checks the signature and expiry of ID tokens and nothing else. A second application, registered at the same provider by an attacker, receives an ID token when a user signs in to it. What can the attacker do with that token?', [
+      ['Nothing, because it was issued to the attacker’s application.', 'That fact is recorded in the audience claim, which this application does not check.'],
+      ['Present it to the first application and be signed in as that user.', 'The signature and expiry are valid, and only the audience check would show that the token was issued to someone else.'],
+      ['Read the user’s password from it.', 'An ID token contains claims about the user and no credentials.']], 1],
+    ['A SAML service provider accepts responses that the identity provider sends without a request. Which check is unavailable for those responses?', [
+      ['The signature.', 'An unsolicited response is signed in the same way as any other.'],
+      ['The audience restriction.', 'The assertion still names the service provider it is for.'],
+      ['The match with the ID of a request.', 'No request was made, so the response carries no request ID to compare.']], 2],
+    ['An employee is disabled at the identity provider at 09:00. Their session in one application began at 08:00 and lasts twelve hours. If nothing else is done, when does that application stop serving them?', [
+      ['At 20:00, when the application’s own session expires.', 'The application’s session is separate from the provider’s and runs to its own limit.'],
+      ['At 09:00, when the provider disables the account.', 'The provider can refuse new sign-ins. A session that an application has already issued is outside its control.'],
+      ['At the next page load, when the application consults the provider.', 'An application does not consult the provider on each request unless it has been built to do so.']], 0]
+  ]);
+});
+
+/* ---------- Chapter 8 ---------- */
+safe('au8', () => {
+  ask($('au8q'), [
+    ['The passkey, which the site will ask for again on the next request.', 'The site asks for the passkey at sign-in and then relies on the cookie.'],
+    ['Nothing. The cookie is all that each request presents.', 'After sign-in every request is authenticated by the session cookie, whatever mechanism created the session.'],
+    ['The user’s fingerprint, to activate the cookie.', 'A cookie is a plain value and has no protection of that kind.']
+  ], 1);
+  const ID = [5, 10, 15, 30, 60, 120, 240], OV = [1, 2, 4, 8, 12, 24, 48, 72, 168, 336, 720];
+  const mins = m => m < 60 ? m + ' minutes' : m === 60 ? '1 hour' : m / 60 + ' hours', hrs = h => h === 1 ? '1 hour' : h < 48 ? h + ' hours' : h / 24 + ' days';
+  let kind = 'record', flags = [];
+  const i = $('au8i'), o = $('au8o');
+  const draw = () => {
+    const idle = ID[+i.value], over = OV[+o.value], signsOut = flags.includes('out'), stepUp = flags.includes('step');
+    const r = model.session({ overallH: over, idleMin: idle, kind, signsOut, stepUp });
+    $('au8iv').textContent = mins(idle); $('au8ov').textContent = hrs(over);
+    const lasts = r.endedBySignOut ? '10 minutes' : hrs(r.hours);
+    $('au8ss').innerHTML = stat('The attacker’s access lasts', lasts, 1) + stat('A pause longer than this would end it', mins(r.pauseEndsItAfterMin), 1) + stat('Can change the password or add a credential', r.canDoSensitive ? '<span class="no">Yes</span>' : '<span class="yes">No</span>');
+    $('au8bar').innerHTML = `<p class="lab">Share of the overall timeout during which the copied cookie works</p><div class="life"><span style="width:${Math.max(0.5, r.hours / over * 100)}%"></span></div>`;
+    const first = r.endedBySignOut ? 'The user signs out ten minutes after the theft, the site deletes its record of the session, and the copied cookie stops working.'
+      : signsOut ? `The user signs out, which removes the token from the user’s own browser. The attacker’s copy stays valid until it expires, ${hrs(over)} after the sign-in.`
+        : `The copied cookie works for the whole of the overall timeout, which is ${hrs(over)}. The inactivity timeout of ${mins(idle)} never takes effect, because the attacker’s requests count as activity.`;
+    $('au8say').textContent = first + (stepUp ? ' During that time the attacker can read what the session can read, and needs a fresh proof to change the password or add a credential.' : ' During that time the attacker can do whatever the user can, including adding a credential of their own.');
+  };
+  toggle('au8k', ['A record on the server', 'A self-contained signed token'], k => { kind = k ? 'token' : 'record'; draw(); });
+  boxes('au8c', [{ id: 'out', name: 'The user signs out ten minutes later' }, { id: 'step', name: 'Sensitive actions need a fresh sign-in' }], flags, v => { flags = v; draw(); });
+  i.oninput = o.oninput = draw; draw();
+
+  quiz('au8quiz', [
+    ['A site has an inactivity timeout of 15 minutes and an overall timeout of 30 days. A copied session cookie is used by a script every five minutes. For how long does it work?', [
+      ['15 minutes.', 'The script’s requests reset the inactivity timer each time.'],
+      ['Until the user closes the browser.', 'Closing the user’s browser does not affect a copy held elsewhere.'],
+      ['30 days, unless the session is ended on the server.', 'Only the overall timeout or an explicit end to the session stops an attacker who stays active.']], 2],
+    ['A site issues self-contained signed tokens that are valid for eight hours and keeps no record of sessions. One hour after signing in, a user reports a stolen laptop. What can the site do about the token on it?', [
+      ['Delete the session record.', 'There is no record. The token carries everything the site needs in order to accept it.'],
+      ['Nothing direct. The token stays valid until it expires, unless the site adds a list of revoked tokens or changes its signing key.', 'A self-contained token is accepted on its signature and expiry alone.'],
+      ['Ask the laptop’s browser to discard it.', 'The site has no way to reach a browser that an attacker controls.']], 1],
+    ['Which design stops an attacker who holds a copied cookie from adding a passkey of their own to the account?', [
+      ['Requiring a fresh proof before sensitive actions.', 'Adding a credential is a sensitive action, and the cookie alone cannot supply the proof.'],
+      ['Marking the cookie HttpOnly.', 'That keeps page scripts from reading the cookie and has no effect once it has been copied.'],
+      ['Using a longer session identifier.', 'Length makes the identifier harder to guess, and this attacker did not guess it.']], 0]
+  ]);
+});
+
+/* ---------- Chapter 9 ---------- */
+safe('au9', () => {
+  const V = { stops: ['ok', 'Stops'], partly: ['mid', 'Partly'], fails: ['bad', 'Fails'] }, R9 = model.review;
+  const draw = k => { const m = R9.mechs[k]; $('au9out').innerHTML = R9.attacks.map(a => ck(V[m.r[a.id][0]][0], V[m.r[a.id][0]][1], a.name, m.r[a.id][1])).join(''); };
+  toggle('au9t', R9.mechs.map(m => m.name), draw);
+  draw(0);
+  quiz('au9quiz', [
+    ['A company’s most frequent incident is staff entering their credentials on fake sign-in pages. It can add texted codes or passkeys to its password sign-in. Which choice addresses the incident?', [
+      ['Texted codes, because the attacker will not have the phone.', 'A fake page asks for the texted code as well and relays it while it is valid.'],
+      ['Passkeys, provided that the password path is also removed or restricted.', 'A passkey cannot be relayed, and the account is only as resistant as the weakest path that remains.'],
+      ['Either, because both add a second factor.', 'The two differ in the property that matters here, which is whether the proof can be relayed.']], 1],
+    ['Which stored value can someone who copies a site’s database use directly, without guessing?', [
+      ['A password stored with Argon2id.', 'The password must still be found by guessing.'],
+      ['The public key for a passkey.', 'A public key cannot produce a signature.'],
+      ['An authenticator seed that the server can read.', 'The thief can calculate the current code exactly as the server does.']], 2],
+    ['A user signs in to an application through an identity provider that requires a passkey. An attacker then copies the application’s session cookie. What decides how long the attacker keeps access?', [
+      ['The application’s session lifetime and its ability to end sessions.', 'After sign-in the application’s own session is the credential.'],
+      ['The provider’s passkey policy.', 'The passkey protected the sign-in, which is already over.'],
+      ['The nonce in the ID token.', 'The nonce tied the token to the original request and plays no part afterwards.']], 0],
+    ['An application receives an OAuth access token and needs to know who the user is. What should it rely on?', [
+      ['The access token, since the user approved it.', 'The token is addressed to an API and says nothing that the application can verify about the user.'],
+      ['The email address returned by the provider’s profile API.', 'A profile lookup shows that some token for that user exists, whichever application it was issued to.'],
+      ['An ID token whose signature, issuer, audience, expiry and nonce it has checked.', 'The ID token is a signed statement about the user that names this application as its audience.']], 2]
+  ]);
+});
+
+}
+</script>
+<script src="../topics.js"></script>
+<script src="../assets/site.js" data-root="../"></script>
+<script src="../assets/guide.js" data-guide="authentication"></script>
+</body>
+</html>

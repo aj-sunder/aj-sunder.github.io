@@ -55,8 +55,12 @@ def cover(kind,c):
     if kind=='security':
         s.box(3.1,3.1,z,3.4,3.4,2.9,W); y=6.5
         X,Y=s.pt(4.8,y,z+1.75); s.o.append(f'<ellipse cx="{X:.1f}" cy="{Y:.1f}" rx="7.5" ry="9" fill="#000"/>'); s.poly([(4.62,y,z+1.6),(4.98,y,z+1.6),(5.12,y,z+.7),(4.48,y,z+.7)],K)
+    if kind=='signin':
+        # a key lying on the floor: a bow with a hole, a shaft and two teeth
+        s.box(2.1,2.7,z,2.8,2.8,.75,W); s.poly([(2.95,3.55,z+.75),(4.05,3.55,z+.75),(4.05,4.65,z+.75),(2.95,4.65,z+.75)],K)
+        s.box(4.9,3.75,z,2.7,.7,.75,W); s.box(5.8,4.45,z,.5,.65,.75,W); s.box(6.9,4.45,z,.5,.65,.75,P)
     return s
-COV=[('web',S),('workers',P),('latency',A),('architecture',M),('security',V)]
+COV=[('web',S),('workers',P),('latency',A),('architecture',M),('security',V),('signin',A)]
 if __name__ == '__main__':
     import re
     for k, c in COV:
