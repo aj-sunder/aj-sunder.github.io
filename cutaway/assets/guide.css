@@ -1,4 +1,6 @@
 /* Brand touches shared by every guide. Each guide keeps its own layout. */
+/* Links jump straight to their target. Animated scrolling is slow and can cause motion sickness. */
+html{scroll-behavior:auto!important}
 h1,h2{font-weight:800;letter-spacing:-.04em}
 h1{letter-spacing:-.05em;line-height:1.03;text-wrap:balance}
 h2{line-height:1.08}

@@ -48,7 +48,6 @@
 
   // ---- Search ---------------------------------------------------------------
   const q = $('q'), hits = $('hits'); let on = -1;
-  q.placeholder = `Search ${lessons.length} lessons`;
   const close = () => { hits.hidden = true; on = -1; q.setAttribute('aria-expanded', 'false'); q.removeAttribute('aria-activedescendant'); };
   q.addEventListener('input', () => {
     on = -1; q.removeAttribute('aria-activedescendant');

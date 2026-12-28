@@ -54,4 +54,3 @@ button{cursor:pointer}
   .row{grid-template-columns:1fr}
   .row .meta{grid-column:1;grid-row:auto;display:flex;flex-wrap:wrap;gap:0 16px}
 }
-@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
